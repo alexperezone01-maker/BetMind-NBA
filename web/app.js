@@ -14,7 +14,7 @@ const guarda = { get(k, d) { try { return JSON.parse(localStorage.getItem("bmnba
 const CASAS = ["Caliente", "Winpot", "Codere", "Betsson", "TeamMéxico", "Strendus", "Playdoit", "Betway", "Otra"];
 let D = null, PICKS = [], EX = null;
 const E = { tab: "mejor", partido: null, sub: "resumen", lado: "visita", jug: null, stat: {}, hist: "resumen", mas: false, q: "" };
-const TABS = [["mejor", "Mejor", "M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"], ["partidos", "Partidos", "M4 6h16M4 12h16M4 18h16"], ["jugadores", "Jugadores", "M12 12a4 4 0 100-8 4 4 0 000 8zm-7 8c0-3.3 3.1-6 7-6s7 2.7 7 6"], ["historial", "Historial", "M4 19V9m5 10V5m5 14v-7m5 7V8"]];
+const TABS = [["mejor", "Mejor", "M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"], ["partidos", "Partidos", "M4 6h16M4 12h16M4 18h16"], ["vivo", "Vivo", "M3 12h4l3-8 4 16 3-8h4"], ["jugadores", "Jugadores", "M12 12a4 4 0 100-8 4 4 0 000 8zm-7 8c0-3.3 3.1-6 7-6s7 2.7 7 6"], ["historial", "Historial", "M4 19V9m5 10V5m5 14v-7m5 7V8"]];
 
 function camiseta(eq, t = 46) {
   const c = "#" + (eq.color || "33405f"), a = "#" + (eq.color2 || "ffffff");
@@ -210,11 +210,73 @@ function vistaHistorial() {
   return h;
 }
 
+// ---------- en vivo: la pagina lee el marcador directo de ESPN cada 30 segundos ----------
+const ESPN = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/";
+const V = { sb: null, caja: {}, falla: false, visto: null, reloj: null };
+async function vivoCarga() {
+  try {
+    const r = await fetch(ESPN + "scoreboard?dates=" + D.fecha.replace(/-/g, "") + "&limit=50", { cache: "no-store" });
+    const d = await r.json(); V.sb = {};
+    for (const ev of d.events || []) {
+      const c = ev.competitions[0], t = Object.fromEntries(c.competitors.map(x => [x.homeAway, x]));
+      V.sb[ev.id] = { estado: ev.status.type.state, detalle: ev.status.type.shortDetail, local: +t.home.score || 0, visita: +t.away.score || 0 };
+    }
+    const con = new Set(PICKS.filter(x => x.fecha === D.fecha && x.quien).map(x => x.partido));
+    await Promise.all([...con].filter(id => V.sb[id] && V.sb[id].estado !== "pre" && !(V.caja[id] && V.caja[id].fin)).map(async id => {
+      const b = await (await fetch(ESPN + "summary?event=" + id, { cache: "no-store" })).json(), m = { fin: V.sb[id].estado === "post" };
+      for (const t of (b.boxscore || {}).players || []) for (const g of t.statistics || []) for (const a of g.athletes || []) {
+        const o = {}; (g.keys || []).forEach((k, i) => o[k] = (a.stats || [])[i]);
+        m[a.athlete.id] = { min: +o.minutes || 0, pts: +o.points || 0, reb: +o.rebounds || 0, ast: +o.assists || 0, rob: +o.steals || 0, tap: +o.blocks || 0, per: +o.turnovers || 0,
+          tpm: +String(o["threePointFieldGoalsMade-threePointFieldGoalsAttempted"] || "0").split("-")[0] || 0, jugo: (a.stats || []).length > 0 };
+      }
+      V.caja[id] = m;
+    }));
+    V.falla = false; V.visto = new Date();
+  } catch { V.falla = true; }
+  if (E.tab === "vivo") pinta();
+}
+function vivoReloj() { clearInterval(V.reloj); if (E.tab === "vivo" && D) { vivoCarga(); V.reloj = setInterval(() => { if (!document.hidden) vivoCarga(); }, 30000); } }
+function pickVivo(x) {
+  const g = V.sb[x.partido]; if (!g) return "";
+  let va = null, meta = x.linea, txt = "", bien = null;
+  if (x.quien) {
+    const j = (V.caja[x.partido] || {})[x.quien];
+    if (g.estado === "pre") txt = "Aún no empieza";
+    else if (!j || !j.jugo) txt = g.estado === "post" ? "No jugó: anulada" : "Todavía no entra a la cancha";
+    else { va = val(j, x.tipo); const llego = x.lado === "llega" ? va >= meta : va > meta;
+      if (x.lado === "menos") { bien = g.estado === "post" ? va < meta : va < meta ? null : false; txt = `Lleva ${va} (${j.min} min). ${va > meta ? "Ya se pasó: falló" : g.estado === "post" ? "Entró" : "Necesita quedarse abajo de " + meta}`; }
+      else { bien = llego ? true : g.estado === "post" ? false : null; txt = `Lleva ${va} de ${x.lado === "llega" ? meta : Math.floor(meta) + 1} (${j.min} min). ${llego ? "Ya entró" : g.estado === "post" ? "Falló" : "Le faltan " + ((x.lado === "llega" ? meta : Math.floor(meta) + 1) - va)}`; }
+    }
+  } else {
+    const rm = g.local - g.visita, tot = g.local + g.visita, L = x.linea || 0;
+    const d = { ml_local: rm, ml_visita: -rm, sp_local: rm + L, sp_visita: -(rm + L), mas: tot - L, menos: L - tot }[x.lado];
+    if (g.estado === "pre") txt = "Aún no empieza";
+    else { bien = g.estado === "post" ? d > 0 : (x.lado === "mas" && d > 0) ? true : (x.lado === "menos" && d < 0) ? false : null; txt = x.lado === "mas" || x.lado === "menos" ? `Van ${tot} puntos` : (d > 0 ? "Va ganando la apuesta" : d < 0 ? "Va perdiendo la apuesta" : "Va empatada"); if (x.lado === "mas" || x.lado === "menos") va = tot; }
+  }
+  const ancho = va == null || !meta ? 0 : Math.min(100, va / (meta * 1.25) * 100);
+  const et = { dia: "La del día", elite: "Élite", plan: "El plan", estrella: "⭐" }[x.clase];
+  return `<div class="estrella"><b>${et}</b> · ${esc(x.txt)} · <span class="num">${cu(x.cuota)}</span>
+    ${va != null ? `<div class="barra2"><i style="width:${ancho}%;${bien === false ? "background:var(--rojo)" : ""}"></i><u style="left:80%"></u></div>` : ""}
+    <div class="sub ${bien === true ? "pos" : bien === false ? "neg" : ""}">${txt}</div></div>`;
+}
+function vistaVivo() {
+  if (!V.sb) return V.falla ? `<p class="vacio">No pude leer el marcador en vivo desde aquí. En vivo funciona en la página de GitHub, no dentro de Claude.</p>` : `<p class="vacio">Leyendo el marcador…</p>`;
+  const hoy = PICKS.filter(x => x.fecha === D.fecha), orden = { in: 0, pre: 1, post: 2 };
+  const js = D.partidos.filter(p => V.sb[p.id]).sort((a, b) => orden[V.sb[a.id].estado] - orden[V.sb[b.id].estado]);
+  return `<h2>En vivo · se actualiza cada 30 segundos</h2>` + (js.map(p => { const g = V.sb[p.id];
+    return `<section class="tarjeta"><div class="juego">
+      <div class="eq">${camiseta(p.visita)}<b>${esc(p.visita.corto)}</b></div>
+      <div class="medio"><span class="num" style="font-size:24px">${g.estado === "pre" ? hora(p.inicio) : g.visita + " – " + g.local}</span><small>${g.estado === "in" ? `<span class="pildora mal">EN VIVO</span> ` : ""}${g.estado === "pre" ? "por empezar" : esc(g.detalle)}</small></div>
+      <div class="eq">${camiseta(p.local)}<b>${esc(p.local.corto)}</b></div></div>
+      ${hoy.filter(x => x.partido === p.id).map(pickVivo).join("") || `<div class="estrella sub">Sin picks en este partido.</div>`}</section>`; }).join("") || `<p class="vacio">Hoy no hay partidos.</p>`)
+    + `<p class="sub">${V.falla ? "Se perdió la conexión con el marcador; reintento solo. " : ""}Último dato ${V.visto ? V.visto.toLocaleTimeString("es-MX") : "—"}. El resultado oficial del pick se anota cuando termina el partido.</p>`;
+}
+
 function pinta() {
   $("#menu").innerHTML = TABS.map(([k, n, d]) => `<button data-tab="${k}" ${E.tab === k ? 'aria-current="page"' : ""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>${n}</button>`).join("");
   if (!D) return;
   $("#sello").innerHTML = `Actualizado ${hora(D.generado)}<br>${D.partidos.length} partidos · ${D.conteo.opciones.toLocaleString("es-MX")} opciones`;
-  $("#vista").innerHTML = { mejor: vistaMejor, partidos: vistaPartidos, jugadores: vistaJugadores, historial: vistaHistorial }[E.tab]();
+  $("#vista").innerHTML = { mejor: vistaMejor, partidos: vistaPartidos, jugadores: vistaJugadores, vivo: vistaVivo, historial: vistaHistorial }[E.tab]();
 }
 
 document.addEventListener("click", e => {
@@ -232,6 +294,7 @@ document.addEventListener("click", e => {
   else return;
   pinta();
   if (d.tab || d.abrir || d.volver) scrollTo(0, 0);
+  if (d.tab || d.abrir) vivoReloj();
   if (d.abrir && d.jug) setTimeout(() => { const el = document.querySelector(`.jug button[data-jug="${d.jug}"]`); el && el.scrollIntoView({ block: "center" }) }, 30);
 });
 document.addEventListener("input", e => {
@@ -240,14 +303,17 @@ document.addEventListener("input", e => {
   else if (t.id === "buscar") { E.q = t.value; const pos = t.selectionStart; pinta(); const n = $("#buscar"); n.focus(); n.setSelectionRange(pos, pos); }
 });
 document.addEventListener("change", e => { const t = e.target; if (t.dataset.casa) { guarda.set("casa." + t.dataset.casa, t.value); guarda.set("casa", t.value); } });
-addEventListener("hashchange", () => { const h = location.hash.slice(1); if (TABS.some(t => t[0] === h) && h !== E.tab) { E.tab = h; E.partido = null; pinta(); } });
+addEventListener("hashchange", () => { const h = location.hash.slice(1); if (TABS.some(t => t[0] === h) && h !== E.tab) { E.tab = h; E.partido = null; pinta(); vivoReloj(); } });
 
 async function carga() {
   const t = "?t=" + Date.now(), j = async f => { try { const r = await fetch("datos/" + f + t); return r.ok ? await r.json() : null } catch { return null } };
   const [h, p, x] = await Promise.all([j("hoy.json"), j("picks.json"), j("examen.json")]);
   if (!h) { $("#vista").innerHTML = `<p class="vacio">No pude leer los datos de hoy. Recarga la página; si sigue igual, avísale a Claude.</p>`; return; }
+  const nuevo = !D || D.generado !== h.generado || JSON.stringify(PICKS) !== JSON.stringify(p || []);
+  const primera = !D;
   D = h; PICKS = p || []; EX = x;
-  const hs = location.hash.slice(1); if (TABS.some(t => t[0] === hs)) E.tab = hs;
-  pinta();
+  if (primera) { const hs = location.hash.slice(1); if (TABS.some(t => t[0] === hs)) E.tab = hs; vivoReloj(); }
+  if (nuevo && !(document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName))) pinta();
 }
 pinta(); carga();
+setInterval(() => { if (!document.hidden) carga(); }, 5 * 60000);   // los datos del motor cambian cada hora; se revisa cada 5 minutos
