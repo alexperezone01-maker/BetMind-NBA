@@ -58,5 +58,26 @@
 },
 "pesoModelo": 0.15,
 "lineasPeso": 0
+},
+{
+"fecha": "2026-12-22T16:58Z",
+"partidos": 3085,
+"ajuste": 2946,
+"juez": 139,
+"lineasJuez": 2579,
+"actual": {
+"jugadores": 3.6147,
+"margen": 13.924,
+"total": 17.038
+},
+"nuevo": {
+"jugadores": 3.6147,
+"margen": 13.924,
+"total": 17.038
+},
+"cambio": false,
+"queCambio": {},
+"pesoModelo": 0.15,
+"lineasPeso": 0
 }
 ]
