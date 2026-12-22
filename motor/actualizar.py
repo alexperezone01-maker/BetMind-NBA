@@ -34,6 +34,10 @@ def main():
     from calificar import calificar
     print("picks calificados:", calificar(), flush=True)
     ok2 = correr("hoy.py", hoy.isoformat())
+    rc = os.path.join(RAIZ, "web", "datos", "corridas.json")          # para medir si el horario se cumple
+    cor = json.load(open(rc)) if os.path.exists(rc) else []
+    cor.append({"t": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "por": os.environ.get("GITHUB_EVENT_NAME", "manual"), "bien": bool(ok1 and ok2)})
+    json.dump(cor[-400:], open(rc, "w"))
     if not (ok1 and ok2):
         sys.exit(1)
 

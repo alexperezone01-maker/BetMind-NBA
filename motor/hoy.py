@@ -9,6 +9,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 from modelo import Modelo, cargar, STATS, NOMBRE, p_mas, nb_cola, valor
 from descargar import pedir, BASE
 from descargar_props import props_de
+import mercados as otras
+import statistics, csv
 
 AQUI = os.path.dirname(__file__)
 RAIZ = os.path.join(AQUI, "..")
@@ -17,7 +19,7 @@ W_JUG = PAR.get("w_jug", 0.15)      # cuanto pesa el modelo frente a la casa en 
 W_EQ = 0.10       # igual, en partidos
 REGLAS = {"dia": {"pmin": 0.65, "pmax": 0.80, "cuota": 1.40, "ventaja": -0.04},
           "plan": {"cmin": 1.40, "cmax": 1.70, "ventaja": 0.02, "monto": 300, "max": 3},
-          "elite": {"cuota": 1.70, "pmin": 0.55, "ventaja": -0.02}}
+          "elite": {"cuota": 1.70, "pmin": 0.58, "ventaja": -0.02}}
 
 
 def dec(am):
@@ -58,6 +60,16 @@ def main():
                 estado[mm.group(1)] = {"estado": i.get("status"), "nota": i.get("shortComment"), "n": i["athlete"].get("displayName"),
                                        "regreso": (i.get("details") or {}).get("returnDate")}
     partidos, candidatos = [], []
+    lista = []
+    for ev in sb.get("events", []):
+        tm = {x["homeAway"]: x["team"] for x in ev["competitions"][0]["competitors"]}
+        lista.append({"id": ev["id"], "inicio": ev["date"], "local": tm["home"].get("displayName", ""), "visita": tm["away"].get("displayName", ""),
+                      "localCorto": tm["home"].get("shortDisplayName", ""), "visitaCorto": tm["away"].get("shortDisplayName", "")})
+    EXT = otras.todo(fecha, lista)
+    cuotas_csv = []
+    ra = os.path.join(RAIZ, "datos", "aperturas", fecha + ".json")
+    os.makedirs(os.path.dirname(ra), exist_ok=True)
+    aperturas = json.load(open(ra, encoding="utf-8")) if os.path.exists(ra) else {}
     rp = os.path.join(RAIZ, "datos", "previas", fecha + ".json")
     os.makedirs(os.path.dirname(rp), exist_ok=True)
     previas = json.load(open(rp, encoding="utf-8")) if os.path.exists(rp) else {}
@@ -87,12 +99,37 @@ def main():
         L["mas"] = dec(((tt.get("over") or {}).get("close") or {}).get("odds")); L["menos"] = dec(((tt.get("under") or {}).get("close") or {}).get("odds"))
         P["linea"] = L
         mercados = []
+        # ganador: se comparan todas las fuentes. El precio justo es la mediana de lo que creen; se apuesta donde mas paguen.
+        casas, justo = [], {}
         if L["mlLocal"] and L["mlVisita"]:
-            casa = (1 / L["mlLocal"]) / (1 / L["mlLocal"] + 1 / L["mlVisita"])
+            casas.append({"casa": "DraftKings", "local": L["mlLocal"], "visita": L["mlVisita"], "nota": "referencia de EE. UU."})
+        cal = EXT["caliente"].get(ev["id"])
+        if cal and not empezo:
+            casas.append({"casa": "Caliente", "local": cal["local"], "visita": cal["visita"], "nota": "casa mexicana"})
+        for k in casas:
+            justo[k["casa"]] = round((1 / k["local"]) / (1 / k["local"] + 1 / k["visita"]), 4)
+        if not empezo:
+            for nombre, clave in (("Kalshi", "kalshi"), ("Polymarket", "polymarket")):
+                if ev["id"] in EXT[clave]:
+                    justo[nombre] = EXT[clave][ev["id"]]
+        P["casas"], P["justo"] = casas, justo
+        if casas:
+            casa = statistics.median(justo.values())
             p = casa + W_EQ * (pe["pLocal"] - casa)
-            P["pLocal"] = {"casa": round(casa, 3), "modelo": round(pe["pLocal"], 3), "p": round(p, 3)}
-            mercados.append({"clave": "ml_local", "txt": f"Gana {P['local']['corto']}", "p": p, "casa": casa, "modelo": pe["pLocal"], "cuota": L["mlLocal"]})
-            mercados.append({"clave": "ml_visita", "txt": f"Gana {P['visita']['corto']}", "p": 1 - p, "casa": 1 - casa, "modelo": 1 - pe["pLocal"], "cuota": L["mlVisita"]})
+            P["pLocal"] = {"casa": round(casa, 3), "modelo": round(pe["pLocal"], 3), "p": round(p, 3), "fuentes": len(justo)}
+            ml_ = max(casas, key=lambda k: k["local"]); mv_ = max(casas, key=lambda k: k["visita"])
+            mercados.append({"clave": "ml_local", "txt": f"Gana {P['local']['corto']}", "p": p, "casa": casa, "modelo": pe["pLocal"], "cuota": ml_["local"], "casaDe": ml_["casa"]})
+            mercados.append({"clave": "ml_visita", "txt": f"Gana {P['visita']['corto']}", "p": 1 - p, "casa": 1 - casa, "modelo": 1 - pe["pLocal"], "cuota": mv_["visita"], "casaDe": mv_["casa"]})
+        if not empezo:
+            for k in casas:
+                cuotas_csv.append([ahora, ev["id"], ev["date"], k["casa"], "ganador", "", k["local"], k["visita"]])
+            for nombre in ("Kalshi", "Polymarket"):
+                if nombre in justo:
+                    cuotas_csv.append([ahora, ev["id"], ev["date"], nombre, "ganador_prob", "", justo[nombre], round(1 - justo[nombre], 4)])
+            if L["spread"] is not None and L["spLocal"] and L["spVisita"]:
+                cuotas_csv.append([ahora, ev["id"], ev["date"], "DraftKings", "handicap", L["spread"], L["spLocal"], L["spVisita"]])
+            if L["total"] and L["mas"] and L["menos"]:
+                cuotas_csv.append([ahora, ev["id"], ev["date"], "DraftKings", "total", L["total"], L["mas"], L["menos"]])
         if L["total"] and L["mas"] and L["menos"]:
             casa = (1 / L["mas"]) / (1 / L["mas"] + 1 / L["menos"])
             pm_ = 1 - 0.5 * (1 + math.erf(((L["total"] - pe["total"]) / PAR["sd_total"]) / math.sqrt(2)))
@@ -112,7 +149,7 @@ def main():
             x["justa"] = round(1 / x["p"], 2); x["ventaja"] = round(x["p"] * x["cuota"] - 1, 3)
             if not empezo:
                 candidatos.append({"partido": ev["id"], "quien": None, "txt": x["txt"], "tipo": "partido", "p": x["p"], "cuota": x["cuota"],
-                                   "ventaja": x["ventaja"], "casa": x["casa"], "modelo": x["modelo"], "clave": x["clave"], "linea": L["total"] if "mas" in x["clave"] or "menos" in x["clave"] else L["spread"]})
+                                   "ventaja": x["ventaja"], "casa": x["casa"], "modelo": x["modelo"], "clave": x["clave"], "casaDe": x.get("casaDe", "DraftKings"), "linea": L["total"] if "mas" in x["clave"] or "menos" in x["clave"] else L["spread"]})
         P["mercados"] = mercados
         # jugadores
         try:
@@ -120,6 +157,7 @@ def main():
         except Exception as e:
             pr = {"props": [], "hitos": []}
         if not empezo and pr["props"]:
+            aperturas.setdefault(ev["id"], dict(pr, visto=ahora))   # la primera foto del dia no se vuelve a tocar
             previas[ev["id"]] = dict(pr, visto=ahora)       # foto de las lineas antes del partido, para examenes futuros
         lineas, hitos = {}, {}
         for x in pr["props"]:
@@ -182,6 +220,16 @@ def main():
         partidos.append(P)
 
     json.dump(previas, open(rp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    json.dump(aperturas, open(ra, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    if cuotas_csv:                       # historial propio de precios: una fila por fuente y mercado en cada corrida
+        rc = os.path.join(RAIZ, "datos", "cuotas", fecha[:7] + ".csv")
+        os.makedirs(os.path.dirname(rc), exist_ok=True)
+        nuevo = not os.path.exists(rc)
+        with open(rc, "a", encoding="utf-8", newline="") as f:
+            w = csv.writer(f)
+            if nuevo:
+                w.writerow(["capturado", "partido", "inicio", "fuente", "mercado", "linea", "local_o_mas", "visita_o_menos"])
+            w.writerows(cuotas_csv)
     # ---------- picks ----------
     R = REGLAS
     por_id = {p["id"]: p for p in partidos}
@@ -193,8 +241,8 @@ def main():
     fijo = lambda c: c.get("minE", 99) >= 24      # para apostar: solo jugadores con minutos seguros
     dia = [c for c in candidatos if fijo(c) and R["dia"]["pmin"] <= c["p"] <= R["dia"]["pmax"] and c["cuota"] >= R["dia"]["cuota"] and c["ventaja"] >= R["dia"]["ventaja"]]
     dia.sort(key=lambda c: (-c["ventaja"], -c["p"]))
-    elite = [c for c in candidatos if fijo(c) and c["cuota"] >= R["elite"]["cuota"] and c["p"] >= R["elite"]["pmin"] and c["ventaja"] >= R["elite"]["ventaja"]]
-    elite.sort(key=lambda c: (-c["p"], -c["ventaja"]))
+    elite = [c for c in candidatos if fijo(c) and c["cuota"] >= R["elite"]["cuota"] and c["casa"] >= R["elite"]["pmin"] and c["ventaja"] >= R["elite"]["ventaja"]]   # manda el mercado, no el modelo
+    elite.sort(key=lambda c: (-c["ventaja"], -c["casa"]))
     plan, vistos = [], set()
     for c in sorted([c for c in candidatos if fijo(c) and R["plan"]["cmin"] <= c["cuota"] <= R["plan"]["cmax"] and c["ventaja"] >= R["plan"]["ventaja"]], key=lambda c: -c["ventaja"]):
         if c["quien"] in vistos:
@@ -228,9 +276,15 @@ def main():
             return
         reg.append({"fecha": fecha, "clase": clase, "sello": ahora, "partido": c["partido"], "juego": rotulo(c)["juego"], "inicio": por_id[c["partido"]]["inicio"],
                     "txt": c["txt"], "quien": c["quien"], "tipo": c["tipo"], "lado": c.get("lado") or c.get("clave"), "linea": c.get("linea"),
-                    "cuota": c["cuota"], "casaDe": "DraftKings (referencia)", "p": c["p"], "modelo": c["modelo"], "casa": c["casa"], "ventaja": c["ventaja"],
+                    "cuota": c["cuota"], "casaDe": c.get("casaDe", "DraftKings"), "p": c["p"], "modelo": c["modelo"], "casa": c["casa"], "ventaja": c["ventaja"],
                     "monto": monto, "estado": "pendiente", "revisada": False})
         tiene.add(llave)
+    # precio de cierre: mientras el partido no empiece se guarda el ultimo precio visto de cada pick; al empezar queda fijo
+    actual = {(c["partido"], c["txt"]): c for c in candidatos}
+    for x in reg:
+        c = actual.get((x["partido"], x["txt"]))
+        if x["estado"] == "pendiente" and c:
+            x["cierre"], x["cierreP"], x["cierreVisto"] = c["cuota"], c["casa"], ahora
     if dia:
         anotar("dia", dia[0], 100)
     if elite:
@@ -241,7 +295,7 @@ def main():
         anotar("estrella", c, 0)
     json.dump(reg, open(ruta, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
 
-    out = {"generado": ahora, "fecha": fecha, "reglas": R, "pesoModelo": {"jugadores": W_JUG, "partidos": W_EQ}, "partidos": partidos,
+    out = {"generado": ahora, "fecha": fecha, "reglas": R, "pesoModelo": {"jugadores": W_JUG, "partidos": W_EQ}, "partidos": partidos, "fuentes": {"caliente": len(EXT["caliente"]), "kalshi": len(EXT["kalshi"]), "polymarket": len(EXT["polymarket"]), "fallas": EXT["fallas"]},
            "cerca": [rotulo(c) for c in cerca], "mejores": [rotulo(c) for c in mejores],
            "estrellas": {k: rotulo(v) for k, v in estrellas.items()},
            "conteo": {"opciones": len(candidatos), "jugadores": sum(len(p["jugadores"]) for p in partidos)}}

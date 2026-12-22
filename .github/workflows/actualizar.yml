@@ -21,6 +21,8 @@ jobs:
           python-version: "3.12"
       - name: Bajar resultados, calificar y calcular hoy
         run: python -I motor/actualizar.py
+      - name: Pruebas antes de publicar
+        run: python -I motor/pruebas.py
       - name: Guardar
         run: |
           git config user.name "BetMind NBA"
