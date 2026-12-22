@@ -18,6 +18,7 @@ DIR = os.path.join(RAIZ, "datos", "ncaa")
 SB = "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?limit=400&groups=50&dates="
 PAR = {"alfa": 0.085, "local": 3.0, "arrastre": 0.6, "sd_margen": 11.0, "sd_total": 16.5, "w": 0.10}
 
+MIN_EXAMEN = 100
 
 def dec(am):
     try:
@@ -267,6 +268,24 @@ def main():
     corte = (hoy_d - dt.timedelta(days=200)).isoformat()
     lineas = {k: x for k, x in lineas.items() if x["f"][:10] >= corte}
     guardar("lineas.json", lineas)
+    # ---- examen propio: contra las lineas de cierre guardadas ----
+    ex = {"n": 0, "errModelo": 0.0, "errCasa": 0.0, "lados": 0, "cubre": 0, "totales": 0, "totOk": 0}
+    for gid, Ln in lineas.items():
+        j, pv = juegos.get(gid), previas.get(gid)
+        if not j or not pv or Ln.get("sp") is None:
+            continue
+        m, tot = j["pl"] - j["pv"], j["pl"] + j["pv"]
+        ex["n"] += 1; ex["errModelo"] += abs(m - pv[0]); ex["errCasa"] += abs(m + Ln["sp"])
+        dif = pv[0] + Ln["sp"]                             # >0: el modelo ve al local mejor que la linea
+        if abs(dif) >= 3 and m + Ln["sp"] != 0:
+            ex["lados"] += 1; ex["cubre"] += 1 if (m + Ln["sp"] > 0) == (dif > 0) else 0
+        if Ln.get("total") and abs(pv[1] - Ln["total"]) >= 4 and tot != Ln["total"]:
+            ex["totales"] += 1; ex["totOk"] += 1 if (tot > Ln["total"]) == (pv[1] > Ln["total"]) else 0
+    if ex["n"]:
+        ex["errModelo"] = round(ex["errModelo"] / ex["n"], 2); ex["errCasa"] = round(ex["errCasa"] / ex["n"], 2)
+    # Solo da picks si ya paso su examen: 100 partidos o mas donde difiere 3+ puntos de la linea, acertando mas de 52.4%.
+    ex["pide"] = MIN_EXAMEN
+    ex["paso"] = ex["lados"] >= MIN_EXAMEN and ex["cubre"] / ex["lados"] > 0.524
     # ---- picks de aprendizaje: los 3 mejores del dia, uno por partido ----
     rp = os.path.join(RAIZ, "web", "datos", "ncaa_picks.json")
     reg = json.load(open(rp, encoding="utf-8")) if os.path.exists(rp) else []
@@ -286,7 +305,7 @@ def main():
     ya = [x for x in reg if x["fecha"] == fecha]
     usados = {x["partido"] for x in ya}
     buenos = sorted([c for c in cand if abs(lineas.get(c["partido"], {}).get("sp") or 0) <= 15 and 1.40 <= c["cuota"] <= 2.30 and c["ventaja"] >= -0.03 and c["inicio"] > ahora], key=lambda c: -c["ventaja"])
-    for c in buenos:
+    for c in buenos if ex["paso"] else []:
         if len(ya) >= 3:
             break
         if c["partido"] in usados:
@@ -296,21 +315,6 @@ def main():
              "p": c["p"], "casa": c["casa"], "modelo": c["modelo"], "cuota": c["cuota"], "ventaja": c["ventaja"], "sello": ahora, "estado": "pendiente"}
         reg.append(x); ya.append(x)
     json.dump(reg, open(rp, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
-    # ---- examen propio: contra las lineas de cierre guardadas ----
-    ex = {"n": 0, "errModelo": 0.0, "errCasa": 0.0, "lados": 0, "cubre": 0, "totales": 0, "totOk": 0}
-    for gid, Ln in lineas.items():
-        j, pv = juegos.get(gid), previas.get(gid)
-        if not j or not pv or Ln.get("sp") is None:
-            continue
-        m, tot = j["pl"] - j["pv"], j["pl"] + j["pv"]
-        ex["n"] += 1; ex["errModelo"] += abs(m - pv[0]); ex["errCasa"] += abs(m + Ln["sp"])
-        dif = pv[0] + Ln["sp"]                             # >0: el modelo ve al local mejor que la linea
-        if abs(dif) >= 3 and m + Ln["sp"] != 0:
-            ex["lados"] += 1; ex["cubre"] += 1 if (m + Ln["sp"] > 0) == (dif > 0) else 0
-        if Ln.get("total") and abs(pv[1] - Ln["total"]) >= 4 and tot != Ln["total"]:
-            ex["totales"] += 1; ex["totOk"] += 1 if (tot > Ln["total"]) == (pv[1] > Ln["total"]) else 0
-    if ex["n"]:
-        ex["errModelo"] = round(ex["errModelo"] / ex["n"], 2); ex["errCasa"] = round(ex["errCasa"] / ex["n"], 2)
     partidos.sort(key=lambda p: (p["inicio"], min(p["local"]["rank"], p["visita"]["rank"])))
     out = {"generado": ahora, "fecha": fecha, "partidos": partidos, "picks": ya, "examen": ex, "kalshi": len(K),
            "historia": {"partidos": len(lista), "equipos": len(L.n), "errorMedio": par.get("mae"), "desde": lista[0]["f"][:10] if lista else None}}

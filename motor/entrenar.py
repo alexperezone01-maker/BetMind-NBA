@@ -140,7 +140,7 @@ def main():
     n_ent = sum(1 for j in juegos if j["fecha"][:10] < corte)
     print(f"partidos: {len(juegos)}  para ajustar: {n_ent}  juez (desde {corte}): {len(juegos) - n_ent}", flush=True)
     nuevo = buscar(juegos[:n_ent], actual)
-    for k in ("w_jug", "w_eq", "cal"):
+    for k in ("w_jug", "w_eq", "cal", "k_forma"):
         if k in actual:
             nuevo[k] = actual[k]
     sa, ea, na, _ = corrida(actual, juegos, n_ent)
@@ -148,7 +148,7 @@ def main():
     ja = {"jugadores": round(puntaje(sa), 4), "margen": round(ea["mar"], 3), "total": round(ea["tot"], 3)}
     jn = {"jugadores": round(puntaje(sn), 4), "margen": round(en["mar"], 3), "total": round(en["tot"], 3)}
     mejora = jn["jugadores"] / ja["jugadores"] + jn["margen"] / ja["margen"] < 2 - 1e-4
-    cambio = {k: [actual.get(k), nuevo.get(k)] for k in nuevo if k not in ("w_jug", "w_eq", "cal") and actual.get(k) != nuevo.get(k)}
+    cambio = {k: [actual.get(k), nuevo.get(k)] for k in nuevo if k not in ("w_jug", "w_eq", "cal", "k_forma") and actual.get(k) != nuevo.get(k)}
     print("juez  actual:", ja, " nuevo:", jn, " ->", "SE CAMBIA" if mejora else "se queda el actual", flush=True)
     final = nuevo if mejora else dict(actual)
     w, nlin = peso_modelo(juegos, final)

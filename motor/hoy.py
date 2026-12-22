@@ -18,6 +18,10 @@ RAIZ = os.path.join(AQUI, "..")
 PAR = json.load(open(os.path.join(AQUI, "params.json")))
 W_JUG = PAR.get("w_jug", 0.15)      # cuanto pesa el modelo frente a la casa en jugadores (lo demas es la casa). Sale del examen.
 WE = PAR.get("w_eq", {"ganador": 0.10, "handicap": 0.10, "total": 0.10})      # igual, en partidos. Sale de la simulacion con dinero (apuestas_sim.py)
+# Forma del mercado: con que dispersion se pasa de la linea principal de la casa a los otros escalones ("30 o mas").
+# La k del modelo sirve para el modelo; para la casa era muy ancha e inflaba las cuotas altas (decia 28% y pasaba 21-24%).
+# Se ajusto con la primera mitad de la temporada 2026-27 y solo quedaron los tipos que mejoraron en la segunda (22-dic-2026).
+KF = PAR.get("k_forma", {})
 CAL = PAR.get("cal", {})          # correccion de calibracion por tipo de apuesta. Sale del simulador de temporadas (simula.py)
 
 
@@ -243,8 +247,10 @@ def main():
                     if x["t"] not in base or not x["c"] or not (1.12 <= x["c"] <= 4.0):
                         continue
                     k = PAR["k"][x["t"]]; b = base[x["t"]]
-                    mu_c = mu_de_casa(b["casa"], k, b["l"])
-                    casa = p_mas(mu_c, k, x["l"]); mod = corrige(x["t"], p_mas(q["mu"][x["t"]], k, x["l"]))
+                    kf = KF.get(x["t"], k) if x["l"] > b["l"] else k      # solo arriba de la linea: abajo la k ancha es prudente y la angosta inflaba (75% y pasaba 73%)
+                    casa = p_mas(mu_de_casa(b["casa"], kf, b["l"]), kf, x["l"])
+                    casa0 = p_mas(mu_de_casa(b["casa"], k, b["l"]), k, x["l"])      # la cuenta de antes: solo para seguir los picks anotados con ella
+                    mod = corrige(x["t"], p_mas(q["mu"][x["t"]], k, x["l"]))
                     p = casa + W_JUG * (mod - casa)
                     raro = (1 / x["c"]) < casa - 0.10       # paga demasiado para lo que deberia: no es creible
                     c1 = de1("hitos", x["t"], int(x["l"]))
@@ -255,7 +261,7 @@ def main():
                                        "v": round(p * x["c"] - 1, 3), "raro": raro, "de": de})
                     if e["n"] >= 10 and q["min"] >= 18 and not duda and not empezo and not raro:
                         candidatos.append({"partido": ev["id"], "quien": pid, "tipo": x["t"], "lado": "llega", "linea": x["l"], "p": round(p, 3), "cuota": x["c"], "casaDe": de,
-                                           "ventaja": round(p * x["c"] - 1, 3), "casa": round(casa, 3), "modelo": round(mod, 3), "minE": round(q["min"], 1),
+                                           "ventaja": round(p * x["c"] - 1, 3), "casa": round(casa, 3), "casa0": round(casa0, 3), "modelo": round(mod, 3), "minE": round(q["min"], 1),
                                            "txt": f"{m.nombres.get(pid)}: {int(x['l'])} o más {NOMBRE[x['t']]}"})
                 P["jugadores"].append(J)
         P["jugadores"].sort(key=lambda z: -z["min"])
@@ -319,14 +325,14 @@ def main():
         reg.append({"fecha": fecha, "clase": clase, "sello": ahora, "partido": c["partido"], "juego": rotulo(c)["juego"], "inicio": por_id[c["partido"]]["inicio"],
                     "txt": c["txt"], "quien": c["quien"], "tipo": c["tipo"], "lado": c.get("lado") or c.get("clave"), "linea": c.get("linea"),
                     "cuota": c["cuota"], "casaDe": c.get("casaDe", "DraftKings"), "p": c["p"], "modelo": c["modelo"], "casa": c["casa"], "ventaja": c["ventaja"],
-                    "monto": monto, "estado": "pendiente", "revisada": False})
+                    "monto": monto, "estado": "pendiente", "revisada": False, "forma": 2})      # forma 2: escalones con k_forma
         tiene.add(llave)
     # precio de cierre: mientras el partido no empiece se guarda el ultimo precio visto de cada pick; al empezar queda fijo
     actual = {(c["partido"], c["txt"]): c for c in candidatos}
     for x in reg:
         c = actual.get((x["partido"], x["txt"]))
         if x["estado"] == "pendiente" and c:
-            x["cierre"], x["cierreP"], x["cierreVisto"] = c["cuota"], c["casa"], ahora
+            x["cierre"], x["cierreP"], x["cierreVisto"] = c["cuota"], c["casa"] if x.get("forma") == 2 else c.get("casa0", c["casa"]), ahora
     if dia:
         anotar("dia", dia[0], 100)
     if elite:

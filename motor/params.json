@@ -83,5 +83,15 @@
   "ganador": 0.0,
   "handicap": 0.0,
   "total": 0.0
+ },
+ "k_forma": {
+  "pts": 8,
+  "reb": 28,
+  "tpm": 20,
+  "rob": 200,
+  "tap": 60,
+  "pra": 12,
+  "pr": 12,
+  "pa": 12
  }
 }
