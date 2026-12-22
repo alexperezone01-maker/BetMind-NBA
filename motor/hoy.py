@@ -16,7 +16,16 @@ AQUI = os.path.dirname(__file__)
 RAIZ = os.path.join(AQUI, "..")
 PAR = json.load(open(os.path.join(AQUI, "params.json")))
 W_JUG = PAR.get("w_jug", 0.15)      # cuanto pesa el modelo frente a la casa en jugadores (lo demas es la casa). Sale del examen.
-W_EQ = 0.10       # igual, en partidos
+WE = PAR.get("w_eq", {"ganador": 0.10, "handicap": 0.10, "total": 0.10})      # igual, en partidos. Sale de la simulacion con dinero (apuestas_sim.py)
+CAL = PAR.get("cal", {})          # correccion de calibracion por tipo de apuesta. Sale del simulador de temporadas (simula.py)
+
+
+def corrige(t, p):
+    c = CAL.get(t)
+    if not c:
+        return p
+    p = min(0.999, max(0.001, p))
+    return 1 / (1 + math.exp(-(c[0] + c[1] * math.log(p / (1 - p)))))
 REGLAS = {"dia": {"pmin": 0.65, "pmax": 0.80, "cuota": 1.40, "ventaja": -0.04},
           "plan": {"cmin": 1.40, "cmax": 1.70, "ventaja": 0.02, "monto": 300, "max": 3},
           "elite": {"cuota": 1.70, "pmin": 0.58, "ventaja": -0.02}}
@@ -115,7 +124,7 @@ def main():
         P["casas"], P["justo"] = casas, justo
         if casas:
             casa = statistics.median(justo.values())
-            p = casa + W_EQ * (pe["pLocal"] - casa)
+            p = casa + WE["ganador"] * (pe["pLocal"] - casa)
             P["pLocal"] = {"casa": round(casa, 3), "modelo": round(pe["pLocal"], 3), "p": round(p, 3), "fuentes": len(justo)}
             ml_ = max(casas, key=lambda k: k["local"]); mv_ = max(casas, key=lambda k: k["visita"])
             mercados.append({"clave": "ml_local", "txt": f"Gana {P['local']['corto']}", "p": p, "casa": casa, "modelo": pe["pLocal"], "cuota": ml_["local"], "casaDe": ml_["casa"]})
@@ -133,13 +142,13 @@ def main():
         if L["total"] and L["mas"] and L["menos"]:
             casa = (1 / L["mas"]) / (1 / L["mas"] + 1 / L["menos"])
             pm_ = 1 - 0.5 * (1 + math.erf(((L["total"] - pe["total"]) / PAR["sd_total"]) / math.sqrt(2)))
-            p = casa + W_EQ * (pm_ - casa)
+            p = casa + WE["total"] * (pm_ - casa)
             mercados.append({"clave": "mas", "txt": f"Más de {L['total']} puntos", "p": p, "casa": casa, "modelo": pm_, "cuota": L["mas"]})
             mercados.append({"clave": "menos", "txt": f"Menos de {L['total']} puntos", "p": 1 - p, "casa": 1 - casa, "modelo": 1 - pm_, "cuota": L["menos"]})
         if L["spread"] is not None and L["spLocal"] and L["spVisita"]:
             casa = (1 / L["spLocal"]) / (1 / L["spLocal"] + 1 / L["spVisita"])
             pm_ = 0.5 * (1 + math.erf(((pe["margen"] + L["spread"]) / PAR["sd_margen"]) / math.sqrt(2)))
-            p = casa + W_EQ * (pm_ - casa)
+            p = casa + WE["handicap"] * (pm_ - casa)
             sg = lambda v: ("+" if v > 0 else "") + str(v)
             mercados.append({"clave": "sp_local", "txt": f"{P['local']['corto']} {sg(L['spread'])}", "p": p, "casa": casa, "modelo": pm_, "cuota": L["spLocal"]})
             mercados.append({"clave": "sp_visita", "txt": f"{P['visita']['corto']} {sg(-L['spread'])}", "p": 1 - p, "casa": 1 - casa, "modelo": 1 - pm_, "cuota": L["spVisita"]})
@@ -188,7 +197,7 @@ def main():
                         continue
                     k = PAR["k"][x["t"]]
                     casa = (1 / x["mas"]) / (1 / x["mas"] + 1 / x["menos"])
-                    mod = p_mas(q["mu"][x["t"]], k, x["l"])
+                    mod = corrige(x["t"], p_mas(q["mu"][x["t"]], k, x["l"]))
                     p = casa + W_JUG * (mod - casa)
                     J["lineas"].append({"t": x["t"], "l": x["l"], "mas": x["mas"], "menos": x["menos"], "casa": round(casa, 3), "modelo": round(mod, 3),
                                         "p": round(p, 3), "la": x["la"], "masA": x["masA"], "menosA": x["menosA"],
@@ -206,7 +215,7 @@ def main():
                         continue
                     k = PAR["k"][x["t"]]; b = base[x["t"]]
                     mu_c = mu_de_casa(b["casa"], k, b["l"])
-                    casa = p_mas(mu_c, k, x["l"]); mod = p_mas(q["mu"][x["t"]], k, x["l"])
+                    casa = p_mas(mu_c, k, x["l"]); mod = corrige(x["t"], p_mas(q["mu"][x["t"]], k, x["l"]))
                     p = casa + W_JUG * (mod - casa)
                     raro = (1 / x["c"]) < casa - 0.10       # paga demasiado para lo que deberia: no es creible
                     J["hitos"].append({"t": x["t"], "l": x["l"], "c": x["c"], "casa": round(casa, 3), "modelo": round(mod, 3), "p": round(p, 3),
@@ -295,7 +304,7 @@ def main():
         anotar("estrella", c, 0)
     json.dump(reg, open(ruta, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
 
-    out = {"generado": ahora, "fecha": fecha, "reglas": R, "pesoModelo": {"jugadores": W_JUG, "partidos": W_EQ}, "partidos": partidos, "fuentes": {"caliente": len(EXT["caliente"]), "kalshi": len(EXT["kalshi"]), "polymarket": len(EXT["polymarket"]), "fallas": EXT["fallas"]},
+    out = {"generado": ahora, "fecha": fecha, "reglas": R, "pesoModelo": {"jugadores": W_JUG, "partidos": max(WE.values())}, "partidos": partidos, "fuentes": {"caliente": len(EXT["caliente"]), "kalshi": len(EXT["kalshi"]), "polymarket": len(EXT["polymarket"]), "fallas": EXT["fallas"]},
            "cerca": [rotulo(c) for c in cerca], "mejores": [rotulo(c) for c in mejores],
            "estrellas": {k: rotulo(v) for k, v in estrellas.items()},
            "conteo": {"opciones": len(candidatos), "jugadores": sum(len(p["jugadores"]) for p in partidos)}}

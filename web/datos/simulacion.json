@@ -1,0 +1,515 @@
+{
+"hecho": "2026-12-22T18:25Z",
+"partidos": 7050,
+"temporadas": [
+{
+"temporada": "2021-22",
+"apuestas": 913314,
+"dijo": 0.4605,
+"paso": 0.4558,
+"error": 0.21142,
+"errorCorregido": 0.21121
+},
+{
+"temporada": "2022-23",
+"apuestas": 1102665,
+"dijo": 0.4603,
+"paso": 0.4545,
+"error": 0.21114,
+"errorCorregido": 0.21093
+},
+{
+"temporada": "2023-24",
+"apuestas": 1097040,
+"dijo": 0.4599,
+"paso": 0.4531,
+"error": 0.21134,
+"errorCorregido": 0.2113
+},
+{
+"temporada": "2024-25",
+"apuestas": 1122678,
+"dijo": 0.4605,
+"paso": 0.4544,
+"error": 0.21132,
+"errorCorregido": 0.21123
+},
+{
+"temporada": "2025-26",
+"apuestas": 1149363,
+"dijo": 0.4606,
+"paso": 0.4557,
+"error": 0.21088,
+"errorCorregido": 0.21071
+},
+{
+"temporada": "2026-27",
+"apuestas": 361415,
+"dijo": 0.4604,
+"paso": 0.4292,
+"error": 0.20953,
+"errorCorregido": 0.20935
+}
+],
+"aprendioCon": [
+"2021-22",
+"2022-23",
+"2023-24",
+"2024-25",
+"2025-26"
+],
+"limpia": "2026-27",
+"apuestas": 5746475,
+"veredictos": [
+{
+"tipo": "pts",
+"nombre": "puntos",
+"n": 730222,
+"dijo": 0.4708,
+"paso": 0.4775,
+"mejoraAB": 0.8,
+"mejoraBA": 0.55,
+"aceptada": true,
+"cal": [
+0.0266,
+0.9808
+],
+"ejemplo70": 0.702,
+"ejemplo30": 0.309,
+"actualAntes": 0.23005,
+"actualDespues": 0.23045
+},
+{
+"tipo": "reb",
+"nombre": "rebotes",
+"n": 606248,
+"dijo": 0.4744,
+"paso": 0.4511,
+"mejoraAB": 6.1,
+"mejoraBA": 7.12,
+"aceptada": true,
+"cal": [
+-0.1227,
+1.0626
+],
+"ejemplo70": 0.685,
+"ejemplo30": 0.264,
+"actualAntes": 0.17903,
+"actualDespues": 0.17781
+},
+{
+"tipo": "ast",
+"nombre": "asistencias",
+"n": 464282,
+"dijo": 0.4527,
+"paso": 0.4455,
+"mejoraAB": 0.94,
+"mejoraBA": -0.59,
+"aceptada": false,
+"cal": [
+-0.0378,
+1.0171
+],
+"ejemplo70": 0.695,
+"ejemplo30": 0.289,
+"actualAntes": 0.1744,
+"actualDespues": 0.1744
+},
+{
+"tipo": "tpm",
+"nombre": "triples",
+"n": 316642,
+"dijo": 0.4104,
+"paso": 0.4015,
+"mejoraAB": 0.45,
+"mejoraBA": 1.19,
+"aceptada": true,
+"cal": [
+-0.0412,
+1.031
+],
+"ejemplo70": 0.697,
+"ejemplo30": 0.286,
+"actualAntes": 0.17296,
+"actualDespues": 0.17278
+},
+{
+"tipo": "pra",
+"nombre": "puntos + rebotes + asistencias",
+"n": 730632,
+"dijo": 0.4713,
+"paso": 0.4695,
+"mejoraAB": 0.08,
+"mejoraBA": 0.07,
+"aceptada": true,
+"cal": [
+-0.0054,
+1.0215
+],
+"ejemplo70": 0.703,
+"ejemplo30": 0.295,
+"actualAntes": 0.236,
+"actualDespues": 0.23586
+},
+{
+"tipo": "pr",
+"nombre": "puntos + rebotes",
+"n": 730631,
+"dijo": 0.4688,
+"paso": 0.4685,
+"mejoraAB": 0.19,
+"mejoraBA": 0.31,
+"aceptada": true,
+"cal": [
+0.0045,
+1.0441
+],
+"ejemplo70": 0.709,
+"ejemplo30": 0.293,
+"actualAntes": 0.23455,
+"actualDespues": 0.23454
+},
+{
+"tipo": "pa",
+"nombre": "puntos + asistencias",
+"n": 730509,
+"dijo": 0.473,
+"paso": 0.4778,
+"mejoraAB": 0.3,
+"mejoraBA": 0.36,
+"aceptada": true,
+"cal": [
+0.0184,
+0.9836
+],
+"ejemplo70": 0.701,
+"ejemplo30": 0.307,
+"actualAntes": 0.23226,
+"actualDespues": 0.23259
+},
+{
+"tipo": "ra",
+"nombre": "rebotes + asistencias",
+"n": 698455,
+"dijo": 0.5013,
+"paso": 0.4831,
+"mejoraAB": 4.78,
+"mejoraBA": 2.88,
+"aceptada": true,
+"cal": [
+-0.0913,
+1.045
+],
+"ejemplo70": 0.689,
+"ejemplo30": 0.274,
+"actualAntes": 0.19648,
+"actualDespues": 0.19535
+},
+{
+"tipo": "rob",
+"nombre": "robos",
+"n": 220813,
+"dijo": 0.3524,
+"paso": 0.3423,
+"mejoraAB": 0.56,
+"mejoraBA": 1.19,
+"aceptada": true,
+"cal": [
+-0.0498,
+1.0101
+],
+"ejemplo70": 0.691,
+"ejemplo30": 0.288,
+"actualAntes": 0.1788,
+"actualDespues": 0.17852
+},
+{
+"tipo": "tap",
+"nombre": "tapones",
+"n": 156626,
+"dijo": 0.3009,
+"paso": 0.2869,
+"mejoraAB": 2.77,
+"mejoraBA": 1.2,
+"aceptada": true,
+"cal": [
+-0.0654,
+1.0202
+],
+"ejemplo70": 0.69,
+"ejemplo30": 0.283,
+"actualAntes": 0.17142,
+"actualDespues": 0.17105
+},
+{
+"tipo": "ganador",
+"nombre": "ganador del partido",
+"n": 6365,
+"dijo": 0.5524,
+"paso": 0.5543,
+"mejoraAB": 1.09,
+"mejoraBA": 6.0,
+"aceptada": true,
+"cal": [
+-0.0252,
+1.1817
+],
+"ejemplo70": 0.726,
+"ejemplo30": 0.264,
+"actualAntes": 0.22209,
+"actualDespues": 0.22247
+}
+],
+"antes": [
+{
+"tramo": "0-10%",
+"n": 66253,
+"dijo": 0.087,
+"paso": 0.079
+},
+{
+"tramo": "10-20%",
+"n": 409505,
+"dijo": 0.145,
+"paso": 0.13
+},
+{
+"tramo": "20-30%",
+"n": 533888,
+"dijo": 0.25,
+"paso": 0.228
+},
+{
+"tramo": "30-40%",
+"n": 1044723,
+"dijo": 0.349,
+"paso": 0.331
+},
+{
+"tramo": "40-50%",
+"n": 1121207,
+"dijo": 0.444,
+"paso": 0.448
+},
+{
+"tramo": "50-60%",
+"n": 974650,
+"dijo": 0.543,
+"paso": 0.562
+},
+{
+"tramo": "60-70%",
+"n": 592447,
+"dijo": 0.64,
+"paso": 0.632
+},
+{
+"tramo": "70-80%",
+"n": 346794,
+"dijo": 0.741,
+"paso": 0.72
+},
+{
+"tramo": "80-90%",
+"n": 241814,
+"dijo": 0.843,
+"paso": 0.829
+},
+{
+"tramo": "90-100%",
+"n": 53779,
+"dijo": 0.908,
+"paso": 0.896
+}
+],
+"despues": [
+{
+"tramo": "0-10%",
+"n": 108971,
+"dijo": 0.081,
+"paso": 0.082
+},
+{
+"tramo": "10-20%",
+"n": 426532,
+"dijo": 0.144,
+"paso": 0.141
+},
+{
+"tramo": "20-30%",
+"n": 538842,
+"dijo": 0.248,
+"paso": 0.24
+},
+{
+"tramo": "30-40%",
+"n": 997057,
+"dijo": 0.349,
+"paso": 0.335
+},
+{
+"tramo": "40-50%",
+"n": 1130730,
+"dijo": 0.445,
+"paso": 0.45
+},
+{
+"tramo": "50-60%",
+"n": 983412,
+"dijo": 0.543,
+"paso": 0.565
+},
+{
+"tramo": "60-70%",
+"n": 569518,
+"dijo": 0.641,
+"paso": 0.636
+},
+{
+"tramo": "70-80%",
+"n": 341506,
+"dijo": 0.74,
+"paso": 0.722
+},
+{
+"tramo": "80-90%",
+"n": 234708,
+"dijo": 0.844,
+"paso": 0.83
+},
+{
+"tramo": "90-100%",
+"n": 53784,
+"dijo": 0.908,
+"paso": 0.896
+}
+],
+"limpiaAntes": [
+{
+"tramo": "0-10%",
+"n": 4619,
+"dijo": 0.086,
+"paso": 0.071
+},
+{
+"tramo": "10-20%",
+"n": 27417,
+"dijo": 0.145,
+"paso": 0.121
+},
+{
+"tramo": "20-30%",
+"n": 35225,
+"dijo": 0.25,
+"paso": 0.207
+},
+{
+"tramo": "30-40%",
+"n": 70720,
+"dijo": 0.349,
+"paso": 0.302
+},
+{
+"tramo": "40-50%",
+"n": 74980,
+"dijo": 0.444,
+"paso": 0.416
+},
+{
+"tramo": "50-60%",
+"n": 65508,
+"dijo": 0.543,
+"paso": 0.532
+},
+{
+"tramo": "60-70%",
+"n": 40327,
+"dijo": 0.64,
+"paso": 0.603
+},
+{
+"tramo": "70-80%",
+"n": 22456,
+"dijo": 0.741,
+"paso": 0.697
+},
+{
+"tramo": "80-90%",
+"n": 16482,
+"dijo": 0.844,
+"paso": 0.821
+},
+{
+"tramo": "90-100%",
+"n": 3681,
+"dijo": 0.908,
+"paso": 0.892
+}
+],
+"limpiaDespues": [
+{
+"tramo": "0-10%",
+"n": 7463,
+"dijo": 0.081,
+"paso": 0.073
+},
+{
+"tramo": "10-20%",
+"n": 28584,
+"dijo": 0.144,
+"paso": 0.132
+},
+{
+"tramo": "20-30%",
+"n": 35474,
+"dijo": 0.248,
+"paso": 0.22
+},
+{
+"tramo": "30-40%",
+"n": 67517,
+"dijo": 0.349,
+"paso": 0.305
+},
+{
+"tramo": "40-50%",
+"n": 75575,
+"dijo": 0.445,
+"paso": 0.418
+},
+{
+"tramo": "50-60%",
+"n": 66334,
+"dijo": 0.543,
+"paso": 0.534
+},
+{
+"tramo": "60-70%",
+"n": 38771,
+"dijo": 0.64,
+"paso": 0.607
+},
+{
+"tramo": "70-80%",
+"n": 22029,
+"dijo": 0.74,
+"paso": 0.701
+},
+{
+"tramo": "80-90%",
+"n": 15987,
+"dijo": 0.845,
+"paso": 0.821
+},
+{
+"tramo": "90-100%",
+"n": 3681,
+"dijo": 0.908,
+"paso": 0.892
+}
+],
+"errorLimpia": {
+"antes": 0.20953,
+"despues": 0.20935
+}
+}

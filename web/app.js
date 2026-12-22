@@ -12,8 +12,8 @@ const val = (u, t) => COMBO[t] ? COMBO[t].reduce((a, k) => a + (u[k] || 0), 0) :
 const guarda = { get(k, d) { try { return JSON.parse(localStorage.getItem("bmnba." + k)) ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem("bmnba." + k, JSON.stringify(v)) } catch { } } };
 
 const CASAS = ["Caliente", "Winpot", "Codere", "Betsson", "TeamMéxico", "Strendus", "Playdoit", "Betway", "Otra"];
-let D = null, PICKS = [], EX = null, ENT = [], COR = [];
-const E = { tab: "mejor", partido: null, sub: "resumen", lado: "visita", jug: null, stat: {}, hist: "resumen", mas: false, q: "" };
+let D = null, PICKS = [], EX = null, ENT = [], COR = [], NC = null, EU = null, SIM = null, AS = null;
+const E = { tab: "mejor", partido: null, sub: "resumen", lado: "visita", jug: null, stat: {}, hist: "resumen", mas: false, q: "", liga: "nba" };
 const TABS = [["mejor", "Mejor", "M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"], ["partidos", "Partidos", "M4 6h16M4 12h16M4 18h16"], ["vivo", "Vivo", "M3 12h4l3-8 4 16 3-8h4"], ["jugadores", "Jugadores", "M12 12a4 4 0 100-8 4 4 0 000 8zm-7 8c0-3.3 3.1-6 7-6s7 2.7 7 6"], ["historial", "Historial", "M4 19V9m5 10V5m5 14v-7m5 7V8"]];
 
 function camiseta(eq, t = 46) {
@@ -54,7 +54,7 @@ function marcador(clase) {
 function cierreTxt(x) {
   if (x.cierre == null) return "";
   const fin = new Date(x.inicio) <= new Date(), d = x.cuota - x.cierre;
-  const v = Math.abs(d) < 0.005 ? "igual" : d > 0 ? `<b class="pos">entraste a mejor precio</b>` : `<b class="neg">después pagó más</b>`;
+  const v = Math.abs(d) < 0.005 ? "igual" : d > 0 ? `<b class="pos">entraste a mejor precio</b>` : `<b class="neg">${fin ? "después pagó más" : "por ahora paga más"}</b>`;
   return `Entraste a <b class="num">${cu(x.cuota)}</b>, ${fin ? "cerró en" : "ahora paga"} <b class="num">${cu(x.cierre)}</b>: ${v}.`;
 }
 function tarjetaPick(x, clase) {
@@ -161,9 +161,40 @@ function vistaPartido(p) {
   return h;
 }
 
+const dia = iso => new Date(iso).toLocaleDateString("es-MX", { weekday: "short", day: "numeric", month: "short" });
+const dinero = x => (x < 0 ? "−$" : "+$") + Math.abs(x).toLocaleString("es-MX");
+function picksLiga(ps, nota) {
+  return ps.length ? `<section class="tarjeta"><div class="ceja" style="color:var(--violeta)"><span>Picks de aprendizaje</span><span class="sub">no son La del día</span></div>
+    <div class="lista">${ps.map(x => `<div class="renglon"><span class="t">${esc(x.txt)}</span>${estadoPick(x)}<span class="d">${esc(x.juego)} · ${dia(x.inicio)} ${hora(x.inicio)} · ${pct(x.p)} a cuota ${cu(x.cuota)}</span></div>`).join("")}</div><p class="sub">${nota}</p></section>` : "";
+}
+function vistaNcaa() {
+  if (!NC) return `<p class="vacio">Todavía no hay datos de esta liga.</p>`;
+  const con = NC.partidos.filter(p => p.mercados.length), x = NC.examen;
+  return `<h2>Universitario de EE. UU. · ${NC.partidos.length} partidos, ${con.length} con cuotas</h2>
+    <p class="sub">Solo partido: ganador, hándicap y total. Para esta liga no hay líneas de jugadores gratis. El modelo aprendió con ${NC.historia.partidos.toLocaleString("es-MX")} partidos desde ${esc(NC.historia.desde)}.</p>
+    ${picksLiga(NC.picks, "Los 3 con mejor número del día, con cuota de DraftKings. Llevan marcador aparte hasta que el examen diga si el modelo sirve en esta liga.")}
+    <section class="tarjeta"><div class="ceja"><span>Examen propio</span></div><p class="sub">${x.n ? `En ${x.n} partidos con línea guardada: el modelo falla el margen por ${x.errModelo} puntos y la casa por ${x.errCasa}. Cuando el modelo difería 3 puntos o más de la línea acertó ${x.cubre} de ${x.lados} (hace falta 52.4%).` : "Empieza hoy: cada día se guarda la línea de cierre de cada partido y mañana se compara con el resultado. Hasta juntar unas semanas no se puede decir si el modelo le gana a la casa aquí."}</p></section>
+    ${con.map(p => `<section class="tarjeta"><div class="ceja"><span>${esc(p.visita.corto)} @ ${esc(p.local.corto)}</span><span class="sub">${hora(p.inicio)}</span></div>
+      <p class="sub">${esc(p.visita.rec)} contra ${esc(p.local.rec)} · la casa: ${esc(p.local.abr)} ${p.linea.sp > 0 ? "+" : ""}${p.linea.sp ?? "—"}, total ${p.linea.total ?? "—"} · el modelo: ${esc(p.local.abr)} ${p.modelo.margen > 0 ? "−" : "+"}${Math.abs(p.modelo.margen)}, total ${p.modelo.total}</p>
+      <details><summary class="sub">Ver las ${p.mercados.length} opciones</summary><table><thead><tr><th>Opción</th><th>BetMind</th><th>Paga</th><th>Ventaja</th></tr></thead><tbody>${p.mercados.map(m => `<tr><td>${esc(m.txt)}</td><td class="num">${pct(m.p)}</td><td class="num">${cu(m.cuota)}</td><td class="num ${clsV(m.ventaja)}">${vent(m.ventaja)}</td></tr>`).join("")}</tbody></table></details></section>`).join("") || `<p class="vacio">Hoy no hay partidos con cuotas por jugarse.</p>`}`;
+}
+function vistaEuro() {
+  if (!EU) return `<p class="vacio">Todavía no hay datos de esta liga.</p>`;
+  return `<h2>Euroliga · próximos 7 días</h2>
+    <p class="sub">Solo ganador del partido. El precio es de Kalshi, un mercado sin margen de casa: sirve de referencia para comparar con lo que pague tu casa. El modelo aprendió con ${EU.historia.partidos.toLocaleString("es-MX")} partidos desde ${esc(EU.historia.desde)}.</p>
+    ${picksLiga(EU.picks, "El lado que prefiere el modelo frente al mercado. Son para aprender y llevan marcador aparte.")}
+    ${EU.partidos.map(p => `<section class="tarjeta"><div class="ceja"><span>${esc(p.visita.corto)} @ ${esc(p.local.corto)}</span><span class="sub">${dia(p.inicio)} ${hora(p.inicio)}</span></div>
+      <table><thead><tr><th>Gana</th><th>Modelo</th><th>Mercado</th><th>Empatas con</th></tr></thead><tbody>
+      <tr><td>${esc(p.local.corto)}</td><td class="num">${pct(p.modelo.pLocal)}</td><td class="num">${p.mercado ? pct(p.mercado.p) : "—"}</td><td class="num">${p.mercado ? cu(1 / p.mercado.p) : "—"}</td></tr>
+      <tr><td>${esc(p.visita.corto)}</td><td class="num">${pct(1 - p.modelo.pLocal)}</td><td class="num">${p.mercado ? pct(1 - p.mercado.p) : "—"}</td><td class="num">${p.mercado ? cu(1 / (1 - p.mercado.p)) : "—"}</td></tr></tbody></table>
+      <p class="sub">El modelo espera ${esc(p.local.abr)} por ${p.modelo.margen > 0 ? "" : "−"}${Math.abs(p.modelo.margen)} y ${p.modelo.total} puntos en total.${p.mercado ? " Si tu casa paga más que “Empatas con”, el precio es bueno." : " Todavía sin precio de mercado."}</p></section>`).join("") || `<p class="vacio">No hay partidos en los próximos 7 días.</p>`}`;
+}
 function vistaPartidos() {
   if (E.partido && partidoDe(E.partido)) return vistaPartido(partidoDe(E.partido));
-  return `<h2>${new Date(D.fecha + "T12:00").toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" })} · ${D.partidos.length} partidos</h2>` + (D.partidos.map(tarjetaJuego).join("") || `<p class="vacio">Hoy no hay partidos.</p>`);
+  const ligas = `<div class="tabs">${[["nba", "NBA"], ["ncaa", "Universitario"], ["euro", "Euroliga"]].map(([k, n]) => `<button data-liga="${k}" aria-pressed="${E.liga === k}">${n}</button>`).join("")}</div>`;
+  if (E.liga === "ncaa") return ligas + vistaNcaa();
+  if (E.liga === "euro") return ligas + vistaEuro();
+  return ligas + `<h2>${new Date(D.fecha + "T12:00").toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" })} · ${D.partidos.length} partidos</h2>` + (D.partidos.map(tarjetaJuego).join("") || `<p class="vacio">Hoy no hay partidos.</p>`);
 }
 
 function vistaJugadores() {
@@ -175,7 +206,7 @@ function vistaJugadores() {
 }
 
 function vistaHistorial() {
-  let h = `<div class="tabs">${[["resumen", "Resumen"], ["modelo", "Modelo"], ["reglas", "Reglas"], ["cuidado", "Juego responsable"]].map(([k, n]) => `<button data-hist="${k}" aria-pressed="${E.hist === k}">${n}</button>`).join("")}</div>`;
+  let h = `<div class="tabs">${[["resumen", "Resumen"], ["modelo", "Modelo"], ["sim", "Simulación"], ["reglas", "Reglas"], ["cuidado", "Juego responsable"]].map(([k, n]) => `<button data-hist="${k}" aria-pressed="${E.hist === k}">${n}</button>`).join("")}</div>`;
   if (E.hist === "resumen") {
     const cl = [["dia", "La del día"], ["elite", "Élite"], ["plan", "El plan"], ["estrella", "⭐ Estrellas"]];
     h += cl.map(([k, n]) => { const m = marcador(k), r = PICKS.filter(x => x.clase === k).slice().reverse();
@@ -209,6 +240,28 @@ function vistaHistorial() {
     <section class="tarjeta"><div class="ceja" style="color:var(--violeta)"><span>Partidos</span></div>
       <p>Error en el margen: modelo <b class="num">${J.errMargenModelo}</b> puntos, casa <b class="num">${J.errMargenCasa}</b>. En el total: modelo <b class="num">${J.errTotalModelo}</b>, casa <b class="num">${J.errTotalCasa}</b>. Acierta al ganador ${pct(J.favModelo)}; el favorito de la casa gana ${pct(J.favCasa)}.</p>
       <p>Cuando el modelo difería 2 puntos o más de la línea acertó ${J.dif2.handicap[0]} de ${J.dif2.handicap[1]} en hándicap y ${J.dif2.total[0]} de ${J.dif2.total[1]} en totales. Para ganar hace falta 52.4%. En hándicap y totales no hay ventaja propia.</p></section>`;
+  } else if (E.hist === "sim") {
+    const tablaE = es => `<table><thead><tr><th>Forma de apostar</th><th>Apuestas</th><th>Resultado</th><th>Rinde</th></tr></thead><tbody>${es.filter(e => e.n).map(e => `<tr><td>${esc(e.nombre)}${e.sobrevive ? ' <span class="pildora ok">Sobrevive</span>' : ""}</td><td class="num">${e.n.toLocaleString("es-MX")}</td><td class="num ${clsV(e.dinero)}">${dinero(e.dinero)}</td><td class="num ${clsV(e.roi)}">${vent(e.roi)}</td></tr>`).join("")}</tbody></table>`;
+    if (AS) { const ciegas = AS.estrategias[0];
+      h += `<section class="tarjeta"><div class="ceja" style="color:var(--violeta)"><span>NBA · si hubiéramos apostado</span><span class="sub">${esc(AS.hecho.slice(0, 10))}</span></div>
+      <p>El modelo volvió a recorrer <b>${AS.partidos.toLocaleString("es-MX")} partidos de ${AS.temporadas.length} temporadas</b>, viendo solo lo anterior a cada partido, y apostó $100 simulados a la cuota real de cierre.</p>
+      <p><b>Resultado: en ganador, hándicap y total no hubo ganancia con ninguna forma de apostar.</b> ${AS.sobreviven.length ? "Sobrevivieron: " + esc(AS.sobreviven.join(", ")) + "." : "Ninguna dio positivo en las dos mitades de las temporadas."}</p>
+      ${tablaE(AS.estrategias)}
+      <p class="sub">“Sobrevive” solo la que gana en las dos mitades de las temporadas por separado. Apostar a ciegas pierde ${(Math.abs(ciegas.roi) * 100).toFixed(1)}%: eso es lo que cobra la casa.</p></section>
+      <section class="tarjeta"><div class="ceja" style="color:var(--violeta)"><span>Lo que aprendió el modelo</span></div><ul>
+      <li><b>En partidos manda el mercado.</b> Mezclar el modelo con la casa no mejoró la predicción en ningún mercado, así que su peso en ganador, hándicap y total quedó en ${Math.round(Math.max(...AS.pesos.map(w => w.aceptado)) * 100)}%. Ahí la ventaja solo puede venir del precio: la casa que pague más que el precio justo.</li>
+      <li><b>No favoritos caros, no.</b> Apostar al ganador a cuota 2.50 o más rindió ${vent(AS.estrategias.find(e => e.nombre.startsWith("No favoritos")).roi)}; los favoritos claros, ${vent(AS.estrategias.find(e => e.nombre.startsWith("Favoritos")).roi)}.</li>
+      <li><b>“Menos” sale más barato que “más”.</b> En totales: ${vent(AS.estrategias.find(e => e.nombre.startsWith("Menos")).roi)} contra ${vent(AS.estrategias.find(e => e.nombre.startsWith("Más")).roi)}. Igual que en jugadores.</li>
+      <li><b>Cuando el modelo contradice a la casa, casi siempre se equivoca el modelo.</b> Mientras más ventaja “veía”, más perdía en ganador.</li></ul></section>`; }
+    if (SIM) h += `<section class="tarjeta rueda"><div class="ceja" style="color:var(--violeta)"><span>NBA · jugadores, ${SIM.temporadas.length} temporadas</span></div>
+      <p>${SIM.apuestas.toLocaleString("es-MX")} pronósticos de jugadores simulados (puntos, rebotes, asistencias, triples, robos, tapones y combinados). De temporadas viejas no existen cuotas de jugadores gratis, así que aquí no se mide dinero: se mide si cuando el modelo dice 70% de verdad pasa 70%.</p>
+      <table><thead><tr><th>Temporada</th><th>Pronósticos</th><th>Dijo</th><th>Pasó</th></tr></thead><tbody>${SIM.temporadas.map(t => `<tr><td>${esc(t.temporada)}</td><td class="num">${t.apuestas.toLocaleString("es-MX")}</td><td class="num">${(t.dijo * 100).toFixed(1)}%</td><td class="num">${(t.paso * 100).toFixed(1)}%</td></tr>`).join("")}</tbody></table>
+      <table><thead><tr><th>Tipo</th><th>Decía 70%</th><th>Corregido</th><th>Corrección</th></tr></thead><tbody>${SIM.veredictos.map(v => `<tr><td>${esc(v.nombre)}</td><td class="num">70%</td><td class="num">${(v.ejemplo70 * 100).toFixed(1)}%</td><td>${v.aceptada ? '<span class="pildora ok">Aceptada</span>' : '<span class="pildora gris">Descartada</span>'}</td></tr>`).join("")}</tbody></table>
+      <p class="sub">Cada corrección se aprendió con unas temporadas y tuvo que mejorar en las otras, y al revés. Las aceptadas ya se aplican a los picks de hoy. Ojo: esta temporada (${esc(SIM.limpia)}, que no se usó para aprender) el modelo viene confiado de más; cuando dice 74% pasa 70%. Por eso el peso del modelo sigue bajo.</p></section>`;
+    if (EU) h += `<section class="tarjeta rueda"><div class="ceja" style="color:var(--violeta)"><span>Euroliga · ${EU.temporadas.length} temporadas</span></div>
+      <table><thead><tr><th>Temporada</th><th>Partidos</th><th>Acierta ganador</th><th>Error (puntos)</th></tr></thead><tbody>${EU.temporadas.map(t => `<tr><td>${esc(t.temporada)}</td><td class="num">${t.partidos}</td><td class="num">${pct(t.acierto)}</td><td class="num">${t.errorPuntos}</td></tr>`).join("")}</tbody></table>
+      ${EU.duelo ? `<p>Con dinero solo se puede simular donde hay precios reales guardados: <b>${EU.duelo.n} partidos</b>, del ${esc(EU.duelo.desde)} al ${esc(EU.duelo.hasta)}. De temporadas anteriores no hay cuotas gratis. En esos partidos el mercado acertó al ganador ${pct(EU.duelo.aciertaMercado)} y el modelo ${pct(EU.duelo.aciertaModelo)}.</p>${tablaE(EU.estrategias)}<p class="sub">Precios de Kalshi justo antes de cada partido, $100 por apuesta, sin contar su comisión. Es una muestra chica: sirve de pista, no de prueba.</p>` : `<p class="sub">Todavía no hay precios guardados para simular con dinero.</p>`}</section>`;
+    if (!AS && !SIM && !EU) h += `<p class="vacio">Todavía no corre la simulación.</p>`;
   } else if (E.hist === "reglas") {
     const R = D.reglas;
     h += `<section class="tarjeta"><div class="ceja"><span>Las reglas</span></div><ul>
@@ -218,7 +271,7 @@ function vistaHistorial() {
       <li><b>⭐ Estrellas.</b> La opción más probable de cada partido. Son para aprender y llevan su marcador aparte.</li>
       <li><b>Cuota fija.</b> Cada pick se anota antes del partido con su hora y su cuota. No se cambia ni se borra, aunque falle.</li>
       <li><b>Minutos seguros.</b> Solo jugadores con 24 o más minutos esperados, al menos 10 partidos en la base y sin estar en duda.</li>
-      <li><b>Manda el mercado.</b> El porcentaje parte de lo que cree la casa sin su margen. El modelo solo lo mueve 15%.</li>
+      <li><b>Manda el mercado.</b> El porcentaje parte de lo que cree la casa sin su margen. En jugadores el modelo lo mueve ${Math.round(D.pesoModelo.jugadores * 100)}%; en partidos, ${Math.round(D.pesoModelo.partidos * 100)}%, porque la simulación de 6 temporadas mostró que ahí no aporta.</li>
       <li><b>Dinero simulado.</b> Nada es dinero real hasta que las pruebas digan que hay ventaja.</li></ul></section>
       <section class="tarjeta"><div class="ceja" style="color:var(--violeta)"><span>De dónde salen los datos</span></div><p class="sub">Partidos, estadísticas de jugadores, lesionados y líneas: páginas públicas de ESPN, con las cuotas de DraftKings como casa de referencia. Uso personal, sin revender. La referencia es una casa de Estados Unidos: el precio que cuenta es el de tu casa, y para eso está la calculadora de cada opción.</p></section>`;
   } else {
@@ -311,6 +364,7 @@ document.addEventListener("click", e => {
   else if (d.stat) E.stat[d.de] = d.stat;
   else if (d.jug) E.jug = E.jug === d.jug ? null : d.jug;
   else if (d.hist) E.hist = d.hist;
+  else if (d.liga) E.liga = d.liga;
   else if (d.mas) E.mas = E.mas === d.mas ? false : d.mas;
   else return;
   pinta();
@@ -330,6 +384,7 @@ async function carga() {
   const t = "?t=" + Date.now(), j = async f => { try { const r = await fetch("datos/" + f + t); return r.ok ? await r.json() : null } catch { return null } };
   const [h, p, x, en] = await Promise.all([j("hoy.json"), j("picks.json"), j("examen.json"), j("entrenamiento.json")]);
   ENT = en || []; COR = (await j("corridas.json")) || [];
+  [NC, EU, SIM, AS] = await Promise.all([j("ncaa.json"), j("euroliga.json"), j("simulacion.json"), j("apuestas_sim.json")]);
   if (!h) { $("#vista").innerHTML = `<p class="vacio">No pude leer los datos de hoy. Recarga la página; si sigue igual, avísale a Claude.</p>`; return; }
   const nuevo = !D || D.generado !== h.generado || JSON.stringify(PICKS) !== JSON.stringify(p || []);
   const primera = !D;

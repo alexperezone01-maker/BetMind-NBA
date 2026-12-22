@@ -107,7 +107,7 @@ class Modelo:
         if params:
             for a, b in params.items():
                 if isinstance(b, dict):
-                    self.P[a].update(b)
+                    self.P.setdefault(a, {}).update(b)
                 else:
                     self.P[a] = b
         self.eq = {}           # equipo -> {O, D, R, n, ultimo, plantel{jug: partidosSinVerlo}}

@@ -34,6 +34,11 @@ def main():
     from calificar import calificar
     print("picks calificados:", calificar(), flush=True)
     ok2 = correr("hoy.py", hoy.isoformat())
+    for extra in ("ncaa.py", "euroliga.py"):          # otras ligas: si una falla, la NBA se publica igual
+        try:
+            correr(extra)
+        except Exception as ex:
+            print("fallo", extra, ex, flush=True)
     rc = os.path.join(RAIZ, "web", "datos", "corridas.json")          # para medir si el horario se cumple
     cor = json.load(open(rc)) if os.path.exists(rc) else []
     cor.append({"t": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "por": os.environ.get("GITHUB_EVENT_NAME", "manual"), "bien": bool(ok1 and ok2)})

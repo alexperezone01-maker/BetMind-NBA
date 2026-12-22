@@ -1,0 +1,50 @@
+[
+{
+"fecha": "2026-12-22",
+"partido": "401918082",
+"juego": "COLG @ CLEM",
+"inicio": "2026-12-22T19:00Z",
+"clave": "sp_visita",
+"txt": "Colgate +14.5",
+"linea": 14.5,
+"p": 0.548,
+"casa": 0.516,
+"modelo": 0.838,
+"cuota": 1.847,
+"ventaja": 0.013,
+"sello": "2026-12-22T18:33Z",
+"estado": "pendiente"
+},
+{
+"fecha": "2026-12-22",
+"partido": "401921040",
+"juego": "JKST @ LT",
+"inicio": "2026-12-22T20:00Z",
+"clave": "sp_local",
+"txt": "Louisiana Tech -12.5",
+"linea": -12.5,
+"p": 0.538,
+"casa": 0.509,
+"modelo": 0.807,
+"cuota": 1.877,
+"ventaja": 0.011,
+"sello": "2026-12-22T18:33Z",
+"estado": "pendiente"
+},
+{
+"fecha": "2026-12-22",
+"partido": "401920314",
+"juego": "LONG @ GT",
+"inicio": "2026-12-23T00:00Z",
+"clave": "sp_visita",
+"txt": "Longwood +10.5",
+"linea": 10.5,
+"p": 0.529,
+"casa": 0.5,
+"modelo": 0.794,
+"cuota": 1.909,
+"ventaja": 0.011,
+"sello": "2026-12-22T18:33Z",
+"estado": "pendiente"
+}
+]

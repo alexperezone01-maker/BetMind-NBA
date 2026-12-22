@@ -19,6 +19,10 @@ jobs:
           python-version: "3.12"
       - name: Entrenar con juez
         run: python -I motor/entrenar.py
+      - name: Simular todas las temporadas (jugadores)
+        run: python -I motor/simula.py
+      - name: Simular con dinero (partidos)
+        run: python -I motor/apuestas_sim.py
       - name: Guardar
         run: |
           git config user.name "BetMind NBA"

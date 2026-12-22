@@ -1,0 +1,1169 @@
+{
+"hecho": "2026-12-22T18:34Z",
+"apuestas": 35758,
+"partidos": 6692,
+"temporadas": [
+{
+"temporada": "2021-22",
+"partidos": 1073
+},
+{
+"temporada": "2022-23",
+"partidos": 1321
+},
+{
+"temporada": "2023-24",
+"partidos": 1306
+},
+{
+"temporada": "2024-25",
+"partidos": 1241
+},
+{
+"temporada": "2025-26",
+"partidos": 1316
+},
+{
+"temporada": "2026-27",
+"partidos": 435
+}
+],
+"pesos": [
+{
+"mercado": "ganador",
+"n": 13384,
+"mitadA": 0.0,
+"mitadB": 0.0,
+"todo": 0.0,
+"aceptado": 0.0,
+"errCasa": 0.58344,
+"errModelo": 0.61968,
+"errMezcla": 0.58344
+},
+{
+"mercado": "handicap",
+"n": 13466,
+"mitadA": 0.0,
+"mitadB": 0.0,
+"todo": 0.0,
+"aceptado": 0.0,
+"errCasa": 0.69237,
+"errModelo": 0.71905,
+"errMezcla": 0.69237
+},
+{
+"mercado": "total",
+"n": 8760,
+"mitadA": 0.0,
+"mitadB": 0.05,
+"todo": 0.0,
+"aceptado": 0.0,
+"errCasa": 0.69248,
+"errModelo": 0.74117,
+"errMezcla": 0.69248
+}
+],
+"estrategias": [
+{
+"n": 35758,
+"gano": 17805,
+"dinero": -185958,
+"roi": -0.052,
+"nombre": "Apostar a todo, a ciegas",
+"que": "Todas las opciones de todos los partidos. Es lo que cobra la casa por jugar.",
+"temporadas": [
+{
+"n": 4294,
+"gano": 2131,
+"dinero": -17287,
+"roi": -0.0403,
+"temporada": "2021-22"
+},
+{
+"n": 5284,
+"gano": 2618,
+"dinero": -18151,
+"roi": -0.0344,
+"temporada": "2022-23"
+},
+{
+"n": 7892,
+"gano": 3912,
+"dinero": -40018,
+"roi": -0.0507,
+"temporada": "2023-24"
+},
+{
+"n": 7774,
+"gano": 3887,
+"dinero": -57423,
+"roi": -0.0739,
+"temporada": "2024-25"
+},
+{
+"n": 7904,
+"gano": 3952,
+"dinero": -40388,
+"roi": -0.0511,
+"temporada": "2025-26"
+},
+{
+"n": 2610,
+"gano": 1305,
+"dinero": -12691,
+"roi": -0.0486,
+"temporada": "2026-27"
+}
+],
+"mitadA": -0.0486,
+"mitadB": -0.0563,
+"sobrevive": false
+},
+{
+"n": 5039,
+"gano": 1585,
+"dinero": -54256,
+"roi": -0.1077,
+"nombre": "ganador: el modelo ve 3% o más",
+"que": "Solo cuando el modelo solo (sin mezclar con la casa) ve 3% o más de ventaja en ganador.",
+"temporadas": [
+{
+"n": 812,
+"gano": 277,
+"dinero": -699,
+"roi": -0.0086,
+"temporada": "2021-22"
+},
+{
+"n": 990,
+"gano": 339,
+"dinero": 692,
+"roi": 0.007,
+"temporada": "2022-23"
+},
+{
+"n": 964,
+"gano": 296,
+"dinero": -11192,
+"roi": -0.1161,
+"temporada": "2023-24"
+},
+{
+"n": 979,
+"gano": 264,
+"dinero": -25314,
+"roi": -0.2586,
+"temporada": "2024-25"
+},
+{
+"n": 992,
+"gano": 312,
+"dinero": -12593,
+"roi": -0.1269,
+"temporada": "2025-26"
+},
+{
+"n": 302,
+"gano": 97,
+"dinero": -5149,
+"roi": -0.1705,
+"temporada": "2026-27"
+}
+],
+"mitadA": -0.0885,
+"mitadB": -0.1311,
+"sobrevive": false
+},
+{
+"n": 4532,
+"gano": 1338,
+"dinero": -53875,
+"roi": -0.1189,
+"nombre": "ganador: el modelo ve 6% o más",
+"que": "Solo cuando el modelo solo (sin mezclar con la casa) ve 6% o más de ventaja en ganador.",
+"temporadas": [
+{
+"n": 730,
+"gano": 242,
+"dinero": 434,
+"roi": 0.0059,
+"temporada": "2021-22"
+},
+{
+"n": 891,
+"gano": 296,
+"dinero": 1747,
+"roi": 0.0196,
+"temporada": "2022-23"
+},
+{
+"n": 866,
+"gano": 246,
+"dinero": -11710,
+"roi": -0.1352,
+"temporada": "2023-24"
+},
+{
+"n": 893,
+"gano": 216,
+"dinero": -26097,
+"roi": -0.2922,
+"temporada": "2024-25"
+},
+{
+"n": 887,
+"gano": 258,
+"dinero": -13139,
+"roi": -0.1481,
+"temporada": "2025-26"
+},
+{
+"n": 265,
+"gano": 80,
+"dinero": -5110,
+"roi": -0.1928,
+"temporada": "2026-27"
+}
+],
+"mitadA": -0.0983,
+"mitadB": -0.1438,
+"sobrevive": false
+},
+{
+"n": 3936,
+"gano": 1074,
+"dinero": -54014,
+"roi": -0.1372,
+"nombre": "ganador: el modelo ve 10% o más",
+"que": "Solo cuando el modelo solo (sin mezclar con la casa) ve 10% o más de ventaja en ganador.",
+"temporadas": [
+{
+"n": 622,
+"gano": 186,
+"dinero": -1601,
+"roi": -0.0257,
+"temporada": "2021-22"
+},
+{
+"n": 780,
+"gano": 248,
+"dinero": 2398,
+"roi": 0.0307,
+"temporada": "2022-23"
+},
+{
+"n": 736,
+"gano": 189,
+"dinero": -11248,
+"roi": -0.1528,
+"temporada": "2023-24"
+},
+{
+"n": 805,
+"gano": 180,
+"dinero": -25494,
+"roi": -0.3167,
+"temporada": "2024-25"
+},
+{
+"n": 770,
+"gano": 211,
+"dinero": -13069,
+"roi": -0.1697,
+"temporada": "2025-26"
+},
+{
+"n": 223,
+"gano": 60,
+"dinero": -5000,
+"roi": -0.2242,
+"temporada": "2026-27"
+}
+],
+"mitadA": -0.1218,
+"mitadB": -0.1554,
+"sobrevive": false
+},
+{
+"n": 4576,
+"gano": 2221,
+"dinero": -29354,
+"roi": -0.0641,
+"nombre": "hándicap: el modelo ve 3% o más",
+"que": "Solo cuando el modelo solo (sin mezclar con la casa) ve 3% o más de ventaja en hándicap.",
+"temporadas": [
+{
+"n": 693,
+"gano": 353,
+"dinero": -1015,
+"roi": -0.0146,
+"temporada": "2021-22"
+},
+{
+"n": 905,
+"gano": 443,
+"dinero": -4134,
+"roi": -0.0457,
+"temporada": "2022-23"
+},
+{
+"n": 878,
+"gano": 427,
+"dinero": -4709,
+"roi": -0.0536,
+"temporada": "2023-24"
+},
+{
+"n": 931,
+"gano": 437,
+"dinero": -9782,
+"roi": -0.1051,
+"temporada": "2024-25"
+},
+{
+"n": 889,
+"gano": 431,
+"dinero": -6543,
+"roi": -0.0736,
+"temporada": "2025-26"
+},
+{
+"n": 280,
+"gano": 130,
+"dinero": -3171,
+"roi": -0.1132,
+"temporada": "2026-27"
+}
+],
+"mitadA": -0.0499,
+"mitadB": -0.0807,
+"sobrevive": false
+},
+{
+"n": 3722,
+"gano": 1807,
+"dinero": -23597,
+"roi": -0.0634,
+"nombre": "hándicap: el modelo ve 6% o más",
+"que": "Solo cuando el modelo solo (sin mezclar con la casa) ve 6% o más de ventaja en hándicap.",
+"temporadas": [
+{
+"n": 566,
+"gano": 291,
+"dinero": -278,
+"roi": -0.0049,
+"temporada": "2021-22"
+},
+{
+"n": 721,
+"gano": 358,
+"dinero": -2268,
+"roi": -0.0315,
+"temporada": "2022-23"
+},
+{
+"n": 698,
+"gano": 334,
+"dinero": -4665,
+"roi": -0.0668,
+"temporada": "2023-24"
+},
+{
+"n": 801,
+"gano": 376,
+"dinero": -8389,
+"roi": -0.1047,
+"temporada": "2024-25"
+},
+{
+"n": 722,
+"gano": 353,
+"dinero": -4718,
+"roi": -0.0654,
+"temporada": "2025-26"
+},
+{
+"n": 214,
+"gano": 95,
+"dinero": -3279,
+"roi": -0.1532,
+"temporada": "2026-27"
+}
+],
+"mitadA": -0.0486,
+"mitadB": -0.0803,
+"sobrevive": false
+},
+{
+"n": 2846,
+"gano": 1390,
+"dinero": -16278,
+"roi": -0.0572,
+"nombre": "hándicap: el modelo ve 10% o más",
+"que": "Solo cuando el modelo solo (sin mezclar con la casa) ve 10% o más de ventaja en hándicap.",
+"temporadas": [
+{
+"n": 437,
+"gano": 226,
+"dinero": 199,
+"roi": 0.0045,
+"temporada": "2021-22"
+},
+{
+"n": 541,
+"gano": 269,
+"dinero": -1653,
+"roi": -0.0306,
+"temporada": "2022-23"
+},
+{
+"n": 517,
+"gano": 243,
+"dinero": -4169,
+"roi": -0.0806,
+"temporada": "2023-24"
+},
+{
+"n": 633,
+"gano": 305,
+"dinero": -5211,
+"roi": -0.0823,
+"temporada": "2024-25"
+},
+{
+"n": 560,
+"gano": 270,
+"dinero": -4346,
+"roi": -0.0776,
+"temporada": "2025-26"
+},
+{
+"n": 158,
+"gano": 77,
+"dinero": -1097,
+"roi": -0.0694,
+"temporada": "2026-27"
+}
+],
+"mitadA": -0.0549,
+"mitadB": -0.0598,
+"sobrevive": false
+},
+{
+"n": 3424,
+"gano": 1666,
+"dinero": -23501,
+"roi": -0.0686,
+"nombre": "total: el modelo ve 3% o más",
+"que": "Solo cuando el modelo solo (sin mezclar con la casa) ve 3% o más de ventaja en total.",
+"temporadas": [
+{
+"n": 0,
+"gano": 0,
+"dinero": 0,
+"roi": 0,
+"temporada": "2021-22"
+},
+{
+"n": 0,
+"gano": 0,
+"dinero": 0,
+"roi": 0,
+"temporada": "2022-23"
+},
+{
+"n": 1018,
+"gano": 484,
+"dinero": -8069,
+"roi": -0.0793,
+"temporada": "2023-24"
+},
+{
+"n": 1060,
+"gano": 525,
+"dinero": -6181,
+"roi": -0.0583,
+"temporada": "2024-25"
+},
+{
+"n": 1050,
+"gano": 521,
+"dinero": -5590,
+"roi": -0.0532,
+"temporada": "2025-26"
+},
+{
+"n": 296,
+"gano": 136,
+"dinero": -3662,
+"roi": -0.1237,
+"temporada": "2026-27"
+}
+],
+"mitadA": -0.066,
+"mitadB": -0.0726,
+"sobrevive": false
+},
+{
+"n": 3035,
+"gano": 1484,
+"dinero": -19302,
+"roi": -0.0636,
+"nombre": "total: el modelo ve 6% o más",
+"que": "Solo cuando el modelo solo (sin mezclar con la casa) ve 6% o más de ventaja en total.",
+"temporadas": [
+{
+"n": 0,
+"gano": 0,
+"dinero": 0,
+"roi": 0,
+"temporada": "2021-22"
+},
+{
+"n": 0,
+"gano": 0,
+"dinero": 0,
+"roi": 0,
+"temporada": "2022-23"
+},
+{
+"n": 912,
+"gano": 434,
+"dinero": -7090,
+"roi": -0.0777,
+"temporada": "2023-24"
+},
+{
+"n": 958,
+"gano": 475,
+"dinero": -5433,
+"roi": -0.0567,
+"temporada": "2024-25"
+},
+{
+"n": 915,
+"gano": 458,
+"dinero": -4107,
+"roi": -0.0449,
+"temporada": "2025-26"
+},
+{
+"n": 250,
+"gano": 117,
+"dinero": -2672,
+"roi": -0.1069,
+"temporada": "2026-27"
+}
+],
+"mitadA": -0.0613,
+"mitadB": -0.0671,
+"sobrevive": false
+},
+{
+"n": 2522,
+"gano": 1249,
+"dinero": -13279,
+"roi": -0.0527,
+"nombre": "total: el modelo ve 10% o más",
+"que": "Solo cuando el modelo solo (sin mezclar con la casa) ve 10% o más de ventaja en total.",
+"temporadas": [
+{
+"n": 0,
+"gano": 0,
+"dinero": 0,
+"roi": 0,
+"temporada": "2021-22"
+},
+{
+"n": 0,
+"gano": 0,
+"dinero": 0,
+"roi": 0,
+"temporada": "2022-23"
+},
+{
+"n": 751,
+"gano": 355,
+"dinero": -6496,
+"roi": -0.0865,
+"temporada": "2023-24"
+},
+{
+"n": 820,
+"gano": 417,
+"dinero": -2737,
+"roi": -0.0334,
+"temporada": "2024-25"
+},
+{
+"n": 774,
+"gano": 393,
+"dinero": -2385,
+"roi": -0.0308,
+"temporada": "2025-26"
+},
+{
+"n": 177,
+"gano": 84,
+"dinero": -1660,
+"roi": -0.0938,
+"temporada": "2026-27"
+}
+],
+"mitadA": -0.0582,
+"mitadB": -0.0441,
+"sobrevive": false
+},
+{
+"n": 140,
+"gano": 96,
+"dinero": -214,
+"roi": -0.0153,
+"nombre": "La del día (reglas de hoy)",
+"que": "Una al día: acierto 65-80%, cuota 1.40 o más, ventaja no peor que -4%. La de más acierto.",
+"temporadas": [
+{
+"n": 4,
+"gano": 3,
+"dinero": 32,
+"roi": 0.0807,
+"temporada": "2021-22"
+},
+{
+"n": 34,
+"gano": 25,
+"dinero": 212,
+"roi": 0.0624,
+"temporada": "2022-23"
+},
+{
+"n": 4,
+"gano": 4,
+"dinero": 174,
+"roi": 0.4348,
+"temporada": "2023-24"
+},
+{
+"n": 54,
+"gano": 37,
+"dinero": -92,
+"roi": -0.0171,
+"temporada": "2024-25"
+},
+{
+"n": 24,
+"gano": 14,
+"dinero": -408,
+"roi": -0.1698,
+"temporada": "2025-26"
+},
+{
+"n": 20,
+"gano": 13,
+"dinero": -133,
+"roi": -0.0666,
+"temporada": "2026-27"
+}
+],
+"mitadA": -0.0629,
+"mitadB": -0.0012,
+"sobrevive": false
+},
+{
+"n": 0,
+"gano": 0,
+"dinero": 0,
+"roi": 0,
+"nombre": "El plan (reglas de hoy)",
+"que": "Hasta 3 al día: cuota 1.40-1.70 y ventaja de 2% o más.",
+"temporadas": [
+{
+"n": 0,
+"gano": 0,
+"dinero": 0,
+"roi": 0,
+"temporada": "2021-22"
+},
+{
+"n": 0,
+"gano": 0,
+"dinero": 0,
+"roi": 0,
+"temporada": "2022-23"
+},
+{
+"n": 0,
+"gano": 0,
+"dinero": 0,
+"roi": 0,
+"temporada": "2023-24"
+},
+{
+"n": 0,
+"gano": 0,
+"dinero": 0,
+"roi": 0,
+"temporada": "2024-25"
+},
+{
+"n": 0,
+"gano": 0,
+"dinero": 0,
+"roi": 0,
+"temporada": "2025-26"
+},
+{
+"n": 0,
+"gano": 0,
+"dinero": 0,
+"roi": 0,
+"temporada": "2026-27"
+}
+],
+"mitadA": 0,
+"mitadB": 0,
+"sobrevive": false
+},
+{
+"n": 0,
+"gano": 0,
+"dinero": 0,
+"roi": 0,
+"nombre": "Élite (reglas de hoy)",
+"que": "Una al día: cuota 1.70 o más, 58% o más segun el mercado.",
+"temporadas": [
+{
+"n": 0,
+"gano": 0,
+"dinero": 0,
+"roi": 0,
+"temporada": "2021-22"
+},
+{
+"n": 0,
+"gano": 0,
+"dinero": 0,
+"roi": 0,
+"temporada": "2022-23"
+},
+{
+"n": 0,
+"gano": 0,
+"dinero": 0,
+"roi": 0,
+"temporada": "2023-24"
+},
+{
+"n": 0,
+"gano": 0,
+"dinero": 0,
+"roi": 0,
+"temporada": "2024-25"
+},
+{
+"n": 0,
+"gano": 0,
+"dinero": 0,
+"roi": 0,
+"temporada": "2025-26"
+},
+{
+"n": 0,
+"gano": 0,
+"dinero": 0,
+"roi": 0,
+"temporada": "2026-27"
+}
+],
+"mitadA": 0,
+"mitadB": 0,
+"sobrevive": false
+},
+{
+"n": 2974,
+"gano": 2394,
+"dinero": -6708,
+"roi": -0.0226,
+"nombre": "Favoritos claros (cuota menor a 1.40)",
+"que": "Ganador del partido cuando la casa paga menos de 1.40.",
+"temporadas": [
+{
+"n": 475,
+"gano": 363,
+"dinero": -2843,
+"roi": -0.0599,
+"temporada": "2021-22"
+},
+{
+"n": 501,
+"gano": 380,
+"dinero": -2651,
+"roi": -0.0529,
+"temporada": "2022-23"
+},
+{
+"n": 563,
+"gano": 464,
+"dinero": 150,
+"roi": 0.0027,
+"temporada": "2023-24"
+},
+{
+"n": 641,
+"gano": 555,
+"dinero": 1385,
+"roi": 0.0216,
+"temporada": "2024-25"
+},
+{
+"n": 612,
+"gano": 493,
+"dinero": -1714,
+"roi": -0.028,
+"temporada": "2025-26"
+},
+{
+"n": 182,
+"gano": 139,
+"dinero": -1035,
+"roi": -0.0569,
+"temporada": "2026-27"
+}
+],
+"mitadA": -0.0267,
+"mitadB": -0.0174,
+"sobrevive": false
+},
+{
+"n": 4401,
+"gano": 1083,
+"dinero": -49423,
+"roi": -0.1123,
+"nombre": "No favoritos (cuota 2.50 o más)",
+"que": "Ganador del partido cuando la casa paga 2.50 o más.",
+"temporadas": [
+{
+"n": 682,
+"gano": 180,
+"dinero": -1510,
+"roi": -0.0221,
+"temporada": "2021-22"
+},
+{
+"n": 809,
+"gano": 240,
+"dinero": 4306,
+"roi": 0.0532,
+"temporada": "2022-23"
+},
+{
+"n": 838,
+"gano": 201,
+"dinero": -9939,
+"roi": -0.1186,
+"temporada": "2023-24"
+},
+{
+"n": 909,
+"gano": 174,
+"dinero": -29690,
+"roi": -0.3266,
+"temporada": "2024-25"
+},
+{
+"n": 891,
+"gano": 217,
+"dinero": -9884,
+"roi": -0.1109,
+"temporada": "2025-26"
+},
+{
+"n": 272,
+"gano": 71,
+"dinero": -2706,
+"roi": -0.0995,
+"temporada": "2026-27"
+}
+],
+"mitadA": -0.0885,
+"mitadB": -0.1412,
+"sobrevive": false
+},
+{
+"n": 2728,
+"gano": 1363,
+"dinero": -10395,
+"roi": -0.0381,
+"nombre": "Local no favorito con hándicap",
+"que": "Hándicap del local cuando el local no es favorito.",
+"temporadas": [
+{
+"n": 404,
+"gano": 185,
+"dinero": -4172,
+"roi": -0.1033,
+"temporada": "2021-22"
+},
+{
+"n": 465,
+"gano": 235,
+"dinero": -835,
+"roi": -0.018,
+"temporada": "2022-23"
+},
+{
+"n": 498,
+"gano": 233,
+"dinero": -4379,
+"roi": -0.0879,
+"temporada": "2023-24"
+},
+{
+"n": 640,
+"gano": 338,
+"dinero": 181,
+"roi": 0.0028,
+"temporada": "2024-25"
+},
+{
+"n": 540,
+"gano": 285,
+"dinero": 360,
+"roi": 0.0067,
+"temporada": "2025-26"
+},
+{
+"n": 181,
+"gano": 87,
+"dinero": -1550,
+"roi": -0.0856,
+"temporada": "2026-27"
+}
+],
+"mitadA": -0.0568,
+"mitadB": -0.0171,
+"sobrevive": false
+},
+{
+"n": 4396,
+"gano": 2215,
+"dinero": -15968,
+"roi": -0.0363,
+"nombre": "Menos puntos, siempre",
+"que": "Total: siempre 'menos'.",
+"temporadas": [
+{
+"n": 0,
+"gano": 0,
+"dinero": 0,
+"roi": 0,
+"temporada": "2021-22"
+},
+{
+"n": 0,
+"gano": 0,
+"dinero": 0,
+"roi": 0,
+"temporada": "2022-23"
+},
+{
+"n": 1320,
+"gano": 658,
+"dinero": -4857,
+"roi": -0.0368,
+"temporada": "2023-24"
+},
+{
+"n": 1323,
+"gano": 667,
+"dinero": -5612,
+"roi": -0.0424,
+"temporada": "2024-25"
+},
+{
+"n": 1318,
+"gano": 664,
+"dinero": -5192,
+"roi": -0.0394,
+"temporada": "2025-26"
+},
+{
+"n": 435,
+"gano": 226,
+"dinero": -307,
+"roi": -0.0071,
+"temporada": "2026-27"
+}
+],
+"mitadA": -0.0381,
+"mitadB": -0.0337,
+"sobrevive": false
+},
+{
+"n": 4396,
+"gano": 2165,
+"dinero": -25365,
+"roi": -0.0577,
+"nombre": "Más puntos, siempre",
+"que": "Total: siempre 'más'.",
+"temporadas": [
+{
+"n": 0,
+"gano": 0,
+"dinero": 0,
+"roi": 0,
+"temporada": "2021-22"
+},
+{
+"n": 0,
+"gano": 0,
+"dinero": 0,
+"roi": 0,
+"temporada": "2022-23"
+},
+{
+"n": 1320,
+"gano": 646,
+"dinero": -7175,
+"roi": -0.0544,
+"temporada": "2023-24"
+},
+{
+"n": 1323,
+"gano": 656,
+"dinero": -7608,
+"roi": -0.0575,
+"temporada": "2024-25"
+},
+{
+"n": 1318,
+"gano": 654,
+"dinero": -6927,
+"roi": -0.0526,
+"temporada": "2025-26"
+},
+{
+"n": 435,
+"gano": 209,
+"dinero": -3655,
+"roi": -0.084,
+"temporada": "2026-27"
+}
+],
+"mitadA": -0.0535,
+"mitadB": -0.0641,
+"sobrevive": false
+},
+{
+"n": 841,
+"gano": 495,
+"dinero": -5059,
+"roi": -0.0602,
+"nombre": "Modelo y casa de acuerdo en el favorito",
+"que": "Ganador: favorito de la casa y el modelo le da todavía más.",
+"temporadas": [
+{
+"n": 129,
+"gano": 80,
+"dinero": 151,
+"roi": 0.0117,
+"temporada": "2021-22"
+},
+{
+"n": 132,
+"gano": 87,
+"dinero": 1194,
+"roi": 0.0904,
+"temporada": "2022-23"
+},
+{
+"n": 162,
+"gano": 91,
+"dinero": -1823,
+"roi": -0.1125,
+"temporada": "2023-24"
+},
+{
+"n": 154,
+"gano": 89,
+"dinero": -1651,
+"roi": -0.1072,
+"temporada": "2024-25"
+},
+{
+"n": 183,
+"gano": 108,
+"dinero": -1228,
+"roi": -0.0671,
+"temporada": "2025-26"
+},
+{
+"n": 81,
+"gano": 40,
+"dinero": -1703,
+"roi": -0.2103,
+"temporada": "2026-27"
+}
+],
+"mitadA": -0.0612,
+"mitadB": -0.0589,
+"sobrevive": false
+},
+{
+"n": 11311,
+"gano": 4805,
+"dinero": -92680,
+"roi": -0.0819,
+"nombre": "Modelo en contra de la casa (5 puntos)",
+"que": "Cualquier mercado donde el modelo difiere 5 puntos o más de la casa, del lado del modelo.",
+"temporadas": [
+{
+"n": 1259,
+"gano": 539,
+"dinero": -159,
+"roi": -0.0013,
+"temporada": "2021-22"
+},
+{
+"n": 1617,
+"gano": 667,
+"dinero": -3427,
+"roi": -0.0212,
+"temporada": "2022-23"
+},
+{
+"n": 2487,
+"gano": 1061,
+"dinero": -20092,
+"roi": -0.0808,
+"temporada": "2023-24"
+},
+{
+"n": 2692,
+"gano": 1122,
+"dinero": -36768,
+"roi": -0.1366,
+"temporada": "2024-25"
+},
+{
+"n": 2516,
+"gano": 1110,
+"dinero": -20355,
+"roi": -0.0809,
+"temporada": "2025-26"
+},
+{
+"n": 740,
+"gano": 306,
+"dinero": -11878,
+"roi": -0.1605,
+"temporada": "2026-27"
+}
+],
+"mitadA": -0.0648,
+"mitadB": -0.1031,
+"sobrevive": false
+}
+],
+"sobreviven": []
+}
