@@ -19,7 +19,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Precios de 1xBet ya leidos (fuera del repo, que es publico)
+        uses: actions/cache@v4
+        with:
+          path: .x1
+          key: x1-${{ github.run_id }}
+          restore-keys: x1-
       - name: Bajar resultados, calificar y calcular hoy
+        env:
+          ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
         run: python -I motor/actualizar.py
       - name: Pruebas antes de publicar
         run: python -I motor/pruebas.py

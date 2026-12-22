@@ -50,8 +50,10 @@ const frio = x => porJugar(x) && x.cierreP != null && x.casa - x.cierreP >= 0.02
 const fallaCon = x => x.lado === "menos" && x.linea != null ? `Falla con ${Math.floor(x.linea) + 1}` : "";
 function conDinero(x) {
   if (!porJugar(x)) return "";
-  const d = 1.02 / pAhora(x), paga = x.cierre || x.cuota, casaTuya = !/DraftKings/.test(x.casaDe || "DraftKings");
-  return casaTuya && paga >= d ? `<b class="pos">Ya paga lo que pide:</b> ${cu(paga)} en ${esc(x.casaDe)}.` : `Solo valdría la pena si tu casa paga <b class="num">${cu(Math.ceil(d * 100 - 1e-6) / 100)}</b> o más. Con menos, es solo de práctica.`;
+  const d = 1.02 / pAhora(x), casaTuya = !/DraftKings/.test(x.casaDe || "DraftKings");
+  const o = x.otra || (casaTuya ? { casa: x.casaDe, cuota: x.cierre || x.cuota, visto: x.cierreVisto } : null), aviso = o && o.casa === "1xBet" ? ` <span class="sub">Compruébalo en tu app. 1xBet no tiene permiso vigente en la lista de la Segob.</span>` : "";
+  if (o && o.cuota >= d) return `<b class="pos">Ya paga:</b> <b class="num">${cu(o.cuota)}</b> en ${esc(o.casa)}, leído a las ${hora(o.visto)}. Pide ${cu(Math.ceil(d * 100 - 1e-6) / 100)} o más.${aviso}`;
+  return `${o ? `${esc(o.casa)} paga <b class="num">${cu(o.cuota)}</b> (${hora(o.visto)}). ` : ""}Solo valdría la pena si tu casa paga <b class="num">${cu(Math.ceil(d * 100 - 1e-6) / 100)}</b> o más. Con menos, es solo de práctica.`;
 }
 function novedad() {
   const n = NOV[0]; if (!n || guarda.get("nov", "") === n.id) return "";
@@ -174,7 +176,7 @@ function filaJug(j) {
         <tr><td>Menos de ${l.l}</td><td class="num">${pct(1 - l.p)}</td><td class="num">${cu(l.menos)}</td><td class="num">${cu(1 / (1 - l.p))}</td><td class="num ${clsV(l.vMenos)}">${vent(l.vMenos)}</td></tr>
         ${hs.filter(x => !x.raro).map(x => `<tr><td>${x.l}+ ${NOM[t]}${x.de === "1xBet" ? ' <span class="sub">· 1xBet</span>' : ""}</td><td class="num">${pct(x.p)}</td><td class="num">${cu(x.c)}</td><td class="num">${cu(1 / x.p)}</td><td class="num ${clsV(x.v)}">${vent(x.v)}</td></tr>`).join("")}
         </tbody></table>
-        ${l.x1 ? `<div class="sub" style="margin:6px 0"><b style="color:var(--texto)">1xBet México</b>${l.x1[0] !== l.l ? ` tiene otra línea (${l.x1[0]})` : ""}: más <b class="num ${l.x1[0] === l.l && l.x1[1] >= 1 / l.p ? "pos" : ""}">${cu(l.x1[1])}</b> · menos <b class="num ${l.x1[0] === l.l && l.x1[2] >= 1 / (1 - l.p) ? "pos" : ""}">${cu(l.x1[2])}</b>${l.x1[0] === l.l ? ". En verde si paga más que “Empatas”." : ". Con otra línea no se puede comparar directo."}</div>` : ""}
+        ${l.x1 ? `<div class="sub" style="margin:6px 0"><b style="color:var(--texto)">1xBet</b>${l.x1[0] !== l.l ? ` tiene otra línea (${l.x1[0]})` : ""}: más <b class="num ${l.x1[0] === l.l && l.x1[1] >= 1 / l.p ? "pos" : ""}">${cu(l.x1[1])}</b> · menos <b class="num ${l.x1[0] === l.l && l.x1[2] >= 1 / (1 - l.p) ? "pos" : ""}">${cu(l.x1[2])}</b>${l.x1[0] === l.l ? ". En verde si paga más que “Empatas”." : ". Con otra línea no se puede comparar directo."}</div>` : ""}
         ${barras(j, t, l.l, false)}${conSin(j, t)}${calc(j.id + t, l.p, "más")}<div class="sub" style="margin-top:6px">La calculadora es para “más de ${l.l}”. Para otra opción, compara lo que paga tu casa con la columna “Empatas”.</div></div>` : ""}
     </div>`;
   }
@@ -326,7 +328,7 @@ function vistaHistorial() {
       <li><b>Minutos seguros.</b> Solo jugadores con 24 o más minutos esperados, al menos 10 partidos en la base y sin estar en duda.</li>
       <li><b>Manda el mercado.</b> El porcentaje parte de lo que cree la casa sin su margen. En jugadores el modelo lo mueve ${Math.round(D.pesoModelo.jugadores * 100)}%; en partidos, ${Math.round(D.pesoModelo.partidos * 100)}%, porque la simulación de 6 temporadas mostró que ahí no aporta.</li>
       <li><b>Dinero simulado.</b> Nada es dinero real hasta que las pruebas digan que hay ventaja.</li></ul></section>
-      <section class="tarjeta"><div class="ceja" style="color:var(--violeta)"><span>De dónde salen los datos</span></div><p class="sub">Partidos, estadísticas de jugadores, lesionados y líneas: páginas públicas de ESPN, con las cuotas de DraftKings como casa de referencia. Cuotas mexicanas: 1xBet México (ganador, hándicap, total y jugadores) y Caliente (ganador). Kalshi y Polymarket solo como referencia de precio justo. Uso personal, sin revender. La referencia es una casa de Estados Unidos: el precio que cuenta es el de tu casa, y para eso está la calculadora de cada opción.</p></section>`;
+      <section class="tarjeta"><div class="ceja" style="color:var(--violeta)"><span>De dónde salen los datos</span></div><p class="sub">Partidos, estadísticas de jugadores, lesionados y líneas: páginas públicas de ESPN, con las cuotas de DraftKings como casa de referencia. 1xBet (ganador y jugadores) llega por OddsPapi hasta 2 veces al día y su precio cuenta 3 horas; va “por comprobar” porque no tiene permiso vigente en la lista de la Segob. Caliente: solo ganador. Kalshi y Polymarket solo como referencia de precio justo. Uso personal, sin revender. La referencia es una casa de Estados Unidos: el precio que cuenta es el de tu casa, y para eso está la calculadora de cada opción.</p></section>`;
   } else {
     h += `<section class="tarjeta"><div class="ceja" style="color:var(--ambar)"><span>Juego responsable · solo mayores de 18</span></div>
       <p>Acertar mucho no es ganar dinero: la casa cobra su parte en cada cuota, y la mayoría de quien apuesta pierde a la larga. BetMind no garantiza ganancias.</p>
