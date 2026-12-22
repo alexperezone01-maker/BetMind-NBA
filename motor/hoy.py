@@ -76,7 +76,9 @@ def main():
         lista.append({"id": ev["id"], "inicio": ev["date"], "local": tm["home"].get("displayName", ""), "visita": tm["away"].get("displayName", ""),
                       "localCorto": tm["home"].get("shortDisplayName", ""), "visitaCorto": tm["away"].get("shortDisplayName", "")})
     EXT = otras.todo(fecha, lista)
-    X1, f1 = unoxbet.todo([j for j in lista if j["inicio"] > ahora])       # 1xBet Mexico: solo partidos que no han empezado
+    # 1xBet Mexico: su pagina niega el acceso a los servidores de GitHub (403), asi que ahi no se consulta.
+    # Solo se lee cuando el calculo corre en un equipo desde donde la pagina abre normal (variable BETMIND_X1=1).
+    X1, f1 = unoxbet.todo([j for j in lista if j["inicio"] > ahora]) if os.environ.get("BETMIND_X1") == "1" else ({}, [])
     EXT["fallas"] += f1
     cuotas_csv = []
     ra = os.path.join(RAIZ, "datos", "aperturas", fecha + ".json")
