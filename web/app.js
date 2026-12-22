@@ -66,6 +66,36 @@ function marcador(clase) {
   return { n: t.length, g: g.length, saldo, pend: r.length - t.length, esp: t.length ? t.reduce((a, x) => a + x.p, 0) / t.length : null };
 }
 
+// marcador completo: rendimiento por cada $100, cuota media y peor racha (las estrellas cuentan $100 parejo para poder compararlas)
+function balance(clase) {
+  const t = PICKS.filter(x => x.clase === clase && (x.estado === "gano" || x.estado === "perdio")).sort((a, b) => a.inicio < b.inicio ? -1 : 1);
+  if (!t.length) return `<p class="sub">El rendimiento, la cuota media y la peor racha salen cuando termine el primero.</p>`;
+  let r = 0, peor = 0, gan = 0;
+  for (const x of t) { const g = x.estado === "gano"; r = g ? 0 : r + 1; peor = Math.max(peor, r); gan += g ? x.cuota - 1 : -1; }
+  const cm = t.reduce((a, x) => a + x.cuota, 0) / t.length, pide = t.length / t.reduce((a, x) => a + x.cuota, 0), g = t.filter(x => x.estado === "gano").length;
+  return `<div class="cifras">
+      <div class="cifra"><b class="num ${clsV(gan)}">${vent(gan / t.length)}</b><span>rendimiento</span></div>
+      <div class="cifra"><b class="num">${cu(cm)}</b><span>cuota media</span></div>
+      <div class="cifra"><b class="num">${pct(g / t.length)}</b><span>acierto</span></div>
+      <div class="cifra"><b class="num">${peor}</b><span>peor racha</span></div></div>
+    <p class="sub">A esa cuota media hay que acertar cerca de ${pct(pide)} para no perder. ${t.length < 100 ? `Van ${t.length}: con menos de 100 todavía puede ser suerte.` : ""}</p>`;
+}
+// con y sin un compañero: solo informacion
+const signo = d => (d > 0 ? "+" : d < 0 ? "−" : "") + Math.abs(d).toFixed(1);
+function conSin(j, t) {
+  if (!j.sin || !j.sin.length) return "";
+  return `<div class="rueda"><div class="sub" style="margin-top:10px"><b style="color:var(--texto)">Con y sin sus compañeros</b> · promedio de ${NOM[t]} esta temporada</div>
+    <table><thead><tr><th>Compañero</th><th>Con él</th><th>Sin él</th><th>Cambia</th><th>Min</th></tr></thead><tbody>${j.sin.map(c => { const a = val(c.con, t), b = val(c.sin, t);
+      return `<tr><td>${esc(c.n)}</td><td class="num">${a.toFixed(1)} <span class="sub">(${c.con.n})</span></td><td class="num">${b.toFixed(1)} <span class="sub">(${c.sin.n})</span></td><td class="num">${signo(b - a)}</td><td class="num">${signo(c.sin.min - c.con.min)}</td></tr>`; }).join("")}</tbody></table>
+    <div class="sub">Entre paréntesis, los partidos. Sirve para entender el juego; no es ventaja: la casa ya cuenta las bajas en su línea.</div></div>`;
+}
+function sinEl(p, b) {
+  const js = p.jugadores.filter(j => j.lado === b.lado).map(j => ({ j, c: (j.sin || []).find(c => c.id === b.id) })).filter(x => x.c).sort((a, z) => z.j.min - a.j.min).slice(0, 8);
+  if (!js.length) return `<p class="sub">Todavía no hay al menos 3 partidos con él y 3 sin él para comparar.</p>`;
+  return `<div class="rueda"><table><thead><tr><th>Sin ${esc(b.n)}</th><th>Partidos</th><th>Min</th><th>Pts</th><th>Reb</th><th>Ast</th></tr></thead><tbody>${js.map(({ j, c }) => `<tr><td>${esc(j.n)}</td><td class="num">${c.sin.n}</td>${["min", "pts", "reb", "ast"].map(s => `<td class="num">${c.sin[s].toFixed(1)} <span class="sub">${signo(c.sin[s] - c.con[s])}</span></td>`).join("")}</tr>`).join("")}</tbody></table>
+    <p class="sub">Promedio en los partidos sin él; al lado, cuánto cambia contra los que jugó. Es información, no una ventaja.</p></div>`;
+}
+
 function cierreTxt(x) {
   if (x.cierre == null) return "";
   const fin = new Date(x.inicio) <= new Date(), d = x.cuota - x.cierre;
@@ -145,7 +175,7 @@ function filaJug(j) {
         ${hs.filter(x => !x.raro).map(x => `<tr><td>${x.l}+ ${NOM[t]}${x.de === "1xBet" ? ' <span class="sub">· 1xBet</span>' : ""}</td><td class="num">${pct(x.p)}</td><td class="num">${cu(x.c)}</td><td class="num">${cu(1 / x.p)}</td><td class="num ${clsV(x.v)}">${vent(x.v)}</td></tr>`).join("")}
         </tbody></table>
         ${l.x1 ? `<div class="sub" style="margin:6px 0"><b style="color:var(--texto)">1xBet México</b>${l.x1[0] !== l.l ? ` tiene otra línea (${l.x1[0]})` : ""}: más <b class="num ${l.x1[0] === l.l && l.x1[1] >= 1 / l.p ? "pos" : ""}">${cu(l.x1[1])}</b> · menos <b class="num ${l.x1[0] === l.l && l.x1[2] >= 1 / (1 - l.p) ? "pos" : ""}">${cu(l.x1[2])}</b>${l.x1[0] === l.l ? ". En verde si paga más que “Empatas”." : ". Con otra línea no se puede comparar directo."}</div>` : ""}
-        ${barras(j, t, l.l, false)}${calc(j.id + t, l.p, "más")}<div class="sub" style="margin-top:6px">La calculadora es para “más de ${l.l}”. Para otra opción, compara lo que paga tu casa con la columna “Empatas”.</div></div>` : ""}
+        ${barras(j, t, l.l, false)}${conSin(j, t)}${calc(j.id + t, l.p, "más")}<div class="sub" style="margin-top:6px">La calculadora es para “más de ${l.l}”. Para otra opción, compara lo que paga tu casa con la columna “Empatas”.</div></div>` : ""}
     </div>`;
   }
   return `<div class="jug"><button data-jug="${j.id}" aria-expanded="${ab}"><span class="n">${esc(j.n)}<small>${j.pos} · ${j.min} min${j.duda ? " · " + esc(j.duda) : ""}</small></span><span class="num">${j.mu.pts.toFixed(1)}</span><span class="num">${j.mu.reb.toFixed(1)}</span><span class="num">${j.mu.ast.toFixed(1)}</span><span class="num">${j.mu.tpm.toFixed(1)}</span></button>${dentro}</div>`;
@@ -176,7 +206,7 @@ function vistaPartido(p) {
       <div class="cab"><span></span><span>PTS</span><span>REB</span><span>AST</span><span>3S</span></div><div class="lista">${js.map(filaJug).join("")}</div>
       <p class="sub">Los números son lo que el modelo espera hoy. Toca un jugador para ver sus líneas, lo que pagan y sus últimos 10.</p>`;
   } else {
-    h += p.bajas.length ? `<div class="lista">${p.bajas.map(b => `<div class="renglon"><span class="t">${esc(b.n)} <span class="sub">· ${esc(p[b.lado].abr)}</span></span><span class="pildora ${b.estado === "Out" ? "mal" : "prov"}">${b.estado === "Out" ? "Fuera" : "En duda"}</span><span class="d">Venía jugando ${b.min} min.${b.regreso ? " Regreso estimado " + esc(b.regreso) + "." : ""} ${esc(b.nota || "")}</span></div>`).join("")}</div><p class="sub">Los que están “Fuera” ya se quitaron de la proyección y sus minutos se repartieron. Los “En duda” siguen contando y BetMind no anota picks de ellos.</p>` : `<p class="vacio">Sin bajas reportadas de jugadores de rotación.</p>`;
+    h += p.bajas.length ? `<div class="lista">${p.bajas.map(b => `<button class="renglon" data-baja="${b.id}" aria-expanded="${E.baja === b.id}"><span class="t">${esc(b.n)} <span class="sub">· ${esc(p[b.lado].abr)}</span></span><span class="pildora ${b.estado === "Out" ? "mal" : "prov"}">${b.estado === "Out" ? "Fuera" : "En duda"}</span><span class="d">Venía jugando ${b.min} min.${b.regreso ? " Regreso estimado " + esc(b.regreso) + "." : ""} ${esc(b.nota || "")} <b class="vio">${E.baja === b.id ? "Cerrar" : "Ver cómo juegan sin él"}</b></span></button>${E.baja === b.id ? sinEl(p, b) : ""}`).join("")}</div><p class="sub">Los que están “Fuera” ya se quitaron de la proyección y sus minutos se repartieron. Los “En duda” siguen contando y BetMind no anota picks de ellos.</p>` : `<p class="vacio">Sin bajas reportadas de jugadores de rotación.</p>`;
   }
   return h;
 }
@@ -231,7 +261,7 @@ function vistaHistorial() {
   if (E.hist === "resumen") {
     const cl = [["dia", "La del día"], ["elite", "Élite"], ["plan", "El plan"], ["estrella", "⭐ Estrellas"]];
     h += cl.map(([k, n]) => { const m = marcador(k), r = PICKS.filter(x => x.clase === k).slice().reverse();
-      return `<h2>${n} · ${m.g} de ${m.n}${m.esp ? " · se esperaba " + pct(m.esp) : ""}${m.pend ? " · " + m.pend + " por jugarse" : ""}</h2><div class="lista">${r.map(x => `<div class="renglon"><span class="t">${esc(x.txt)}</span>${estadoPick(x)}<span class="d">${x.fecha} · ${esc(x.juego)} · ${pct(x.p)} a cuota ${cu(x.cuota)}${x.real != null ? " · hizo " + x.real : ""}${x.cierre != null && Math.abs(x.cierre - x.cuota) >= 0.005 ? " · cerró en " + cu(x.cierre) : ""}</span></div>`).join("") || `<p class="vacio">Todavía ninguna.</p>`}</div>`; }).join("");
+      return `<h2>${n} · ${m.g} de ${m.n}${m.esp ? " · se esperaba " + pct(m.esp) : ""}${m.pend ? " · " + m.pend + " por jugarse" : ""}</h2>${balance(k)}<div class="lista">${r.map(x => `<div class="renglon"><span class="t">${esc(x.txt)}</span>${estadoPick(x)}<span class="d">${x.fecha} · ${esc(x.juego)} · ${pct(x.p)} a cuota ${cu(x.cuota)}${x.real != null ? " · hizo " + x.real : ""}${x.cierre != null && Math.abs(x.cierre - x.cuota) >= 0.005 ? " · cerró en " + cu(x.cierre) : ""}</span></div>`).join("") || `<p class="vacio">Todavía ninguna.</p>`}</div>`; }).join("");
     const cc = PICKS.filter(x => x.cierre != null && new Date(x.inicio) <= new Date()), mejor = cc.filter(x => x.cuota > x.cierre + 0.004).length, peor = cc.filter(x => x.cuota < x.cierre - 0.004).length;
     h += `<h2>Contra el cierre</h2><p class="sub">${cc.length ? `De ${cc.length} picks ya jugados, en <b class="pos">${mejor}</b> entramos a mejor precio que el del cierre, en <b class="neg">${peor}</b> a peor y en ${cc.length - mejor - peor} igual. Ganarle al cierre seguido es la mejor señal de que hay ventaja de verdad.` : "Se empieza a medir con los picks de hoy: se compara el precio al que entramos contra el último precio antes de empezar el partido."}</p>`;
     const hoyC = COR.filter(c => c.t.slice(0, 10) === new Date().toISOString().slice(0, 10)), prog = hoyC.filter(c => c.por === "schedule").length;
@@ -384,6 +414,7 @@ document.addEventListener("click", e => {
   else if (d.volver) E.partido = null;
   else if (d.sub) E.sub = d.sub;
   else if (d.lado) E.lado = d.lado;
+  else if (d.baja) E.baja = E.baja === d.baja ? null : d.baja;
   else if (d.stat) E.stat[d.de] = d.stat;
   else if (d.jug) E.jug = E.jug === d.jug ? null : d.jug;
   else if (d.nov) guarda.set("nov", d.nov);

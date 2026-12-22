@@ -25,6 +25,8 @@ for p in h.get("partidos", []):
         revisa(len(p.get("jugadores", [])) >= 10, f"muy pocos jugadores en {p['id']}")
     for j in p.get("jugadores", []):
         revisa(0 <= j["min"] <= 48, f"minutos raros: {j['n']}")
+        for c in j.get("sin", []):
+            revisa(c["con"]["n"] >= 3 and c["sin"]["n"] >= 3 and 0 < c["con"]["min"] <= 60 and 0 < c["sin"]["min"] <= 60, f"con y sin raro: {j['n']} sin {c['n']}")
         for l in j["lineas"]:
             revisa(0 < l["p"] < 1 and l["mas"] > 1 and l["menos"] > 1, f"linea rara: {j['n']} {l['t']}")
 for x in reg:

@@ -56,6 +56,31 @@ def mu_de_casa(p_obj, k, linea):
     return (lo + hi) / 2
 
 
+CS = ["min", "pts", "reb", "ast", "tpm", "rob", "tap"]
+
+
+def con_y_sin(juegos, fecha):
+    """Promedios de esta temporada de un jugador con y sin un companero, solo en partidos con el mismo equipo.
+    Es informacion para entender el partido: medido con lineas reales, la casa ya cobra las bajas."""
+    temp = next((j.get("temporada") for j in reversed(juegos) if j["fecha"][:10] <= fecha), None)
+    por = {}                                    # equipo -> [{jugador: fila}] en orden
+    for j in juegos:
+        if j.get("temporada") != temp:
+            continue
+        for t in (j["local"]["id"], j["visita"]["id"]):
+            por.setdefault(t, []).append({p["id"]: p for p in j["jugadores"] if p.get("min") and p["eq"] == t})
+
+    def prom(filas):
+        n = len(filas)
+        return {"n": n, **{s: round(sum((f.get(s) or 0) for f in filas) / n, 1) for s in CS}} if n else {"n": 0}
+
+    def par(t, pid, otro):
+        fs = [g for g in por.get(t, []) if pid in g]
+        c, s = prom([g[pid] for g in fs if otro in g]), prom([g[pid] for g in fs if otro not in g])
+        return {"con": c, "sin": s} if c["n"] >= 3 and s["n"] >= 3 else None      # con menos de 3 no se ensena
+    return par
+
+
 def main():
     fecha = sys.argv[1] if len(sys.argv) > 1 else dt.date.today().isoformat()
     ahora = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
@@ -63,6 +88,7 @@ def main():
     juegos = cargar(os.path.join(RAIZ, "datos", "juegos"))
     for j in juegos:
         m.aprender(j)
+    par = con_y_sin(juegos, fecha)
     sb = pedir(f"{BASE}/scoreboard?dates={fecha.replace('-', '')}&limit=50")
     inj = pedir(f"{BASE}/injuries")
     estado = {}
@@ -214,6 +240,12 @@ def main():
                      "mu": {s: round(q["mu"][s], 2) for s in STATS},
                      "ult": [{"f": h[0][5:], "min": h[1], "loc": h[3], **{s: h[2][s] for s in ("pts", "reb", "ast", "tpm", "rob", "tap")}} for h in e["hist"][-10:]],
                      "lineas": [], "hitos": []}
+                J["sin"] = []                           # como le va sin cada companero importante que hoy esta fuera o en duda
+                for o in P["bajas"]:
+                    if o["lado"] == lado and o["id"] != pid and o["min"] >= 20:
+                        cs = par(t, pid, o["id"])
+                        if cs:
+                            J["sin"].append(dict(cs, id=o["id"], n=o["n"]))
                 kx = unoxbet.claves(m.nombres.get(pid) or "")
                 de1 = lambda *resto: next((x1[resto[0]][(k,) + resto[1:]] for k in kx if (k,) + resto[1:] in x1[resto[0]]), None)
                 for x in lineas.get(pid, []):
