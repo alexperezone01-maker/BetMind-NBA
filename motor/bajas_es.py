@@ -1,0 +1,53 @@
+"""Las bajas, en espanol. ESPN las escribe en ingles; aqui se saca la parte del cuerpo y que tan seguro es que juegue.
+Solo traduce lo que reconoce: si no reconoce nada, se queda con el estado ("Fuera" o "En duda") y la nota original aparte."""
+import re
+
+PARTES = [("lower back", "espalda baja"), ("hip flexor", "flexor de la cadera"), ("achilles", "tendón de Aquiles"), ("hamstring", "isquiotibial"),
+          ("quadriceps", "cuádriceps"), ("quad", "cuádriceps"), ("adductor", "aductor"), ("abductor", "abductor"), ("groin", "ingle"), ("oblique", "oblicuo"),
+          ("abdominal", "abdomen"), ("abdomen", "abdomen"), ("meniscus", "menisco"), ("patella", "rótula"), ("acl", "ligamento cruzado"), ("mcl", "ligamento de la rodilla"),
+          ("plantar", "fascia plantar"), ("knee", "rodilla"), ("ankle", "tobillo"), ("calf", "pantorrilla"), ("shin", "espinilla"), ("thigh", "muslo"), ("heel", "talón"),
+          ("toe", "dedo del pie"), ("foot", "pie"), ("leg", "pierna"), ("hip", "cadera"), ("pelvis", "pelvis"), ("glute", "glúteo"), ("back", "espalda"), ("spine", "columna"),
+          ("neck", "cuello"), ("shoulder", "hombro"), ("elbow", "codo"), ("wrist", "muñeca"), ("thumb", "pulgar"), ("finger", "dedo"), ("hand", "mano"), ("forearm", "antebrazo"),
+          ("biceps", "bíceps"), ("triceps", "tríceps"), ("arm", "brazo"), ("rib", "costillas"), ("chest", "pecho"), ("concussion", "conmoción"), ("head", "cabeza"),
+          ("eye", "ojo"), ("nose", "nariz"), ("jaw", "mandíbula"), ("face", "cara"), ("tooth", "diente"), ("dental", "diente"), ("illness", "enfermedad"), ("flu", "gripe"),
+          ("covid", "covid"), ("rest", "descanso"), ("personal", "asunto personal"), ("suspension", "suspensión"), ("suspended", "suspensión"),
+          ("conditioning", "puesta a punto"), ("reconditioning", "puesta a punto"), ("g league", "está en la G League"), ("not injury related", "no es lesión")]
+NUM = {"one": 1, "a": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "several": None, "multiple": None}
+
+
+def _parte(txt):
+    t = " " + re.sub(r"[^a-z ]", " ", (txt or "").lower()) + " "
+    for en, es in PARTES:
+        if re.search(r"\b" + re.escape(en) + r"s?\b", t):
+            return es
+    return None
+
+
+def baja_es(estado, nota, detalles=None):
+    """-> texto corto en espanol, por ejemplo 'Rodilla · en duda' o 'Rodilla · fuera al menos 1 semana más'."""
+    d = detalles or {}
+    nota = nota or ""
+    par = re.search(r"\(([^)]{2,40})\)", nota)
+    parte = _parte(d.get("type") if isinstance(d.get("type"), str) else "") or _parte(par.group(1) if par else "") or _parte(nota)
+    n = nota.lower()
+    que = None
+    m = re.search(r"at least (\w+)( more)? (week|game|month|day)s?", n)
+    if re.search(r"rest of the season|remainder of the season|season-ending|out for the season|miss the season", n):
+        que = "fuera el resto de la temporada"
+    elif m:
+        k = NUM.get(m.group(1), m.group(1) if m.group(1).isdigit() else None)
+        u = {"week": ("semana", "semanas"), "game": ("partido", "partidos"), "month": ("mes", "meses"), "day": ("día", "días")}[m.group(3)]
+        que = f"fuera al menos {k} {u[0] if str(k) == '1' else u[1]}{' más' if m.group(2) else ''}" if k else f"fuera varios {u[1]}"
+    elif re.search(r"\bdoubtful\b", n):
+        que = "difícil que juegue"
+    elif re.search(r"\bquestionable\b|game-time decision", n):
+        que = "en duda"
+    elif re.search(r"\bprobable\b|expected to play|will play|is available|will be available", n) and not re.search(r"won't|will not|not expected", n):
+        que = "probable que juegue"
+    elif re.search(r"won't play|will not play|ruled out|has been ruled|is out\b|out for|will miss|sidelined|won't return|will not return", n):
+        que = "no juega"
+    if not que:
+        que = "no juega" if estado == "Out" else "en duda"
+    if estado == "Out" and que in ("en duda", "probable que juegue", "difícil que juegue"):
+        que = "no juega"                       # el estado oficial manda sobre la nota
+    return (parte[0].upper() + parte[1:] + " · " + que) if parte else que[0].upper() + que[1:]

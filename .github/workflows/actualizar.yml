@@ -14,6 +14,8 @@ jobs:
   actualizar:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      cola: ${{ steps.avisos.outputs.cola }}      # los avisos de esta corrida (texto publico: lo mismo que sale en la pagina)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,12 +27,27 @@ jobs:
           path: .x1
           key: x1-${{ github.run_id }}
           restore-keys: x1-
+      - name: Como le fue al ultimo aviso de cada celular (fuera del repo)
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: .avisos
+          key: avisos-${{ github.run_id }}
+          restore-keys: avisos-
       - name: Bajar resultados, calificar y calcular hoy
         env:
           ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
         run: python -I motor/actualizar.py
       - name: Pruebas antes de publicar
         run: python -I motor/pruebas.py
+      - name: Que avisar al celular (solo lo arma; se manda al final, con la pagina ya publicada)
+        id: avisos
+        continue-on-error: true
+        env:
+          AVISOS: ${{ secrets.AVISOS }}
+          AVISOS_2: ${{ secrets.AVISOS_2 }}
+          AVISOS_3: ${{ secrets.AVISOS_3 }}
+        run: python -I motor/avisos.py
       - name: Guardar
         run: |
           git config user.name "BetMind NBA"
@@ -51,3 +68,27 @@ jobs:
       name: github-pages
     steps:
       - uses: actions/deploy-pages@v4
+  avisos:           # al final y aparte: si esto falla, la actualizacion y la pagina ya quedaron bien
+    needs: [actualizar, pagina]
+    if: ${{ always() && needs.actualizar.result == 'success' && needs.actualizar.outputs.cola != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: motor
+      - name: Como le fue a cada celular (fuera del repo)
+        uses: actions/cache@v4
+        with:
+          path: .avisos
+          key: avisos-${{ github.run_id }}
+          restore-keys: avisos-
+      - name: Mandar los avisos
+        env:
+          COLA: ${{ needs.actualizar.outputs.cola }}
+          AVISOS: ${{ secrets.AVISOS }}
+          AVISOS_2: ${{ secrets.AVISOS_2 }}
+          AVISOS_3: ${{ secrets.AVISOS_3 }}
+        run: node motor/avisos_envia.mjs

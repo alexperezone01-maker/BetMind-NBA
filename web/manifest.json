@@ -1,0 +1,32 @@
+{
+ "name": "BetMind NBA",
+ "short_name": "BetMind NBA",
+ "description": "Análisis personal de la NBA con dinero simulado.",
+ "lang": "es-MX",
+ "start_url": "./#mejor",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#070a11",
+ "theme_color": "#070a11",
+ "icons": [
+  {
+   "src": "icono-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icono-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icono-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

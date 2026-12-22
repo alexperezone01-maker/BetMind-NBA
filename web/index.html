@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BetMind NBA</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#070a11">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BetMind NBA">
 <meta name="claude:search" content="BetMind NBA es una página personal de análisis de apuestas de la NBA. Muestra los partidos del día, la proyección de cada jugador en puntos, rebotes, asistencias y triples, la compara con la línea de una casa de referencia y propone una sola apuesta al día con dinero simulado. Tiene estilo oscuro con verde menta y violeta, menú inferior y un historial con el examen del modelo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -24,8 +33,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .num{font-family:var(--titulo);font-variant-numeric:tabular-nums}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 8px;max-width:760px;margin:0 auto}
 .marca{display:flex;align-items:center;gap:10px;font-family:var(--titulo);font-weight:700;font-size:19px;letter-spacing:.06em}
-.marca b{color:var(--menta);font-weight:700}.marca small{font-size:11px;color:var(--violeta);border:1px solid var(--violeta);border-radius:6px;padding:1px 6px;letter-spacing:.12em}
-.sello{font-size:11.5px;color:var(--tenue);text-align:right}
+.marca b{color:var(--menta);font-weight:700}.marca small{font-size:11.5px;color:var(--violeta);border:1px solid var(--violeta);border-radius:6px;padding:1px 6px;letter-spacing:.12em}
+.sello{font-size:12px;color:var(--tenue);text-align:right}
 main{max-width:760px;margin:0 auto;padding:6px 16px 20px;display:flex;flex-direction:column;gap:14px}
 h2{font-family:var(--titulo);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--tenue);margin:10px 0 0;font-weight:600}
 .tarjeta{background:linear-gradient(180deg,var(--capa2),var(--capa));border:1px solid var(--raya);border-radius:18px;padding:16px}
@@ -37,11 +46,11 @@ h2{font-family:var(--titulo);font-size:14px;letter-spacing:.14em;text-transform:
 .sub{color:var(--tenue);font-size:13px}
 .cifras{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
 .cifra{background:rgba(255,255,255,.035);border:1px solid var(--raya);border-radius:12px;padding:8px 6px;text-align:center;min-width:0}
-.cifra .num{font-size:19px;font-weight:700;display:block}.cifra span{font-size:10.5px;color:var(--tenue);letter-spacing:.04em}
+.cifra .num{font-size:19px;font-weight:700;display:block}.cifra span{font-size:11.5px;color:var(--tenue);letter-spacing:.04em}
 .pos{color:var(--menta)}.neg{color:var(--rojo)}.oro{color:var(--oro)}.vio{color:var(--violeta)}
-.pildora{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;letter-spacing:.04em;border:1px solid currentColor;white-space:nowrap}
+.pildora{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:700;letter-spacing:.04em;border:1px solid currentColor;white-space:nowrap}
 .pildora.prov{color:var(--ambar)}.pildora.ok{color:var(--menta)}.pildora.mal{color:var(--rojo)}.pildora.gris{color:var(--tenue)}.pildora.prac{color:var(--violeta)}
-.boton{border:1px solid var(--raya);border-radius:12px;padding:9px 14px;font-weight:700;font-size:13.5px;background:rgba(255,255,255,.04)}
+.boton{border:1px solid var(--raya);border-radius:12px;padding:11px 14px;min-height:44px;font-weight:700;font-size:13.5px;background:rgba(255,255,255,.04)}
 .boton.lleno{background:var(--menta);color:#04130d;border-color:var(--menta)}
 .fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
 .nota{font-size:13px;color:var(--tenue);border-left:3px solid var(--violeta);padding:2px 0 2px 10px;margin-top:12px}
@@ -49,8 +58,8 @@ h2{font-family:var(--titulo);font-size:14px;letter-spacing:.14em;text-transform:
 .barra2 i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,var(--violeta),var(--menta))}
 .barra2 u{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff}
 .calc{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;background:rgba(143,114,255,.08);border:1px dashed rgba(143,114,255,.5);border-radius:12px;padding:10px}
-.calc input{width:84px;background:var(--fondo);border:1px solid var(--raya);border-radius:9px;color:var(--texto);padding:8px;font:700 16px var(--titulo)}
-.calc select{background:var(--fondo);border:1px solid var(--raya);border-radius:9px;color:var(--texto);padding:8px 6px;font:600 13px var(--cuerpo)}
+.calc input{width:84px;min-height:44px;background:var(--fondo);border:1px solid var(--raya);border-radius:9px;color:var(--texto);padding:8px;font:700 16px var(--titulo)}
+.calc select{min-height:44px;background:var(--fondo);border:1px solid var(--raya);border-radius:9px;color:var(--texto);padding:8px 6px;font:600 13px var(--cuerpo)}
 .calc output{font-size:13px;flex:1;min-width:150px}
 .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .mini .cifra .num{font-size:17px}
@@ -59,40 +68,54 @@ h2{font-family:var(--titulo);font-size:14px;letter-spacing:.14em;text-transform:
 .renglon .t{font-weight:600;font-size:14px}.renglon .d{font-size:12px;color:var(--tenue);grid-column:1/-1}
 .juego{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;width:100%;text-align:center}
 .eq{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
-.eq b{font-family:var(--titulo);font-size:15px}.eq small{color:var(--tenue);font-size:11.5px}
-.medio .num{font-size:17px;font-weight:700}.medio small{display:block;color:var(--tenue);font-size:11.5px}
+.eq b{font-family:var(--titulo);font-size:15px}.eq small{color:var(--tenue);font-size:12px}
+.medio .num{font-size:17px;font-weight:700}.medio small{display:block;color:var(--tenue);font-size:12px}
 .estrella{margin-top:10px;font-size:13px;border-top:1px solid var(--raya);padding-top:9px;text-align:left}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
-.tabs button{border:1px solid var(--raya);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:700;color:var(--tenue);white-space:nowrap}
+.tabs button{border:1px solid var(--raya);border-radius:999px;padding:10px 14px;min-height:42px;font-size:13px;font-weight:700;color:var(--tenue);white-space:nowrap}
 .tabs button[aria-pressed=true]{background:var(--texto);color:var(--fondo);border-color:var(--texto)}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--tenue);font-weight:600;text-align:right;padding:6px 6px}
+th{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--tenue);font-weight:600;text-align:right;padding:6px 6px}
 td{padding:8px 6px;border-top:1px solid var(--raya);text-align:right;font-variant-numeric:tabular-nums}
 th:first-child,td:first-child{text-align:left}
 .rueda{overflow-x:auto}
 .jug{border:1px solid var(--raya);border-radius:14px;background:var(--capa);overflow:hidden}
 .jug>button{display:grid;grid-template-columns:1fr repeat(4,42px);gap:4px;align-items:center;width:100%;padding:10px 12px;text-align:right}
-.jug>button .n{text-align:left;font-weight:700;font-size:14px;min-width:0}.jug>button .n small{display:block;font-weight:500;color:var(--tenue);font-size:11.5px}
+.jug>button .n{text-align:left;font-weight:700;font-size:14px;min-width:0}.jug>button .n small{display:block;font-weight:500;color:var(--tenue);font-size:12px}
 .jug>button .num{font-size:15px}
-.cab{display:grid;grid-template-columns:1fr repeat(4,42px);gap:4px;padding:0 12px;font-size:10.5px;color:var(--tenue);text-align:right;letter-spacing:.08em}
+.cab{display:grid;grid-template-columns:1fr repeat(4,42px);gap:4px;padding:0 12px;font-size:11.5px;color:var(--tenue);text-align:right;letter-spacing:.08em}
 .dentro{padding:4px 12px 14px;border-top:1px solid var(--raya);display:flex;flex-direction:column;gap:12px}
 .barras{display:flex;align-items:flex-end;gap:5px;height:92px;position:relative;margin-top:16px;border-bottom:1px solid var(--raya)}
 .barras div{flex:1;border-radius:5px 5px 0 0;background:#3a4664;position:relative;min-height:3px}
 .barras div.si{background:linear-gradient(180deg,var(--menta),#1c9d76)}
-.barras div span{position:absolute;top:-17px;left:0;right:0;text-align:center;font:600 11px var(--titulo);color:var(--texto)}
+.barras div span{position:absolute;top:-17px;left:0;right:0;text-align:center;font:600 11.5px var(--titulo);color:var(--texto)}
 .barras s{position:absolute;left:0;right:0;border-top:2px dashed var(--ambar);text-decoration:none}
-.barras s em{position:absolute;right:0;top:-17px;font:600 11px var(--titulo);color:var(--ambar);font-style:normal;background:var(--capa);padding:0 3px}
+.barras s em{position:absolute;right:0;top:-17px;font:600 11.5px var(--titulo);color:var(--ambar);font-style:normal;background:var(--capa);padding:0 3px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{border:1px solid var(--raya);border-radius:10px;padding:6px 9px;font-size:12.5px;background:rgba(255,255,255,.03);text-align:left}
+.chip{border:1px solid var(--raya);border-radius:10px;padding:10px 11px;min-height:42px;font-size:12.5px;background:rgba(255,255,255,.03);text-align:left}
 .chip b{font-family:var(--titulo)}
 .chip[aria-pressed=true]{border-color:var(--menta);background:rgba(61,240,176,.09)}
 .buscar{width:100%;background:var(--capa);border:1px solid var(--raya);border-radius:12px;color:var(--texto);padding:11px 12px;font:500 15px var(--cuerpo)}
 nav{position:fixed;left:0;right:0;bottom:0;background:rgba(9,13,22,.94);backdrop-filter:blur(12px);border-top:1px solid var(--raya);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
 nav div{display:grid;grid-template-columns:repeat(5,1fr);width:100%;max-width:760px}
-nav button{padding:10px 4px 11px;font-size:11.5px;font-weight:700;color:var(--tenue);display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button{padding:10px 4px 11px;font-size:12px;font-weight:700;color:var(--tenue);display:flex;flex-direction:column;align-items:center;gap:3px}
 nav button svg{width:22px;height:22px}
 nav button[aria-current=page]{color:var(--menta)}
 .vacio{color:var(--tenue);font-size:14px}
+.enl{color:var(--violeta);font-weight:700;text-decoration:underline;padding:10px 4px;min-height:42px}
+.lect{margin:10px 0 0;padding-left:18px;font-size:13.5px}.lect li{margin:3px 0}
+.riesgo{font-size:13.5px;margin-top:6px;color:var(--ambar);font-weight:600}
+.nota.mia{border-left-color:var(--menta)}
+.pk{padding:12px 0;border-top:1px solid var(--raya)}.ceja+.pk{border-top:0}
+.pkt{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;font-size:15px}
+.orig{margin-top:4px}.orig summary{cursor:pointer;padding:12px 0;color:var(--tenue);text-decoration:underline}
+.cab button,th button{font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;text-align:right;padding:12px 0;min-height:42px;width:100%}
+.cab button[aria-pressed=true],th button[aria-pressed=true]{color:var(--menta)}
+.nota table{margin-top:6px}.nota td:last-child,.nota td.num{white-space:nowrap}
+a.boton{display:inline-flex;align-items:center;text-decoration:none;color:var(--texto);font-weight:700}
+.boton[disabled]{opacity:.6}
+ol.lect{padding-left:22px}
+.llave{width:100%;margin-top:10px;background:var(--fondo);border:1px solid var(--raya);border-radius:9px;color:var(--tenue);padding:8px;font:12px/1.3 monospace;word-break:break-all}
 p{margin:6px 0}
 ul{margin:6px 0;padding-left:18px}li{margin:4px 0}
 a{color:var(--menta)}
@@ -107,6 +130,6 @@ a{color:var(--menta)}
 </header>
 <main id="vista"><p class="vacio">Cargando los partidos de hoy…</p></main>
 <nav aria-label="Secciones"><div id="menu"></div></nav>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

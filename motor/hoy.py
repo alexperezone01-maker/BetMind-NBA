@@ -11,6 +11,8 @@ from descargar import pedir, BASE
 from descargar_props import props_de
 import mercados as otras
 import unoxbet, oddspapi_x1
+from bajas_es import baja_es
+from lectura import lectura
 import statistics, csv
 
 AQUI = os.path.dirname(__file__)
@@ -108,6 +110,10 @@ def main():
             if mm:
                 estado[mm.group(1)] = {"estado": i.get("status"), "nota": i.get("shortComment"), "n": i["athlete"].get("displayName"),
                                        "regreso": (i.get("details") or {}).get("returnDate")}
+                try:
+                    estado[mm.group(1)]["es"] = baja_es(i.get("status"), i.get("shortComment"), i.get("details"))
+                except Exception:
+                    estado[mm.group(1)]["es"] = None
     partidos, candidatos, aperts = [], [], []
     lista = []
     for ev in sb.get("events", []):
@@ -118,6 +124,9 @@ def main():
     # 1xBet: sus precios llegan por OddsPapi (llave gratis de Alex). Su pagina no se lee con un programa: decision del 22-dic-2026.
     equipo_de = {k: e["eq"] for pid, e in m.jug.items() for k in unoxbet.claves(m.nombres.get(pid) or "") if k and e["n"]}
     X1, f1, x1visto = oddspapi_x1.todo([j for j in lista if j["inicio"] > ahora], equipo_de)
+    # 1xBet se lee pocas veces al dia. Su precio solo puede decidir un pick en la corrida en que se acaba de leer: mas tarde ya pudo
+    # cambiar (una baja mueve la linea en minutos) y compararlo con el precio fresco de la referencia inventaria ventajas. Se sigue ensenando, con su hora.
+    x1ok = bool(x1visto) and abs(minutos(x1visto, ahora)) <= 5
     EXT["fallas"] += f1
     cuotas_csv = []
     ra = os.path.join(RAIZ, "datos", "aperturas", fecha + ".json")
@@ -160,7 +169,7 @@ def main():
         if cal and not empezo:
             casas.append({"casa": "Caliente", "local": cal["local"], "visita": cal["visita"], "nota": "casa mexicana"})
         x1 = X1.get(ev["id"]) or {"lineas": {}, "hitos": {}}
-        if x1.get("ml") and not empezo and 1.0 < 1 / x1["ml"][0] + 1 / x1["ml"][1] < 1.15:
+        if x1.get("ml") and not empezo and x1ok and 1.0 < 1 / x1["ml"][0] + 1 / x1["ml"][1] < 1.15:
             casas.append({"casa": "1xBet", "local": x1["ml"][0], "visita": x1["ml"][1], "nota": "por comprobar"})
         for k in casas:
             justo[k["casa"]] = round((1 / k["local"]) / (1 / k["local"] + 1 / k["visita"]), 4)
@@ -207,7 +216,7 @@ def main():
                 c1 = x1["sp"][1] if x["clave"] == "sp_local" else x1["sp"][2]
             if x["clave"] in ("mas", "menos") and x1.get("total") and x1["total"][0] == L["total"]:
                 c1 = x1["total"][1] if x["clave"] == "mas" else x1["total"][2]
-            if c1 and 1 / c1 >= x["casa"] - 0.10 and not empezo:
+            if c1 and 1 / c1 >= x["casa"] - 0.10 and not empezo and x1ok:
                 x["ref"], x["cuota"], x["casaDe"] = x["cuota"], c1, "1xBet"
         for x in mercados:
             for k in ("p", "casa", "modelo"):
@@ -241,7 +250,7 @@ def main():
             for pid in rot:
                 if pid in estado and m.jug[pid]["m"] >= 10:
                     P["bajas"].append({"lado": lado, "id": pid, "n": m.nombres.get(pid), "estado": estado[pid]["estado"], "min": round(m.jug[pid]["m"], 1),
-                                       "nota": estado[pid]["nota"], "regreso": estado[pid]["regreso"]})
+                                       "nota": estado[pid]["nota"], "regreso": estado[pid]["regreso"], "es": estado[pid].get("es")})
             pj = m.previa_jugadores(t, r, fuera, pe, lado == "local")
             for pid, q in pj.items():
                 e = m.jug[pid]
@@ -251,8 +260,10 @@ def main():
                 J = {"id": pid, "n": m.nombres.get(pid), "lado": lado, "pos": e["g"], "min": round(q["min"], 1), "pj": e["n"], "tit": round(e["tit"], 2),
                      "duda": duda, "falta": q["falta"], "uso": round(q["uso"], 3), "fmin": round(q["fmin"], 3),
                      "mu": {s: round(q["mu"][s], 2) for s in STATS},
-                     "ult": [{"f": h[0][5:], "min": h[1], "loc": h[3], **{s: h[2][s] for s in ("pts", "reb", "ast", "tpm", "rob", "tap")}} for h in e["hist"][-10:]],
+                     "ult": [{"f": h[0][5:], "min": h[1], "loc": h[3], **{s: h[2][s] for s in ("pts", "reb", "ast", "tpm", "rob", "tap", "per")}} for h in e["hist"][-10:]],
                      "lineas": [], "hitos": []}
+                rv = m.rival.get(r, {}).get(e["g"])       # lo que permite el rival a su posicion, contra el promedio de la liga (1.08 = 8% mas)
+                J["rival"] = {s: round(((rv[s] + 1500 * m._lrate(e["g"], s)) / (rv["den"] + 1500)) / m._lrate(e["g"], s), 3) for s in STATS if m._lrate(e["g"], s) > 0} if rv else {}
                 J["sin"] = []                           # como le va sin cada companero importante que hoy esta fuera o en duda
                 for o in P["bajas"]:
                     if o["lado"] == lado and o["id"] != pid and o["min"] >= 20:
@@ -280,12 +291,14 @@ def main():
                     if ok:
                         porlado = {}
                         for ld, pp, cu in (("mas", p, x["mas"]), ("menos", 1 - p, x["menos"])):
-                            de, cdk = "DraftKings", cu
+                            de, cdk, p1 = "DraftKings", cu, None
                             if igual:
                                 c1 = u[1] if ld == "mas" else u[2]
                                 if 1 / c1 >= pp - 0.10:
-                                    cu, de = c1, "1xBet"
-                            porlado[ld] = ({"partido": ev["id"], "quien": pid, "tipo": x["t"], "lado": ld, "linea": x["l"], "p": round(pp, 3), "cuota": cu, "casaDe": de, "precios": {"DraftKings": cdk, **({"1xBet": cu} if de == "1xBet" else {})},
+                                    p1 = c1                          # se ensena siempre; decide solo recien leido
+                                    if x1ok:
+                                        cu, de = c1, "1xBet"
+                            porlado[ld] = ({"partido": ev["id"], "quien": pid, "tipo": x["t"], "lado": ld, "linea": x["l"], "p": round(pp, 3), "cuota": cu, "casaDe": de, "precios": {"DraftKings": cdk, **({"1xBet": p1} if p1 else {})},
                                                "ventaja": round(pp * cu - 1, 3), "casa": round(casa if ld == "mas" else 1 - casa, 3),
                                                "modelo": round(mod if ld == "mas" else 1 - mod, 3), "minE": round(q["min"], 1),
                                                "txt": f"{m.nombres.get(pid)}: {'más' if ld == 'mas' else 'menos'} de {x['l']} {NOMBRE[x['t']]}", "mu": round(q["mu"][x["t"]], 1)})
@@ -308,13 +321,15 @@ def main():
                     p = casa + W_JUG * (mod - casa)
                     raro = (1 / x["c"]) < casa - 0.10       # paga demasiado para lo que deberia: no es creible
                     c1 = de1("hitos", x["t"], int(x["l"]))
-                    de, cdk = "DraftKings", x["c"]
+                    de, cdk, p1 = "DraftKings", x["c"], None
                     if c1 and 1 / c1 >= casa - 0.10 and not empezo:
-                        x = dict(x, c=c1); de = "1xBet"; raro = False
+                        p1 = c1
+                        if x1ok:
+                            x = dict(x, c=c1); de = "1xBet"; raro = False
                     J["hitos"].append({"t": x["t"], "l": x["l"], "c": x["c"], "casa": round(casa, 3), "modelo": round(mod, 3), "p": round(p, 3),
                                        "v": round(p * x["c"] - 1, 3), "raro": raro, "de": de})
                     if e["n"] >= 10 and q["min"] >= 18 and not duda and not empezo and not raro:
-                        candidatos.append({"partido": ev["id"], "quien": pid, "tipo": x["t"], "lado": "llega", "linea": x["l"], "p": round(p, 3), "cuota": x["c"], "casaDe": de, "precios": {"DraftKings": cdk, **({"1xBet": c1} if de == "1xBet" else {})},
+                        candidatos.append({"partido": ev["id"], "quien": pid, "tipo": x["t"], "lado": "llega", "linea": x["l"], "p": round(p, 3), "cuota": x["c"], "casaDe": de, "precios": {"DraftKings": cdk, **({"1xBet": p1} if p1 else {})},
                                            "ventaja": round(p * x["c"] - 1, 3), "casa": round(casa, 3), "casa0": round(casa0, 3), "modelo": round(mod, 3), "minE": round(q["min"], 1),
                                            "txt": f"{m.nombres.get(pid)}: {int(x['l'])} o más {NOMBRE[x['t']]}", "mu": round(q["mu"][x["t"]], 1)})
                 P["jugadores"].append(J)
@@ -398,6 +413,7 @@ def main():
                     x[k_] = c[k_]
             if pr_.get("1xBet"):
                 x["otra"] = {"casa": "1xBet", "cuota": pr_["1xBet"], "visto": x1visto}
+            x["precios"] = pr_                       # lo que paga cada casa ahora mismo por este pick
             x["cierre"], x["cierreP"], x["cierreVisto"] = pr_.get(casa_x, x.get("cierre")), c["casa"] if x.get("forma") == 2 else c.get("casa0", c["casa"]), ahora
     if dia:
         anotar("dia", dia[0], 100)
@@ -409,10 +425,28 @@ def main():
         anotar("estrella", c, 0)
     for c in sorted(aperts, key=lambda c: -c["dif"]):
         anotar("apertura", c, 0)
+    # la lectura de cada pick por jugarse (en la del dia y la elite, la ultima antes de empezar se queda guardada en el pick)
+    lecturas = {}
+    for x in reg:
+        P_ = por_id.get(x["partido"])
+        if x["estado"] != "pendiente" or not P_:
+            continue
+        try:
+            J_ = next((j for j in P_["jugadores"] if j["id"] == x["quien"]), None) if x.get("quien") else None
+            if x.get("quien") and not J_:
+                continue
+            le = lectura(x, P_, J_)
+            if not (le["f"] and all(isinstance(t, str) and 5 < len(t) < 260 for t in le["f"] + [le["r"]])):
+                continue                                 # una lectura rara no se publica (y no detiene nada)
+            lecturas[x["partido"] + "|" + x["txt"]] = le
+            if x["clase"] in ("dia", "elite") and P_["estado"] == "pre":
+                x["lectura"] = le
+        except Exception as ex:
+            print("lectura fallo:", x["txt"], type(ex).__name__, ex)
     json.dump(reg, open(ruta, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
 
     out = {"generado": ahora, "fecha": fecha, "reglas": R, "pesoModelo": {"jugadores": W_JUG, "partidos": max(WE.values())}, "partidos": partidos, "fuentes": {"caliente": len(EXT["caliente"]), "kalshi": len(EXT["kalshi"]), "polymarket": len(EXT["polymarket"]), "x1": len(X1), "x1visto": x1visto, "fallas": EXT["fallas"]},
-           "cerca": [rotulo(c) for c in cerca], "mejores": [rotulo(c) for c in mejores],
+           "lecturas": lecturas, "cerca": [rotulo(c) for c in cerca], "mejores": [rotulo(c) for c in mejores],
            "estrellas": {k: rotulo(v) for k, v in estrellas.items()},
            "conteo": {"opciones": len(candidatos), "jugadores": sum(len(p["jugadores"]) for p in partidos)}}
     json.dump(out, open(os.path.join(RAIZ, "web", "datos", "hoy.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
