@@ -22,7 +22,7 @@
 "revisada": false,
 "cierre": 1.52,
 "cierreP": 0.645,
-"cierreVisto": "2026-12-22T21:55Z"
+"cierreVisto": "2026-12-22T22:15Z"
 },
 {
 "fecha": "2026-12-22",
@@ -47,7 +47,7 @@
 "revisada": false,
 "cierre": 1.3,
 "cierreP": 0.743,
-"cierreVisto": "2026-12-22T21:55Z"
+"cierreVisto": "2026-12-22T22:15Z"
 },
 {
 "fecha": "2026-12-22",
@@ -71,8 +71,8 @@
 "estado": "pendiente",
 "revisada": false,
 "cierre": 1.3,
-"cierreP": 0.73,
-"cierreVisto": "2026-12-22T21:55Z"
+"cierreP": 0.724,
+"cierreVisto": "2026-12-22T22:15Z"
 },
 {
 "fecha": "2026-12-22",
@@ -97,6 +97,6 @@
 "revisada": false,
 "cierre": 1.35,
 "cierreP": 0.732,
-"cierreVisto": "2026-12-22T21:55Z"
+"cierreVisto": "2026-12-22T22:15Z"
 }
 ]

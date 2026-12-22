@@ -31,8 +31,9 @@
 "cuota": 1.877,
 "ventaja": 0.011,
 "sello": "2026-12-22T18:33Z",
-"estado": "pendiente",
-"cierre": 1.943
+"estado": "gano",
+"cierre": 1.943,
+"real": "52-65"
 },
 {
 "fecha": "2026-12-22",
