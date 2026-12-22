@@ -22,7 +22,9 @@
 "revisada": false,
 "cierre": 1.53,
 "cierreP": 0.629,
-"cierreVisto": "2026-12-22T22:35Z"
+"cierreVisto": "2026-12-22T22:40Z",
+"minE": 27.0,
+"mu": 8.3
 },
 {
 "fecha": "2026-12-22",
@@ -45,9 +47,11 @@
 "monto": 0,
 "estado": "pendiente",
 "revisada": false,
-"cierre": 1.3,
-"cierreP": 0.748,
-"cierreVisto": "2026-12-22T22:35Z"
+"cierre": 1.4,
+"cierreP": 0.701,
+"cierreVisto": "2026-12-22T22:40Z",
+"minE": 23.7,
+"mu": 11.4
 },
 {
 "fecha": "2026-12-22",
@@ -72,7 +76,9 @@
 "revisada": false,
 "cierre": 1.3,
 "cierreP": 0.724,
-"cierreVisto": "2026-12-22T22:35Z"
+"cierreVisto": "2026-12-22T22:40Z",
+"minE": 36.6,
+"mu": 5.8
 },
 {
 "fecha": "2026-12-22",
@@ -97,6 +103,8 @@
 "revisada": false,
 "cierre": 1.35,
 "cierreP": 0.732,
-"cierreVisto": "2026-12-22T22:35Z"
+"cierreVisto": "2026-12-22T22:40Z",
+"minE": 27.0,
+"mu": 1.2
 }
 ]
