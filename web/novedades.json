@@ -1,5 +1,11 @@
 [
  {
+  "id": "2026-12-22-claude-3",
+  "fecha": "2026-12-22",
+  "t": "El ciclo ya corre solo",
+  "txt": "Termina el partido, se califica el pick con su revisión (qué hizo y por qué entró o falló), el modelo suma ese partido y empieza a sacar los picks del día siguiente. La portada deja la última del día con su resultado hasta que salga la nueva. Nuevo: Apertura, en observación y sin dinero."
+ },
+ {
   "id": "2026-12-22-claude-2",
   "fecha": "2026-12-22",
   "t": "Con y sin un compañero, y un marcador más completo",

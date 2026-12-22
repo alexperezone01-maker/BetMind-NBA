@@ -98,6 +98,17 @@ function sinEl(p, b) {
     <p class="sub">Promedio en los partidos sin él; al lado, cuánto cambia contra los que jugó. Es información, no una ventaja.</p></div>`;
 }
 
+// la revision de despues del partido: que paso y por que
+function revTxt(x) {
+  if (x.estado === "pendiente") return "";
+  if (x.estado === "nula") return x.quien ? "No jugó: el pick no cuenta." : "Quedó exacto en la línea: no cuenta.";
+  if (!x.quien) return x.real != null ? `Terminó ${esc(x.real)}.` : "";
+  const pide = x.lado === "llega" ? `${x.linea} o más` : `${x.lado === "mas" ? "más" : "menos"} de ${x.linea}`;
+  let t = `Hizo <b class="num">${x.real}</b> (pedía ${pide}).`;
+  if (x.minReal != null) t += ` Jugó ${x.minReal} min${x.minE ? `; se esperaban ${Math.round(x.minE)}` : ""}.`;
+  if (x.estado === "perdio") t += x.rev === "min" ? " Falló porque jugó bastante menos de lo esperado." : x.lado === "menos" ? " Tuvo sus minutos y se pasó." : " Tuvo sus minutos y no llegó.";
+  return t + " El modelo ya cuenta este partido para lo que sigue.";
+}
 function cierreTxt(x) {
   if (x.cierre == null) return "";
   const fin = new Date(x.inicio) <= new Date(), d = x.cuota - x.cierre;
@@ -115,11 +126,12 @@ function tarjetaPick(x, clase) {
       ${j && x.linea != null ? barras(j, x.tipo, x.linea, llega) : ""}${calc(clase + x.fecha, x.p)}</div>`;
   }
   return `<section class="tarjeta ${clase === "elite" ? "elite" : "dia"}">
-    <div class="ceja"><span>${clase === "elite" ? "Élite · cuota alta" : "La del día"}</span>${estadoPick(x)}</div>
+    <div class="ceja"><span>${clase === "elite" ? "Élite · cuota alta" : "La del día"}${x.fecha !== D.fecha ? " · " + dia(x.inicio) : ""}</span>${estadoPick(x)}</div>
     <div class="pick">${esc(x.txt)}</div>
     <div class="sub">${esc(x.juego)} · ${hora(x.inicio)} · anotada ${hora(x.sello)} · precio de ${esc((x.casaDe || "DraftKings").replace(" (referencia)", ""))}${/DraftKings/.test(x.casaDe || "DraftKings") ? " (referencia, no es casa mexicana)" : ""}</div>
     ${fallaCon(x) ? `<div class="sub">${fallaCon(x)}.</div>` : ""}
     ${cierreTxt(x) ? `<div class="sub" style="margin-top:4px">${cierreTxt(x)}</div>` : ""}
+    ${revTxt(x) ? `<div class="nota">${revTxt(x)}</div>` : ""}
     ${frio(x) ? `<div class="nota" style="border-color:var(--ambar)"><b style="color:var(--ambar)">Se enfrió.</b> El mercado le daba ${pct(x.casa)} cuando se anotó y ahora ${pct(x.cierreP)}. El pick no se cambia: queda así en el historial.</div>` : ""}
     ${conDinero(x) ? `<div class="nota">${conDinero(x)}</div>` : ""}
     <div class="cifras">
@@ -135,18 +147,24 @@ function tarjetaPick(x, clase) {
 
 function vistaMejor() {
   const hoy = PICKS.filter(x => x.fecha === D.fecha);
+  const ultDia = PICKS.filter(x => x.clase === "dia").slice(-1)[0], sinLineas = !D.conteo.opciones;
+  const cuando = D.partidos.length ? new Date(D.partidos[0].inicio).toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" }) : "";
   const dia = hoy.find(x => x.clase === "dia"), elite = hoy.find(x => x.clase === "elite"), plan = hoy.filter(x => x.clase === "plan");
   const md = marcador("dia"), mp = marcador("plan"), me = marcador("estrella");
   let h = novedad();
-  h += dia ? tarjetaPick(dia, "dia") : `<section class="tarjeta dia"><div class="ceja"><span>La del día</span><span class="pildora gris">Hoy no hay</span></div><div class="pick">Ninguna opción cumple hoy</div><p class="sub">Revisé ${D.conteo.opciones.toLocaleString("es-MX")} opciones de ${D.partidos.length} partidos. Para ser la del día tiene que entrar entre 65% y 80%, pagar 1.40 o más y no costar más de 4% a la larga. Abajo está lo más cercano y el precio al que sí valdría.</p></section>`;
+  const espera = sinLineas ? `Todavía no abren las líneas${cuando ? " del " + cuando : ""}. Sale sola en cuanto abran.` : `Revisé ${D.conteo.opciones.toLocaleString("es-MX")} opciones${cuando ? " del " + cuando : ""} y ninguna cumple todavía. Si una cumple antes del partido, se anota sola.`;
+  h += dia ? tarjetaPick(dia, "dia") : ultDia ? tarjetaPick(ultDia, "dia") + `<p class="nota"><b>La siguiente.</b> ${espera}</p>` : `<section class="tarjeta dia"><div class="ceja"><span>La del día</span><span class="pildora gris">${sinLineas ? "Esperando líneas" : "Hoy no hay"}</span></div><div class="pick">${sinLineas ? "Todavía no abren las líneas" : "Ninguna opción cumple hoy"}</div><p class="sub">Revisé ${D.conteo.opciones.toLocaleString("es-MX")} opciones de ${D.partidos.length} partidos. Para ser la del día tiene que entrar entre 65% y 80%, pagar 1.40 o más y no costar más de 4% a la larga. Abajo está lo más cercano y el precio al que sí valdría.</p></section>`;
   h += `<div class="mini">
     <div class="cifra"><b class="num">${md.g} de ${md.n}</b><span>la del día · ${md.saldo >= 0 ? "+" : "−"}$${Math.abs(Math.round(md.saldo))}</span></div>
     <div class="cifra"><b class="num">${mp.g} de ${mp.n}</b><span>el plan · ${mp.saldo >= 0 ? "+" : "−"}$${Math.abs(Math.round(mp.saldo))}</span></div>
     <div class="cifra"><b class="num">${me.g} de ${me.n}</b><span>⭐ estrellas</span></div></div>`;
-  h += elite ? tarjetaPick(elite, "elite") : `<section class="tarjeta elite"><div class="ceja"><span>Élite · cuota alta</span><span class="pildora gris">Hoy no hay</span></div><p class="sub" style="margin:8px 0 0">Ninguna opción de cuota 1.70 o más llega a 58% según el mercado.</p></section>`;
+  h += elite ? tarjetaPick(elite, "elite") : `<section class="tarjeta elite"><div class="ceja"><span>Élite · cuota alta</span><span class="pildora gris">Hoy no hay</span></div><p class="sub" style="margin:8px 0 0">Ninguna opción de cuota 1.70 o más llega a 58% según el mercado. Cuenta el precio de tu casa cuando lo hay.</p></section>`;
   h += `<h2>El plan · jugadores</h2>`;
   h += plan.length ? `<div class="lista">${plan.map(x => `<button class="renglon" data-abrir="${x.partido}" data-jug="${x.quien || ""}"><span class="t">${esc(x.txt)}</span><span class="num">${cu(x.cuota)}</span><span class="d">${esc(x.juego)} · ${pct(x.p)} · ventaja ${vent(x.ventaja)} · $${x.monto} simulados ${estadoPick(x)}</span></button>`).join("")}</div>`
     : `<p class="vacio">Hoy no hay. El plan solo toma cuotas de 1.40 a 1.70 que paguen 2% o más sobre lo justo, y con el precio de la casa de referencia ninguna lo cumple. Puede cumplirlo tu casa: mira la lista de abajo.</p>`;
+  const ap = hoy.filter(x => x.clase === "apertura");
+  h += `<h2>Apertura · en observación</h2>` + (ap.length ? `<div class="lista">${ap.map(x => `<button class="renglon" data-abrir="${x.partido}" data-jug="${x.quien || ""}"><span class="t">${esc(x.txt)}</span><span class="num">${cu(x.cuota)}</span><span class="d">${esc(x.juego)} · abrió en ${cu(x.abre)} · el modelo ve ${Math.round(x.dif * 100)} puntos más que la apertura · sin dinero ${estadoPick(x)}</span></button>`).join("")}</div>`
+    : `<p class="vacio">Todavía ninguna. Se anotan solas, sin dinero, cuando una línea acaba de abrir y el modelo ve de 10 a 20 puntos más que la apertura. Máximo 3 al día.</p>`);
   h += `<h2>Qué buscar en tu casa</h2><p class="sub">Las más probables de hoy. Si tu casa paga el precio de la derecha o más, ahí sí hay ventaja. Toca una para abrirla.</p><div class="lista">${D.cerca.map(c => `<button class="renglon" data-abrir="${c.partido}" data-jug="${c.quien || ""}"><span class="t">${esc(c.txt)}</span><span class="num pos">${cu(c.desde)}+</span><span class="d">${esc(c.juego)} · entra ${pct(c.p)}${fallaCon(c) ? " · " + fallaCon(c).toLowerCase() : ""} · ${/DraftKings/.test(c.casaDe || "DraftKings") ? "la referencia" : esc(c.casaDe)} paga ${cu(c.cuota)} (${vent(c.ventaja)})</span></button>`).join("") || `<p class="vacio">Sin opciones todavía.</p>`}</div>`;
   return h;
 }
@@ -247,7 +265,7 @@ function vistaPartidos() {
   const ligas = `<div class="tabs">${[["nba", "NBA"], ["ncaa", "Universitario"], ["euro", "Euroliga"]].map(([k, n]) => `<button data-liga="${k}" aria-pressed="${E.liga === k}">${n}</button>`).join("")}</div>`;
   if (E.liga === "ncaa") return ligas + vistaNcaa();
   if (E.liga === "euro") return ligas + vistaEuro();
-  return ligas + `<h2>${new Date(D.fecha + "T12:00").toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" })} · ${D.partidos.length} partidos</h2>` + (D.partidos.map(tarjetaJuego).join("") || `<p class="vacio">Hoy no hay partidos.</p>`);
+  return ligas + ((D.apartados || []).length ? `<p class="nota"><b>${D.apartados.length === 1 ? "Un partido apartado" : D.apartados.length + " partidos apartados"} por un dato raro:</b> ${D.apartados.map(a => esc(a.juego) + " (" + esc(a.motivo) + ")").join("; ")}. Vuelve solo cuando el dato se arregle.</p>` : "") + `<h2>${new Date(D.fecha + "T12:00").toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" })} · ${D.partidos.length === 1 ? "1 partido" : D.partidos.length + " partidos"}</h2>` + (D.partidos.map(tarjetaJuego).join("") || `<p class="vacio">Hoy no hay partidos.</p>`);
 }
 
 function vistaJugadores() {
@@ -261,10 +279,12 @@ function vistaJugadores() {
 function vistaHistorial() {
   let h = `<div class="tabs">${[["resumen", "Resumen"], ["modelo", "Modelo"], ["sim", "Simulación"], ["reglas", "Reglas"], ["cuidado", "Juego responsable"]].map(([k, n]) => `<button data-hist="${k}" aria-pressed="${E.hist === k}">${n}</button>`).join("")}</div>`;
   if (E.hist === "resumen") {
-    const cl = [["dia", "La del día"], ["elite", "Élite"], ["plan", "El plan"], ["estrella", "⭐ Estrellas"]];
+    const cl = [["dia", "La del día"], ["elite", "Élite"], ["plan", "El plan"], ["apertura", "Apertura · en observación"], ["estrella", "⭐ Estrellas"]];
     h += cl.map(([k, n]) => { const m = marcador(k), r = PICKS.filter(x => x.clase === k).slice().reverse();
       return `<h2>${n} · ${m.g} de ${m.n}${m.esp ? " · se esperaba " + pct(m.esp) : ""}${m.pend ? " · " + m.pend + " por jugarse" : ""}</h2>${balance(k)}<div class="lista">${r.map(x => `<div class="renglon"><span class="t">${esc(x.txt)}</span>${estadoPick(x)}<span class="d">${x.fecha} · ${esc(x.juego)} · ${pct(x.p)} a cuota ${cu(x.cuota)}${x.real != null ? " · hizo " + x.real : ""}${x.cierre != null && Math.abs(x.cierre - x.cuota) >= 0.005 ? " · cerró en " + cu(x.cierre) : ""}</span></div>`).join("") || `<p class="vacio">Todavía ninguna.</p>`}</div>`; }).join("");
     const cc = PICKS.filter(x => x.cierre != null && new Date(x.inicio) <= new Date()), mejor = cc.filter(x => x.cuota > x.cierre + 0.004).length, peor = cc.filter(x => x.cuota < x.cierre - 0.004).length;
+    const fall = PICKS.filter(x => x.estado === "perdio" && x.quien), pm = fall.filter(x => x.rev === "min").length;
+    h += `<h2>Lo aprendido</h2><p class="sub">${fall.length ? `De ${fall.length} fallos de jugadores, ${pm} fueron por jugar bastante menos de lo esperado y ${fall.length - pm} con sus minutos.` : "Se llena con el primer partido terminado."} Cada partido que termina entra al modelo en la siguiente actualización; sus ajustes finos se vuelven a entrenar cada lunes.</p>`;
     h += `<h2>Contra el cierre</h2><p class="sub">${cc.length ? `De ${cc.length} picks ya jugados, en <b class="pos">${mejor}</b> entramos a mejor precio que el del cierre, en <b class="neg">${peor}</b> a peor y en ${cc.length - mejor - peor} igual. Ganarle al cierre seguido es la mejor señal de que hay ventaja de verdad.` : "Se empieza a medir con los picks de hoy: se compara el precio al que entramos contra el último precio antes de empezar el partido."}</p>`;
     const hoyC = COR.filter(c => c.t.slice(0, 10) === new Date().toISOString().slice(0, 10)), prog = hoyC.filter(c => c.por === "schedule").length;
     h += `<h2>Puntualidad</h2><p class="sub">Hoy van ${hoyC.length} actualizaciones (${prog} por horario automático). Deberían ser 3 por hora entre 8 a.m. y 1 a.m.</p>`;
@@ -322,7 +342,9 @@ function vistaHistorial() {
       <li><b>La del día.</b> Una sola. Entra entre ${pct(R.dia.pmin)} y ${pct(R.dia.pmax)}, paga ${cu(R.dia.cuota)} o más y no cuesta más de ${Math.abs(R.dia.ventaja * 100)}% a la larga. Si ninguna cumple, ese día no hay. La tarjeta dice desde qué cuota valdría la pena con dinero.</li>
       <li><b>Se enfrió.</b> Si el mercado baja 3 puntos o más un pick ya anotado, la tarjeta lo avisa. El pick no se cambia.</li>
       <li><b>El plan.</b> Jugadores. Cuota de ${cu(R.plan.cmin)} a ${cu(R.plan.cmax)} con ${R.plan.ventaja * 100}% de ventaja o más. $${R.plan.monto} simulados, máximo ${R.plan.max} al día.</li>
-      <li><b>Élite.</b> Una al día a cuota ${cu(R.elite.cuota)} o más, con ${pct(R.elite.pmin)} o más según el mercado, no según el modelo.</li>
+      <li><b>Élite.</b> Una al día a cuota ${cu(R.elite.cuota)} o más, con ${pct(R.elite.pmin)} o más según el mercado, no según el modelo. Cuenta el precio de tu casa cuando lo hay.</li>
+      <li><b>Apertura (en observación).</b> Sin dinero. Línea recién abierta donde el modelo ve de ${Math.round(R.apertura.dif * 100)} a ${Math.round(R.apertura.difmax * 100)} puntos más que la apertura, jugadores de ${R.apertura.min}+ minutos, máximo ${R.apertura.max} al día. En 7,679 líneas de esta temporada el mercado se movió hacia el modelo 7 de cada 10 veces; falta ver si eso deja dinero.</li>
+      <li><b>El ciclo.</b> Termina el partido, se califica el pick, el modelo suma ese partido y, cuando ya no queda nada del día, empieza a sacar los picks del día siguiente en cuanto abren las líneas. Todo solo.</li>
       <li><b>⭐ Estrellas.</b> La opción más probable de cada partido. Son para aprender y llevan su marcador aparte.</li>
       <li><b>Cuota fija.</b> Cada pick se anota antes del partido con su hora y su cuota. No se cambia ni se borra, aunque falle.</li>
       <li><b>Minutos seguros.</b> Solo jugadores con 24 o más minutos esperados, al menos 10 partidos en la base y sin estar en duda.</li>
@@ -382,7 +404,7 @@ function pickVivo(x) {
     else { bien = g.estado === "post" ? d > 0 : (x.lado === "mas" && d > 0) ? true : (x.lado === "menos" && d < 0) ? false : null; txt = x.lado === "mas" || x.lado === "menos" ? `Van ${tot} puntos` : (d > 0 ? "Va ganando la apuesta" : d < 0 ? "Va perdiendo la apuesta" : "Va empatada"); if (x.lado === "mas" || x.lado === "menos") va = tot; }
   }
   const ancho = va == null || !meta ? 0 : Math.min(100, va / (meta * 1.25) * 100);
-  const et = { dia: "La del día", elite: "Élite", plan: "El plan", estrella: "⭐" }[x.clase];
+  const et = { dia: "La del día", elite: "Élite", plan: "El plan", estrella: "⭐", apertura: "Apertura" }[x.clase];
   return `<div class="estrella"><b>${et}</b> · ${esc(x.txt)} · <span class="num">${cu(x.cuota)}</span>
     ${va != null ? `<div class="barra2"><i style="width:${ancho}%;${bien === false ? "background:var(--rojo)" : ""}"></i><u style="left:80%"></u></div>` : ""}
     <div class="sub ${bien === true ? "pos" : bien === false ? "neg" : ""}">${txt}</div></div>`;

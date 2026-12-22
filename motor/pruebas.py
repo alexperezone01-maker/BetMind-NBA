@@ -1,8 +1,12 @@
-"""Pruebas antes de publicar. Si algo no cuadra, la corrida falla y la pagina se queda con los datos anteriores."""
+"""Pruebas antes de publicar.
+- Un dato raro dentro de un partido aparta SOLO ese partido (la pagina lo dice) y lo demas se publica.
+- Si lo raro esta en el registro de picks, la corrida falla y la pagina se queda con los datos anteriores.
+"""
 import json, os, subprocess, sys
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-fallas = []
+RH, RP = os.path.join(RAIZ, "web", "datos", "hoy.json"), os.path.join(RAIZ, "web", "datos", "picks.json")
+fallas, malos = [], {}
 
 
 def revisa(cond, msg):
@@ -10,28 +14,44 @@ def revisa(cond, msg):
         fallas.append(msg)
 
 
-h = json.load(open(os.path.join(RAIZ, "web", "datos", "hoy.json"), encoding="utf-8"))
-reg = json.load(open(os.path.join(RAIZ, "web", "datos", "picks.json"), encoding="utf-8"))
+h = json.load(open(RH, encoding="utf-8"))
+reg = json.load(open(RP, encoding="utf-8"))
 revisa(isinstance(h.get("partidos"), list), "hoy.json sin lista de partidos")
-for p in h.get("partidos", []):
-    for m in p.get("mercados", []):
-        revisa(0 < m["p"] < 1 and m["cuota"] > 1, f"mercado raro en {p['id']}: {m['txt']}")
-    for k in p.get("casas", []):
-        revisa(1.01 < k["local"] < 30 and 1.01 < k["visita"] < 30, f"cuota rara de {k['casa']} en {p['id']}")
-        revisa(0.97 < 1 / k["local"] + 1 / k["visita"] < 1.15, f"margen raro de {k['casa']} en {p['id']}")
-    vals = list(p.get("justo", {}).values())
-    revisa(not vals or max(vals) - min(vals) < 0.12, f"las fuentes no coinciden en {p['id']}: {p.get('justo')}")
-    if p["estado"] == "pre":
-        revisa(len(p.get("jugadores", [])) >= 10, f"muy pocos jugadores en {p['id']}")
-    for j in p.get("jugadores", []):
-        revisa(0 <= j["min"] <= 48, f"minutos raros: {j['n']}")
-        for c in j.get("sin", []):
-            revisa(c["con"]["n"] >= 3 and c["sin"]["n"] >= 3 and 0 < c["con"]["min"] <= 60 and 0 < c["sin"]["min"] <= 60, f"con y sin raro: {j['n']} sin {c['n']}")
-        for l in j["lineas"]:
-            revisa(0 < l["p"] < 1 and l["mas"] > 1 and l["menos"] > 1, f"linea rara: {j['n']} {l['t']}")
+for p in h.get("partidos") or []:
+    def rp(cond, msg, p=p):
+        if not cond:
+            malos.setdefault(p["id"], msg)
+    try:
+        for m in p.get("mercados", []):
+            rp(0 < m["p"] < 1 and m["cuota"] > 1, f"mercado raro: {m['txt']}")
+        for k in p.get("casas", []):
+            rp(1.01 < k["local"] < 30 and 1.01 < k["visita"] < 30, f"cuota rara de {k['casa']}")
+            rp(0.97 < 1 / k["local"] + 1 / k["visita"] < 1.15, f"margen raro de {k['casa']}")
+        vals = list(p.get("justo", {}).values())
+        rp(not vals or max(vals) - min(vals) < 0.12, "las fuentes no coinciden en quién gana")
+        if p["estado"] == "pre":
+            rp(len(p.get("jugadores", [])) >= 10, "muy pocos jugadores")
+        for j in p.get("jugadores", []):
+            rp(0 <= j["min"] <= 48, f"minutos raros: {j['n']}")
+            for c in j.get("sin", []):
+                rp(c["con"]["n"] >= 3 and c["sin"]["n"] >= 3 and 0 < c["con"]["min"] <= 60 and 0 < c["sin"]["min"] <= 60, f"con y sin raro: {j['n']}")
+            for l in j["lineas"]:
+                rp(0 < l["p"] < 1 and l["mas"] > 1 and l["menos"] > 1, f"línea rara: {j['n']}")
+    except Exception as e:
+        rp(False, "dato incompleto (" + type(e).__name__ + ")")
+if malos and not fallas:
+    nombre = {p["id"]: f"{p['visita']['abr']} @ {p['local']['abr']}" for p in h["partidos"]}
+    h["apartados"] = [{"juego": nombre[i], "motivo": m} for i, m in malos.items()]
+    h["partidos"] = [p for p in h["partidos"] if p["id"] not in malos]
+    for k in ("cerca", "mejores"):
+        h[k] = [c for c in h.get(k, []) if c["partido"] not in malos]
+    h["estrellas"] = {k: v for k, v in h.get("estrellas", {}).items() if k not in malos}
+    reg = [x for x in reg if not (x["partido"] in malos and x["sello"] == h["generado"])]      # lo anotado en esta misma corrida con ese partido no cuenta
+    json.dump(h, open(RH, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    json.dump(reg, open(RP, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    print("APARTADOS:", h["apartados"])
 for x in reg:
     revisa(x["cuota"] > 1 and 0 < x["p"] < 1 and x["estado"] in ("pendiente", "gano", "perdio", "nula"), f"pick raro: {x['txt']}")
-    revisa(x["sello"] <= x["inicio"] or x["estado"] != "pendiente" or True, "")
     revisa(x["sello"][:16] <= x["inicio"][:16], f"pick anotado despues de empezar: {x['txt']}")
 # lo ya anotado no puede cambiar ni desaparecer
 try:
@@ -44,4 +64,4 @@ except Exception:
 if fallas:
     print("PRUEBAS FALLARON:"); [print(" -", f) for f in fallas[:30]]
     sys.exit(1)
-print("pruebas bien:", len(h["partidos"]), "partidos,", len(reg), "picks")
+print("pruebas bien:", len(h["partidos"]), "partidos,", len(reg), "picks", f"({len(malos)} apartados)" if malos else "")

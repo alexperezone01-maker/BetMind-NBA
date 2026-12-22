@@ -33,12 +33,16 @@ def calificar():
                 v = valor(p, x["tipo"]); x["real"] = v
                 ok = v > lin if lado == "mas" else v < lin if lado == "menos" else v >= lin
                 x["estado"] = "gano" if ok else "perdio"
+                x["minReal"] = p.get("min")
+                if not ok:              # la revision: fallo por jugar bastante menos de lo esperado, o con sus minutos
+                    x["rev"] = "min" if x.get("minE") and (p.get("min") or 0) < 0.8 * x["minE"] else "juego"
         else:
             rm = j["local"]["pts"] - j["visita"]["pts"]; tot = j["local"]["pts"] + j["visita"]["pts"]
             x["real"] = f'{j["visita"]["pts"]}-{j["local"]["pts"]}'
             d = {"ml_local": rm, "ml_visita": -rm, "sp_local": rm + (lin or 0), "sp_visita": -(rm + (lin or 0)),
                  "mas": tot - (lin or 0), "menos": (lin or 0) - tot}.get(lado)
             x["estado"] = "nula" if d is None or d == 0 else "gano" if d > 0 else "perdio"
+        x["revisada"] = True
         n += 1
     json.dump(reg, open(ruta, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     return n

@@ -21,6 +21,21 @@ def correr(*args):
     return r.returncode == 0
 
 
+def fecha_de_trabajo(hoy, ya, pedir, base):
+    """El ciclo: mientras quede algo de hoy por jugarse o por bajar, se trabaja hoy. Cuando ya termino todo
+    (o hoy no hay partidos), se pasa al siguiente dia con partidos para ir sacando sus picks."""
+    sb = lambda d: pedir(f"{base}/scoreboard?dates={d:%Y%m%d}&limit=50").get("events", [])
+    evs = sb(hoy)
+    acabo = all(e["status"]["type"]["state"] == "post" for e in evs) and all(e["id"] in ya for e in evs if e["status"]["type"].get("completed"))
+    if evs and not acabo:
+        return hoy
+    for i in range(1, 5):
+        d = hoy + dt.timedelta(days=i)
+        if sb(d):
+            return d
+    return hoy
+
+
 def main():
     hoy = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=10)).date()      # el "dia NBA": cambia a las 10:00 UTC
     arch = os.path.join(RAIZ, "datos", "juegos", temporada(hoy) + ".jsonl")
@@ -33,7 +48,16 @@ def main():
     ok1 = correr("descargar.py", ini.isoformat(), hoy.isoformat(), arch)
     from calificar import calificar
     print("picks calificados:", calificar(), flush=True)
-    ok2 = correr("hoy.py", hoy.isoformat())
+    fecha = hoy
+    try:
+        from descargar import pedir, BASE
+        ya = {l[:40].split('"')[3] for l in open(arch, encoding="utf-8")} if os.path.exists(arch) else set()
+        fecha = fecha_de_trabajo(hoy, ya, pedir, BASE)
+    except Exception as ex:
+        print("no pude ver si ya termino el dia:", type(ex).__name__, flush=True)
+    if fecha != hoy:
+        print("el dia", hoy, "ya termino: se trabaja", fecha, flush=True)
+    ok2 = correr("hoy.py", fecha.isoformat())
     for extra in ("ncaa.py", "euroliga.py"):          # otras ligas: si una falla, la NBA se publica igual
         try:
             correr(extra)
