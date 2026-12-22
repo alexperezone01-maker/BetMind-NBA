@@ -20,9 +20,9 @@
 "monto": 100,
 "estado": "pendiente",
 "revisada": false,
-"cierre": 1.5,
-"cierreP": 0.648,
-"cierreVisto": "2026-12-22T20:35Z"
+"cierre": 1.53,
+"cierreP": 0.645,
+"cierreVisto": "2026-12-22T21:15Z"
 },
 {
 "fecha": "2026-12-22",
@@ -47,7 +47,7 @@
 "revisada": false,
 "cierre": 1.31,
 "cierreP": 0.741,
-"cierreVisto": "2026-12-22T20:35Z"
+"cierreVisto": "2026-12-22T21:15Z"
 },
 {
 "fecha": "2026-12-22",
@@ -70,9 +70,9 @@
 "monto": 0,
 "estado": "pendiente",
 "revisada": false,
-"cierre": 1.29,
-"cierreP": 0.724,
-"cierreVisto": "2026-12-22T20:35Z"
+"cierre": 1.3,
+"cierreP": 0.73,
+"cierreVisto": "2026-12-22T21:15Z"
 },
 {
 "fecha": "2026-12-22",
@@ -95,8 +95,8 @@
 "monto": 0,
 "estado": "pendiente",
 "revisada": false,
-"cierre": 1.35,
-"cierreP": 0.734,
-"cierreVisto": "2026-12-22T20:35Z"
+"cierre": 1.36,
+"cierreP": 0.732,
+"cierreVisto": "2026-12-22T21:15Z"
 }
 ]
