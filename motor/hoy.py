@@ -10,6 +10,7 @@ from modelo import Modelo, cargar, STATS, NOMBRE, p_mas, nb_cola, valor
 from descargar import pedir, BASE
 from descargar_props import props_de
 import mercados as otras
+import unoxbet
 import statistics, csv
 
 AQUI = os.path.dirname(__file__)
@@ -75,6 +76,8 @@ def main():
         lista.append({"id": ev["id"], "inicio": ev["date"], "local": tm["home"].get("displayName", ""), "visita": tm["away"].get("displayName", ""),
                       "localCorto": tm["home"].get("shortDisplayName", ""), "visitaCorto": tm["away"].get("shortDisplayName", "")})
     EXT = otras.todo(fecha, lista)
+    X1, f1 = unoxbet.todo([j for j in lista if j["inicio"] > ahora])       # 1xBet Mexico: solo partidos que no han empezado
+    EXT["fallas"] += f1
     cuotas_csv = []
     ra = os.path.join(RAIZ, "datos", "aperturas", fecha + ".json")
     os.makedirs(os.path.dirname(ra), exist_ok=True)
@@ -115,6 +118,9 @@ def main():
         cal = EXT["caliente"].get(ev["id"])
         if cal and not empezo:
             casas.append({"casa": "Caliente", "local": cal["local"], "visita": cal["visita"], "nota": "casa mexicana"})
+        x1 = X1.get(ev["id"]) or {"lineas": {}, "hitos": {}}
+        if x1.get("ml") and not empezo and 1.0 < 1 / x1["ml"][0] + 1 / x1["ml"][1] < 1.15:
+            casas.append({"casa": "1xBet", "local": x1["ml"][0], "visita": x1["ml"][1], "nota": "casa mexicana"})
         for k in casas:
             justo[k["casa"]] = round((1 / k["local"]) / (1 / k["local"] + 1 / k["visita"]), 4)
         if not empezo:
@@ -126,7 +132,8 @@ def main():
             casa = statistics.median(justo.values())
             p = casa + WE["ganador"] * (pe["pLocal"] - casa)
             P["pLocal"] = {"casa": round(casa, 3), "modelo": round(pe["pLocal"], 3), "p": round(p, 3), "fuentes": len(justo)}
-            ml_ = max(casas, key=lambda k: k["local"]); mv_ = max(casas, key=lambda k: k["visita"])
+            mex = [k for k in casas if k["casa"] != "DraftKings"] or casas         # el pick usa el mejor precio de una casa donde si se puede apostar
+            ml_ = max(mex, key=lambda k: k["local"]); mv_ = max(mex, key=lambda k: k["visita"])
             mercados.append({"clave": "ml_local", "txt": f"Gana {P['local']['corto']}", "p": p, "casa": casa, "modelo": pe["pLocal"], "cuota": ml_["local"], "casaDe": ml_["casa"]})
             mercados.append({"clave": "ml_visita", "txt": f"Gana {P['visita']['corto']}", "p": 1 - p, "casa": 1 - casa, "modelo": 1 - pe["pLocal"], "cuota": mv_["visita"], "casaDe": mv_["casa"]})
         if not empezo:
@@ -152,6 +159,15 @@ def main():
             sg = lambda v: ("+" if v > 0 else "") + str(v)
             mercados.append({"clave": "sp_local", "txt": f"{P['local']['corto']} {sg(L['spread'])}", "p": p, "casa": casa, "modelo": pm_, "cuota": L["spLocal"]})
             mercados.append({"clave": "sp_visita", "txt": f"{P['visita']['corto']} {sg(-L['spread'])}", "p": 1 - p, "casa": 1 - casa, "modelo": 1 - pm_, "cuota": L["spVisita"]})
+        P["x1"] = {k: x1[k] for k in ("sp", "total") if x1.get(k)}
+        for x in mercados:                      # handicap y total: si 1xBet tiene la misma linea, el precio que cuenta es el suyo
+            c1 = None
+            if x["clave"] in ("sp_local", "sp_visita") and x1.get("sp") and x1["sp"][0] == L["spread"]:
+                c1 = x1["sp"][1] if x["clave"] == "sp_local" else x1["sp"][2]
+            if x["clave"] in ("mas", "menos") and x1.get("total") and x1["total"][0] == L["total"]:
+                c1 = x1["total"][1] if x["clave"] == "mas" else x1["total"][2]
+            if c1 and 1 / c1 >= x["casa"] - 0.10 and not empezo:
+                x["ref"], x["cuota"], x["casaDe"] = x["cuota"], c1, "1xBet"
         for x in mercados:
             for k in ("p", "casa", "modelo"):
                 x[k] = round(x[k], 3)
@@ -192,6 +208,8 @@ def main():
                      "mu": {s: round(q["mu"][s], 2) for s in STATS},
                      "ult": [{"f": h[0][5:], "min": h[1], "loc": h[3], **{s: h[2][s] for s in ("pts", "reb", "ast", "tpm", "rob", "tap")}} for h in e["hist"][-10:]],
                      "lineas": [], "hitos": []}
+                kx = unoxbet.claves(m.nombres.get(pid) or "")
+                de1 = lambda *resto: next((x1[resto[0]][(k,) + resto[1:]] for k in kx if (k,) + resto[1:] in x1[resto[0]]), None)
                 for x in lineas.get(pid, []):
                     if x["t"] not in STATS or not x["mas"] or not x["menos"] or x["l"] is None:
                         continue
@@ -203,9 +221,18 @@ def main():
                                         "p": round(p, 3), "la": x["la"], "masA": x["masA"], "menosA": x["menosA"],
                                         "vMas": round(p * x["mas"] - 1, 3), "vMenos": round((1 - p) * x["menos"] - 1, 3)})
                     ok = e["n"] >= 10 and q["min"] >= 18 and not duda and not empezo
+                    u = de1("lineas", x["t"])                      # (linea, mas, menos) en 1xBet
+                    if u and 1.0 < 1 / u[1] + 1 / u[2] < 1.2:
+                        J["lineas"][-1]["x1"] = list(u)
+                    igual = bool(u and u[0] == x["l"] and "x1" in J["lineas"][-1])
                     if ok:
                         for ld, pp, cu in (("mas", p, x["mas"]), ("menos", 1 - p, x["menos"])):
-                            candidatos.append({"partido": ev["id"], "quien": pid, "tipo": x["t"], "lado": ld, "linea": x["l"], "p": round(pp, 3), "cuota": cu,
+                            de = "DraftKings"
+                            if igual:
+                                c1 = u[1] if ld == "mas" else u[2]
+                                if 1 / c1 >= pp - 0.10:
+                                    cu, de = c1, "1xBet"
+                            candidatos.append({"partido": ev["id"], "quien": pid, "tipo": x["t"], "lado": ld, "linea": x["l"], "p": round(pp, 3), "cuota": cu, "casaDe": de,
                                                "ventaja": round(pp * cu - 1, 3), "casa": round(casa if ld == "mas" else 1 - casa, 3),
                                                "modelo": round(mod if ld == "mas" else 1 - mod, 3), "minE": round(q["min"], 1),
                                                "txt": f"{m.nombres.get(pid)}: {'más' if ld == 'mas' else 'menos'} de {x['l']} {NOMBRE[x['t']]}"})
@@ -218,10 +245,14 @@ def main():
                     casa = p_mas(mu_c, k, x["l"]); mod = corrige(x["t"], p_mas(q["mu"][x["t"]], k, x["l"]))
                     p = casa + W_JUG * (mod - casa)
                     raro = (1 / x["c"]) < casa - 0.10       # paga demasiado para lo que deberia: no es creible
+                    c1 = de1("hitos", x["t"], int(x["l"]))
+                    de = "DraftKings"
+                    if c1 and 1 / c1 >= casa - 0.10 and not empezo:
+                        x = dict(x, c=c1); de = "1xBet"; raro = False
                     J["hitos"].append({"t": x["t"], "l": x["l"], "c": x["c"], "casa": round(casa, 3), "modelo": round(mod, 3), "p": round(p, 3),
-                                       "v": round(p * x["c"] - 1, 3), "raro": raro})
+                                       "v": round(p * x["c"] - 1, 3), "raro": raro, "de": de})
                     if e["n"] >= 10 and q["min"] >= 18 and not duda and not empezo and not raro:
-                        candidatos.append({"partido": ev["id"], "quien": pid, "tipo": x["t"], "lado": "llega", "linea": x["l"], "p": round(p, 3), "cuota": x["c"],
+                        candidatos.append({"partido": ev["id"], "quien": pid, "tipo": x["t"], "lado": "llega", "linea": x["l"], "p": round(p, 3), "cuota": x["c"], "casaDe": de,
                                            "ventaja": round(p * x["c"] - 1, 3), "casa": round(casa, 3), "modelo": round(mod, 3), "minE": round(q["min"], 1),
                                            "txt": f"{m.nombres.get(pid)}: {int(x['l'])} o más {NOMBRE[x['t']]}"})
                 P["jugadores"].append(J)
@@ -304,7 +335,7 @@ def main():
         anotar("estrella", c, 0)
     json.dump(reg, open(ruta, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
 
-    out = {"generado": ahora, "fecha": fecha, "reglas": R, "pesoModelo": {"jugadores": W_JUG, "partidos": max(WE.values())}, "partidos": partidos, "fuentes": {"caliente": len(EXT["caliente"]), "kalshi": len(EXT["kalshi"]), "polymarket": len(EXT["polymarket"]), "fallas": EXT["fallas"]},
+    out = {"generado": ahora, "fecha": fecha, "reglas": R, "pesoModelo": {"jugadores": W_JUG, "partidos": max(WE.values())}, "partidos": partidos, "fuentes": {"caliente": len(EXT["caliente"]), "kalshi": len(EXT["kalshi"]), "polymarket": len(EXT["polymarket"]), "x1": len(X1), "fallas": EXT["fallas"]},
            "cerca": [rotulo(c) for c in cerca], "mejores": [rotulo(c) for c in mejores],
            "estrellas": {k: rotulo(v) for k, v in estrellas.items()},
            "conteo": {"opciones": len(candidatos), "jugadores": sum(len(p["jugadores"]) for p in partidos)}}
