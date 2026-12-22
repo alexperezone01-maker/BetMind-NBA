@@ -20,11 +20,24 @@
 "monto": 100,
 "estado": "pendiente",
 "revisada": false,
-"cierre": 1.52,
-"cierreP": 0.642,
-"cierreVisto": "2026-12-22T23:35Z",
+"cierre": 1.51,
+"cierreP": 0.653,
+"cierreVisto": "2026-12-22T23:54Z",
 "minE": 27.0,
-"mu": 8.3
+"mu": 8.3,
+"precios": {
+"DraftKings": 1.51
+},
+"lectura": {
+"f": [
+"Llegó a 6 en 6 de sus últimos 10; promedia 7.0 puntos en ese tramo.",
+"Se esperan 27 minutos como titular; suben por las bajas de su equipo.",
+"No juegan Irving y Washington. Sin Irving promedia 5.8 puntos en 6 partidos; con él, 6.7.",
+"En duda en su equipo: Marshall.",
+"Del rival no juegan Curry y Green."
+],
+"r": "El riesgo: que Marshall sí juegue y le quite juego."
+}
 },
 {
 "fecha": "2026-12-22",
@@ -49,9 +62,12 @@
 "revisada": false,
 "cierre": 1.23,
 "cierreP": 0.787,
-"cierreVisto": "2026-12-22T23:35Z",
+"cierreVisto": "2026-12-22T23:54Z",
 "minE": 23.7,
-"mu": 11.4
+"mu": 11.4,
+"precios": {
+"DraftKings": 1.23
+}
 },
 {
 "fecha": "2026-12-22",
@@ -74,11 +90,14 @@
 "monto": 0,
 "estado": "pendiente",
 "revisada": false,
-"cierre": 1.26,
-"cierreP": 0.741,
-"cierreVisto": "2026-12-22T23:35Z",
+"cierre": 1.25,
+"cierreP": 0.752,
+"cierreVisto": "2026-12-22T23:54Z",
 "minE": 36.6,
-"mu": 5.8
+"mu": 5.8,
+"precios": {
+"DraftKings": 1.25
+}
 },
 {
 "fecha": "2026-12-22",
@@ -101,10 +120,13 @@
 "monto": 0,
 "estado": "pendiente",
 "revisada": false,
-"cierre": 1.35,
+"cierre": 1.34,
 "cierreP": 0.732,
-"cierreVisto": "2026-12-22T23:35Z",
+"cierreVisto": "2026-12-22T23:54Z",
 "minE": 27.0,
-"mu": 1.2
+"mu": 1.2,
+"precios": {
+"DraftKings": 1.34
+}
 }
 ]
