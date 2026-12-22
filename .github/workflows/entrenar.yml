@@ -1,0 +1,28 @@
+name: Entrenar el modelo
+on:
+  schedule:
+    - cron: "33 9 * * 1"   # lunes 3:33 a.m. hora del centro de Mexico
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: actualizar
+  cancel-in-progress: false
+jobs:
+  entrenar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Entrenar con juez
+        run: python -I motor/entrenar.py
+      - name: Guardar
+        run: |
+          git config user.name "BetMind NBA"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A motor/params.json web/datos
+          git diff --cached --quiet || git commit -m "Entrenamiento $(date -u +%Y-%m-%d)"
+          git push

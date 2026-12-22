@@ -12,7 +12,7 @@ const val = (u, t) => COMBO[t] ? COMBO[t].reduce((a, k) => a + (u[k] || 0), 0) :
 const guarda = { get(k, d) { try { return JSON.parse(localStorage.getItem("bmnba." + k)) ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem("bmnba." + k, JSON.stringify(v)) } catch { } } };
 
 const CASAS = ["Caliente", "Winpot", "Codere", "Betsson", "TeamMéxico", "Strendus", "Playdoit", "Betway", "Otra"];
-let D = null, PICKS = [], EX = null;
+let D = null, PICKS = [], EX = null, ENT = [];
 const E = { tab: "mejor", partido: null, sub: "resumen", lado: "visita", jug: null, stat: {}, hist: "resumen", mas: false, q: "" };
 const TABS = [["mejor", "Mejor", "M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"], ["partidos", "Partidos", "M4 6h16M4 12h16M4 18h16"], ["vivo", "Vivo", "M3 12h4l3-8 4 16 3-8h4"], ["jugadores", "Jugadores", "M12 12a4 4 0 100-8 4 4 0 000 8zm-7 8c0-3.3 3.1-6 7-6s7 2.7 7 6"], ["historial", "Historial", "M4 19V9m5 10V5m5 14v-7m5 7V8"]];
 
@@ -173,8 +173,12 @@ function vistaHistorial() {
     const q = EX.quien, v = EX.ventaja, J = EX.juegos;
     h += `<section class="tarjeta"><div class="ceja" style="color:var(--violeta)"><span>El examen del modelo</span><span class="sub">${esc(EX.hecho)}</span></div>
       <p>Se ajustó con ${esc(EX.ajuste)} y se examinó con la ${esc(EX.prueba)}, que no había visto: <b>${EX.lineas.toLocaleString("es-MX")} líneas reales de jugadores</b> y ${EX.partidos} partidos.</p>
-      <p><b>Resultado: la casa predice mejor que el modelo solo.</b> Por eso BetMind parte del número de la casa y el modelo solo lo mueve un poco (15% en jugadores, 10% en partidos).</p>
+      <p><b>Resultado: la casa predice mejor que el modelo solo.</b> Por eso BetMind parte del número de la casa y el modelo solo lo mueve un poco (${Math.round(D.pesoModelo.jugadores * 100)}% en jugadores, ${Math.round(D.pesoModelo.partidos * 100)}% en partidos).</p>
       <table><thead><tr><th>Quién predice</th><th>Error (menos es mejor)</th></tr></thead><tbody><tr><td>La casa, sin su margen</td><td class="num">${q.casa}</td></tr><tr><td>BetMind (casa + 15% modelo)</td><td class="num pos">${q.mezcla15}</td></tr><tr><td>Echar una moneda</td><td class="num">${q.moneda}</td></tr><tr><td>El modelo solo</td><td class="num neg">${q.modelo}</td></tr></tbody></table></section>
+    <section class="tarjeta rueda"><div class="ceja" style="color:var(--violeta)"><span>Entrenamiento automático</span><span class="sub">cada lunes</span></div>
+      <p class="sub">El modelo se vuelve a entrenar solo. Aparta los últimos 21 días como juez; solo cambia si los números nuevos predicen mejor esos partidos que no vio.</p>
+      ${ENT.length ? `<table><thead><tr><th>Fecha</th><th>Partidos</th><th>Error antes</th><th>Error nuevo</th><th>Resultado</th></tr></thead><tbody>${ENT.slice(-8).reverse().map(e => `<tr><td>${esc(e.fecha.slice(0, 10))}</td><td class="num">${e.partidos}</td><td class="num">${e.actual.jugadores}</td><td class="num">${e.nuevo.jugadores}</td><td>${e.cambio ? '<span class="pildora ok">Mejoró</span>' : '<span class="pildora gris">Se quedó igual</span>'}</td></tr>`).join("")}</tbody></table>
+      <p class="sub">Peso del modelo frente a la casa: ${Math.round(ENT[ENT.length - 1].pesoModelo * 100)}%. Lo aprende solo con las líneas guardadas antes de cada partido: lleva ${ENT[ENT.length - 1].lineasPeso.toLocaleString("es-MX")} de las 1,500 que necesita para empezar a moverlo.</p>` : `<p class="vacio">Todavía no corre el primero.</p>`}</section>
     <section class="tarjeta rueda"><div class="ceja" style="color:var(--violeta)"><span>Si hubiéramos apostado</span></div>
       <table><thead><tr><th>Forma de apostar</th><th>Apuestas</th><th>Acierto</th><th>Rinde</th></tr></thead><tbody>
       <tr><td>Todo a “más de”, a ciegas</td><td class="num">${EX.ciegas.mas.n}</td><td class="num">${pct(EX.ciegas.mas.acierto)}</td><td class="num neg">${vent(EX.ciegas.mas.rinde)}</td></tr>
@@ -307,7 +311,8 @@ addEventListener("hashchange", () => { const h = location.hash.slice(1); if (TAB
 
 async function carga() {
   const t = "?t=" + Date.now(), j = async f => { try { const r = await fetch("datos/" + f + t); return r.ok ? await r.json() : null } catch { return null } };
-  const [h, p, x] = await Promise.all([j("hoy.json"), j("picks.json"), j("examen.json")]);
+  const [h, p, x, en] = await Promise.all([j("hoy.json"), j("picks.json"), j("examen.json"), j("entrenamiento.json")]);
+  ENT = en || [];
   if (!h) { $("#vista").innerHTML = `<p class="vacio">No pude leer los datos de hoy. Recarga la página; si sigue igual, avísale a Claude.</p>`; return; }
   const nuevo = !D || D.generado !== h.generado || JSON.stringify(PICKS) !== JSON.stringify(p || []);
   const primera = !D;

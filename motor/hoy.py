@@ -13,7 +13,7 @@ from descargar_props import props_de
 AQUI = os.path.dirname(__file__)
 RAIZ = os.path.join(AQUI, "..")
 PAR = json.load(open(os.path.join(AQUI, "params.json")))
-W_JUG = 0.15      # cuanto pesa el modelo frente a la casa en jugadores (lo demas es la casa). Sale del examen.
+W_JUG = PAR.get("w_jug", 0.15)      # cuanto pesa el modelo frente a la casa en jugadores (lo demas es la casa). Sale del examen.
 W_EQ = 0.10       # igual, en partidos
 REGLAS = {"dia": {"pmin": 0.65, "pmax": 0.80, "cuota": 1.40, "ventaja": -0.04},
           "plan": {"cmin": 1.40, "cmax": 1.70, "ventaja": 0.02, "monto": 300, "max": 3},
