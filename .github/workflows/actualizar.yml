@@ -1,0 +1,43 @@
+name: Actualizar BetMind NBA
+on:
+  schedule:
+    - cron: "7 14-23,0-7 * * *"   # cada hora, de 8 a.m. a 1 a.m. hora del centro de Mexico
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: actualizar
+  cancel-in-progress: false
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Bajar resultados, calificar y calcular hoy
+        run: python -I motor/actualizar.py
+      - name: Guardar
+        run: |
+          git config user.name "BetMind NBA"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A datos web/datos
+          git diff --cached --quiet || git commit -m "Datos $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push
+      - name: Preparar pagina
+        if: ${{ !github.event.repository.private }}
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+  pagina:
+    needs: actualizar
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/deploy-pages@v4

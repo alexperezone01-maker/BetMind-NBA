@@ -1,0 +1,253 @@
+// BetMind NBA — la pagina solo muestra. Los calculos los hace el motor (carpeta motor/) y llegan en datos/*.json
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pct = x => x == null ? "—" : Math.round(x * 100) + "%";
+const cu = x => x == null ? "—" : Number(x).toFixed(2);
+const vent = x => x == null ? "—" : (x >= 0 ? "+" : "−") + Math.abs(x * 100).toFixed(1) + "%";
+const clsV = x => x >= 0 ? "pos" : "neg";
+const hora = iso => new Date(iso).toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit" });
+const NOM = { pts: "puntos", reb: "rebotes", ast: "asistencias", tpm: "triples", rob: "robos", tap: "tapones", per: "pérdidas", pra: "pts + reb + ast", pr: "pts + reb", pa: "pts + ast", ra: "reb + ast", rt: "robos + tapones" };
+const COMBO = { pra: ["pts", "reb", "ast"], pr: ["pts", "reb"], pa: ["pts", "ast"], ra: ["reb", "ast"], rt: ["rob", "tap"] };
+const val = (u, t) => COMBO[t] ? COMBO[t].reduce((a, k) => a + (u[k] || 0), 0) : (u[t] || 0);
+const guarda = { get(k, d) { try { return JSON.parse(localStorage.getItem("bmnba." + k)) ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem("bmnba." + k, JSON.stringify(v)) } catch { } } };
+
+const CASAS = ["Caliente", "Winpot", "Codere", "Betsson", "TeamMéxico", "Strendus", "Playdoit", "Betway", "Otra"];
+let D = null, PICKS = [], EX = null;
+const E = { tab: "mejor", partido: null, sub: "resumen", lado: "visita", jug: null, stat: {}, hist: "resumen", mas: false, q: "" };
+const TABS = [["mejor", "Mejor", "M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"], ["partidos", "Partidos", "M4 6h16M4 12h16M4 18h16"], ["jugadores", "Jugadores", "M12 12a4 4 0 100-8 4 4 0 000 8zm-7 8c0-3.3 3.1-6 7-6s7 2.7 7 6"], ["historial", "Historial", "M4 19V9m5 10V5m5 14v-7m5 7V8"]];
+
+function camiseta(eq, t = 46) {
+  const c = "#" + (eq.color || "33405f"), a = "#" + (eq.color2 || "ffffff");
+  return `<svg width="${t}" height="${t}" viewBox="0 0 48 48" aria-hidden="true"><path d="M15 4h5c0 4 8 4 8 0h5l7 9-5 5v26H13V18l-5-5z" fill="${c}" stroke="${a}" stroke-width="1.6" stroke-linejoin="round"/><path d="M13 36h22" stroke="${a}" stroke-width="1.4" opacity=".7"/><text x="24" y="29" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="${(eq.abr || "").length > 3 ? 9 : 11}" fill="#fff" stroke="rgba(0,0,0,.45)" stroke-width=".6" paint-order="stroke">${esc(eq.abr)}</text></svg>`;
+}
+const partidoDe = id => D.partidos.find(p => p.id === id);
+function jugadorDe(pid) { for (const p of D.partidos) { const j = p.jugadores.find(j => j.id === pid); if (j) return [p, j]; } return [null, null]; }
+
+function barras(j, t, linea, llega) {
+  const v = j.ult.map(u => val(u, t)), mx = Math.max(linea * 1.25, ...v, 1);
+  const pasa = x => llega ? x >= linea : x > linea;
+  const n = v.filter(pasa).length;
+  return `<div class="sub">Últimos ${v.length}: entró en <b class="num" style="color:var(--texto)">${n} de ${v.length}</b>. Ojo: una racha sola dice poco; manda el porcentaje de arriba.</div>
+  <div class="barras">${v.map(x => `<div class="${pasa(x) ? "si" : ""}" style="height:${Math.max(3, x / mx * 100)}%"><span>${x}</span></div>`).join("")}<s style="bottom:${linea / mx * 100}%"><em>${llega ? linea + "+" : linea}</em></s></div>`;
+}
+function calc(id, p, etiqueta) {
+  const v = guarda.get("cuota." + id, "");
+  const k = guarda.get("casa." + id, guarda.get("casa", "Caliente"));
+  return `<div class="calc"><label for="c_${id}" style="font-size:13px;font-weight:700">¿Cuánto paga</label><select id="k_${id}" data-casa="${id}" aria-label="Tu casa">${CASAS.map(c => `<option${c === k ? " selected" : ""}>${c}</option>`).join("")}</select><span style="font-size:13px;font-weight:700">?</span><input id="c_${id}" inputmode="decimal" placeholder="1.50" value="${esc(v)}" data-calc="${id}" data-p="${p}"><output id="o_${id}">${veredicto(v, p)}</output></div>`;
+}
+function veredicto(v, p) {
+  const c = parseFloat(String(v).replace(",", "."));
+  const desde = (1.02 / p).toFixed(2), justa = (1 / p).toFixed(2);
+  if (!c || c < 1.01) return `Empatas con <b class="num">${justa}</b>. Conviene desde <b class="num">${desde}</b>.`;
+  const e = p * c - 1;
+  return e >= 0.02 ? `<b class="pos">Conviene: ${vent(e)}</b> a la larga.` : e >= 0 ? `Paga lo justo (${vent(e)}). Conviene desde <b class="num">${desde}</b>.` : `<b class="neg">No conviene: ${vent(e)}</b>. Pide <b class="num">${desde}</b> o más.`;
+}
+function estadoPick(x) {
+  return x.estado === "gano" ? `<span class="pildora ok">Entró</span>` : x.estado === "perdio" ? `<span class="pildora mal">Falló</span>` : x.estado === "nula" ? `<span class="pildora gris">Anulada</span>` : x.revisada ? `<span class="pildora prac">${esc(x.etiqueta || "Revisada")}</span>` : `<span class="pildora prov">Por jugarse</span>`;
+}
+function marcador(clase) {
+  const r = PICKS.filter(x => x.clase === clase), t = r.filter(x => x.estado === "gano" || x.estado === "perdio"), g = t.filter(x => x.estado === "gano");
+  const saldo = t.reduce((a, x) => a + (x.estado === "gano" ? (x.cuota - 1) : -1) * (x.monto || 100), 0);
+  return { n: t.length, g: g.length, saldo, pend: r.length - t.length, esp: t.length ? t.reduce((a, x) => a + x.p, 0) / t.length : null };
+}
+
+function tarjetaPick(x, clase) {
+  const [p, j] = x.quien ? jugadorDe(x.quien) : [partidoDe(x.partido), null];
+  const llega = x.lado === "llega";
+  let extra = "";
+  if (E.mas === clase) {
+    extra = `<div style="margin-top:14px"><div class="sub">BetMind ${pct(x.p)} · la casa cree ${pct(x.casa)} · el modelo solo ${pct(x.modelo)}</div>
+      <div class="barra2"><i style="width:${x.p * 100}%"></i><u style="left:${x.casa * 100}%" title="lo que cree la casa"></u></div>
+      <div class="sub">La raya blanca es lo que cree la casa. BetMind se queda cerca de ella porque en el examen la casa predijo mejor que el modelo solo.</div>
+      ${j && x.linea != null ? barras(j, x.tipo, x.linea, llega) : ""}${calc(clase + x.fecha, x.p)}</div>`;
+  }
+  return `<section class="tarjeta ${clase === "elite" ? "elite" : "dia"}">
+    <div class="ceja"><span>${clase === "elite" ? "Élite · cuota alta" : "La del día"}</span>${estadoPick(x)}</div>
+    <div class="pick">${esc(x.txt)}</div>
+    <div class="sub">${esc(x.juego)} · ${hora(x.inicio)} · anotada ${hora(x.sello)}</div>
+    <div class="cifras">
+      <div class="cifra"><b class="num">${pct(x.p)}</b><span>acierto</span></div>
+      <div class="cifra"><b class="num">${cu(x.cuota)}</b><span>cuota fija</span></div>
+      <div class="cifra"><b class="num">${cu(1 / x.p)}</b><span>empatas con</span></div>
+      <div class="cifra"><b class="num ${clsV(x.ventaja)}">${vent(x.ventaja)}</b><span>ventaja</span></div>
+    </div>
+    ${x.nota ? `<div class="nota">${esc(x.nota)}</div>` : ""}
+    <div class="fila"><button class="boton" data-mas="${clase}">${E.mas === clase ? "Ver menos" : "Ver más"}</button>${p ? `<button class="boton" data-abrir="${p.id}" data-jug="${x.quien || ""}">Abrir el partido</button>` : ""}</div>${extra}
+  </section>`;
+}
+
+function vistaMejor() {
+  const hoy = PICKS.filter(x => x.fecha === D.fecha);
+  const dia = hoy.find(x => x.clase === "dia"), elite = hoy.find(x => x.clase === "elite"), plan = hoy.filter(x => x.clase === "plan");
+  const md = marcador("dia"), mp = marcador("plan"), me = marcador("estrella");
+  let h = "";
+  h += dia ? tarjetaPick(dia, "dia") : `<section class="tarjeta dia"><div class="ceja"><span>La del día</span><span class="pildora gris">Hoy no hay</span></div><div class="pick">Ninguna opción cumple hoy</div><p class="sub">Revisé ${D.conteo.opciones.toLocaleString("es-MX")} opciones de ${D.partidos.length} partidos. Para ser la del día tiene que entrar entre 65% y 80%, pagar 1.40 o más y no costar más de 4% a la larga. Abajo está lo más cercano y el precio al que sí valdría.</p></section>`;
+  h += `<div class="mini">
+    <div class="cifra"><b class="num">${md.g} de ${md.n}</b><span>la del día · ${md.saldo >= 0 ? "+" : "−"}$${Math.abs(Math.round(md.saldo))}</span></div>
+    <div class="cifra"><b class="num">${mp.g} de ${mp.n}</b><span>el plan · ${mp.saldo >= 0 ? "+" : "−"}$${Math.abs(Math.round(mp.saldo))}</span></div>
+    <div class="cifra"><b class="num">${me.g} de ${me.n}</b><span>⭐ estrellas</span></div></div>`;
+  h += elite ? tarjetaPick(elite, "elite") : `<section class="tarjeta elite"><div class="ceja"><span>Élite · cuota alta</span><span class="pildora gris">Hoy no hay</span></div><p class="sub" style="margin:8px 0 0">Ninguna opción de cuota 1.70 o más llega a 55% sin costar de más.</p></section>`;
+  h += `<h2>El plan · jugadores</h2>`;
+  h += plan.length ? `<div class="lista">${plan.map(x => `<button class="renglon" data-abrir="${x.partido}" data-jug="${x.quien || ""}"><span class="t">${esc(x.txt)}</span><span class="num">${cu(x.cuota)}</span><span class="d">${esc(x.juego)} · ${pct(x.p)} · ventaja ${vent(x.ventaja)} · $${x.monto} simulados ${estadoPick(x)}</span></button>`).join("")}</div>`
+    : `<p class="vacio">Hoy no hay. El plan solo toma cuotas de 1.40 a 1.70 que paguen 2% o más sobre lo justo, y con el precio de la casa de referencia ninguna lo cumple. Puede cumplirlo tu casa: mira la lista de abajo.</p>`;
+  h += `<h2>Qué buscar en tu casa</h2><p class="sub">Las más probables de hoy. Si tu casa paga el precio de la derecha o más, ahí sí hay ventaja. Toca una para abrirla.</p><div class="lista">${D.cerca.map(c => `<button class="renglon" data-abrir="${c.partido}" data-jug="${c.quien || ""}"><span class="t">${esc(c.txt)}</span><span class="num pos">${cu(c.desde)}+</span><span class="d">${esc(c.juego)} · entra ${pct(c.p)} · la referencia paga ${cu(c.cuota)} (${vent(c.ventaja)})</span></button>`).join("") || `<p class="vacio">Sin opciones todavía.</p>`}</div>`;
+  return h;
+}
+
+function tarjetaJuego(p) {
+  const L = p.linea, m = p.modelo, st = D.estrellas[p.id];
+  const fav = L.spread == null ? "" : L.spread < 0 ? `${p.local.abr} ${L.spread}` : L.spread > 0 ? `${p.visita.abr} ${-L.spread}` : "parejo";
+  return `<button class="tarjeta" data-abrir="${p.id}" style="text-align:left;width:100%"><div class="juego">
+    <div class="eq">${camiseta(p.visita)}<b>${esc(p.visita.corto)}</b><small>${esc(p.visita.record || "")} · visita</small></div>
+    <div class="medio"><span class="num">${p.estado === "pre" ? hora(p.inicio) : esc(p.detalle || "")}</span><small>${fav}${L.total ? " · total " + L.total : ""}</small></div>
+    <div class="eq">${camiseta(p.local)}<b>${esc(p.local.corto)}</b><small>${esc(p.local.record || "")} · local</small></div></div>
+    ${st ? `<div class="estrella">⭐ ${esc(st.txt)} · <span class="num">${pct(st.p)}</span> · paga <span class="num">${cu(st.cuota)}</span></div>` : ""}</button>`;
+}
+
+function filaJug(j) {
+  const ab = E.jug === j.id, t = E.stat[j.id] || (j.lineas[0] || {}).t || "pts";
+  let dentro = "";
+  if (ab) {
+    const l = j.lineas.find(x => x.t === t);
+    const hs = j.hitos.filter(x => x.t === t);
+    dentro = `<div class="dentro">
+      <div class="sub">Minutos esperados <b class="num" style="color:var(--texto)">${j.min}</b> · ${j.pj} partidos en la base${j.duda ? ` · <b class="neg">${esc(j.duda)}</b>` : ""}${j.fmin > 1.02 ? " · sube por bajas del equipo" : ""}</div>
+      <div class="chips">${j.lineas.map(x => `<button class="chip" aria-pressed="${x.t === t}" data-stat="${x.t}" data-de="${j.id}">${NOM[x.t]} <b>${x.l}</b></button>`).join("") || `<span class="vacio">La casa no ha puesto líneas de este jugador.</span>`}</div>
+      ${l ? `<div><div class="sub">Proyección del modelo: <b class="num" style="color:var(--texto)">${j.mu[t]}</b> ${NOM[t]} · línea de la casa ${l.l}${l.la != null && l.la !== l.l ? ` (abrió en ${l.la})` : ""}</div>
+        <table><thead><tr><th>Opción</th><th>BetMind</th><th>Paga</th><th>Empatas</th><th>Ventaja</th></tr></thead><tbody>
+        <tr><td>Más de ${l.l}</td><td class="num">${pct(l.p)}</td><td class="num">${cu(l.mas)}</td><td class="num">${cu(1 / l.p)}</td><td class="num ${clsV(l.vMas)}">${vent(l.vMas)}</td></tr>
+        <tr><td>Menos de ${l.l}</td><td class="num">${pct(1 - l.p)}</td><td class="num">${cu(l.menos)}</td><td class="num">${cu(1 / (1 - l.p))}</td><td class="num ${clsV(l.vMenos)}">${vent(l.vMenos)}</td></tr>
+        ${hs.filter(x => !x.raro).map(x => `<tr><td>${x.l}+ ${NOM[t]}</td><td class="num">${pct(x.p)}</td><td class="num">${cu(x.c)}</td><td class="num">${cu(1 / x.p)}</td><td class="num ${clsV(x.v)}">${vent(x.v)}</td></tr>`).join("")}
+        </tbody></table>${barras(j, t, l.l, false)}${calc(j.id + t, l.p, "más")}<div class="sub" style="margin-top:6px">La calculadora es para “más de ${l.l}”. Para otra opción, compara lo que paga tu casa con la columna “Empatas”.</div></div>` : ""}
+    </div>`;
+  }
+  return `<div class="jug"><button data-jug="${j.id}" aria-expanded="${ab}"><span class="n">${esc(j.n)}<small>${j.pos} · ${j.min} min${j.duda ? " · " + esc(j.duda) : ""}</small></span><span class="num">${j.mu.pts.toFixed(1)}</span><span class="num">${j.mu.reb.toFixed(1)}</span><span class="num">${j.mu.ast.toFixed(1)}</span><span class="num">${j.mu.tpm.toFixed(1)}</span></button>${dentro}</div>`;
+}
+
+function vistaPartido(p) {
+  const m = p.modelo, L = p.linea;
+  let h = `<button class="boton" data-volver="1" style="align-self:flex-start">← Partidos</button>
+  <section class="tarjeta"><div class="juego">
+    <div class="eq">${camiseta(p.visita, 58)}<b>${esc(p.visita.nombre)}</b><small>${esc(p.visita.record || "")}</small></div>
+    <div class="medio"><span class="num">${p.estado === "pre" ? hora(p.inicio) : esc(p.detalle || "")}</span><small>${esc(p.sede || "")}</small></div>
+    <div class="eq">${camiseta(p.local, 58)}<b>${esc(p.local.nombre)}</b><small>${esc(p.local.record || "")}</small></div></div></section>
+  <div class="tabs">${[["resumen", "Resumen"], ["jugadores", "Jugadores"], ["bajas", `Bajas (${p.bajas.length})`]].map(([k, n]) => `<button data-sub="${k}" aria-pressed="${E.sub === k}">${n}</button>`).join("")}</div>`;
+  if (E.sub === "resumen") {
+    const d = x => x <= 1 ? "jugó ayer" : x + " días de descanso";
+    h += `<section class="tarjeta"><div class="ceja" style="color:var(--violeta)"><span>Lo que espera el modelo</span></div>
+      <div class="cifras"><div class="cifra"><b class="num">${m.ptsVisita}</b><span>${esc(p.visita.abr)}</span></div><div class="cifra"><b class="num">${m.ptsLocal}</b><span>${esc(p.local.abr)}</span></div><div class="cifra"><b class="num">${m.total}</b><span>total · casa ${L.total ?? "—"}</span></div><div class="cifra"><b class="num">${m.ritmo}</b><span>posesiones</span></div></div>
+      <p class="sub" style="margin-top:10px">${esc(p.visita.abr)}: ${d(p.descanso.visita)}. ${esc(p.local.abr)}: ${d(p.descanso.local)}. En partidos el modelo solo no le gana a la línea, así que BetMind pesa 90% la casa y 10% el modelo.</p></section>
+      <section class="tarjeta rueda"><table><thead><tr><th>Opción</th><th>BetMind</th><th>Paga</th><th>Empatas</th><th>Ventaja</th></tr></thead><tbody>${p.mercados.map(x => `<tr><td>${esc(x.txt)}</td><td class="num">${pct(x.p)}</td><td class="num">${cu(x.cuota)}</td><td class="num">${cu(x.justa)}</td><td class="num ${clsV(x.ventaja)}">${vent(x.ventaja)}</td></tr>`).join("") || `<tr><td colspan="5">La casa todavía no publica línea.</td></tr>`}</tbody></table></section>`;
+  } else if (E.sub === "jugadores") {
+    const js = p.jugadores.filter(j => j.lado === E.lado);
+    h += `<div class="tabs">${[["visita", p.visita.corto], ["local", p.local.corto]].map(([k, n]) => `<button data-lado="${k}" aria-pressed="${E.lado === k}">${esc(n)}</button>`).join("")}</div>
+      <div class="cab"><span></span><span>PTS</span><span>REB</span><span>AST</span><span>3S</span></div><div class="lista">${js.map(filaJug).join("")}</div>
+      <p class="sub">Los números son lo que el modelo espera hoy. Toca un jugador para ver sus líneas, lo que pagan y sus últimos 10.</p>`;
+  } else {
+    h += p.bajas.length ? `<div class="lista">${p.bajas.map(b => `<div class="renglon"><span class="t">${esc(b.n)} <span class="sub">· ${esc(p[b.lado].abr)}</span></span><span class="pildora ${b.estado === "Out" ? "mal" : "prov"}">${b.estado === "Out" ? "Fuera" : "En duda"}</span><span class="d">Venía jugando ${b.min} min.${b.regreso ? " Regreso estimado " + esc(b.regreso) + "." : ""} ${esc(b.nota || "")}</span></div>`).join("")}</div><p class="sub">Los que están “Fuera” ya se quitaron de la proyección y sus minutos se repartieron. Los “En duda” siguen contando y BetMind no anota picks de ellos.</p>` : `<p class="vacio">Sin bajas reportadas de jugadores de rotación.</p>`;
+  }
+  return h;
+}
+
+function vistaPartidos() {
+  if (E.partido && partidoDe(E.partido)) return vistaPartido(partidoDe(E.partido));
+  return `<h2>${new Date(D.fecha + "T12:00").toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" })} · ${D.partidos.length} partidos</h2>` + (D.partidos.map(tarjetaJuego).join("") || `<p class="vacio">Hoy no hay partidos.</p>`);
+}
+
+function vistaJugadores() {
+  const q = E.q.trim().toLowerCase();
+  const todos = D.partidos.flatMap(p => p.jugadores.map(j => ({ p, j }))).filter(x => !q || x.j.n.toLowerCase().includes(q) || x.p[x.j.lado].nombre.toLowerCase().includes(q)).sort((a, b) => b.j.mu.pts - a.j.mu.pts);
+  return `<input class="buscar" id="buscar" type="search" placeholder="Busca jugador o equipo" value="${esc(E.q)}" aria-label="Buscar jugador o equipo">
+    <div class="cab"><span></span><span>PTS</span><span>REB</span><span>AST</span><span>3S</span></div>
+    <div class="lista" id="lj">${todos.slice(0, 60).map(x => `<div class="jug"><button data-abrir="${x.p.id}" data-jug="${x.j.id}"><span class="n">${esc(x.j.n)}<small>${esc(x.p[x.j.lado].abr)} · ${x.j.min} min · ${x.j.lineas.length} líneas</small></span><span class="num">${x.j.mu.pts.toFixed(1)}</span><span class="num">${x.j.mu.reb.toFixed(1)}</span><span class="num">${x.j.mu.ast.toFixed(1)}</span><span class="num">${x.j.mu.tpm.toFixed(1)}</span></button></div>`).join("") || `<p class="vacio">Nadie con ese nombre juega hoy.</p>`}</div>`;
+}
+
+function vistaHistorial() {
+  let h = `<div class="tabs">${[["resumen", "Resumen"], ["modelo", "Modelo"], ["reglas", "Reglas"], ["cuidado", "Juego responsable"]].map(([k, n]) => `<button data-hist="${k}" aria-pressed="${E.hist === k}">${n}</button>`).join("")}</div>`;
+  if (E.hist === "resumen") {
+    const cl = [["dia", "La del día"], ["elite", "Élite"], ["plan", "El plan"], ["estrella", "⭐ Estrellas"]];
+    h += cl.map(([k, n]) => { const m = marcador(k), r = PICKS.filter(x => x.clase === k).slice().reverse();
+      return `<h2>${n} · ${m.g} de ${m.n}${m.esp ? " · se esperaba " + pct(m.esp) : ""}${m.pend ? " · " + m.pend + " por jugarse" : ""}</h2><div class="lista">${r.map(x => `<div class="renglon"><span class="t">${esc(x.txt)}</span>${estadoPick(x)}<span class="d">${x.fecha} · ${esc(x.juego)} · ${pct(x.p)} a cuota ${cu(x.cuota)}${x.real != null ? " · hizo " + x.real : ""}</span></div>`).join("") || `<p class="vacio">Todavía ninguna.</p>`}</div>`; }).join("");
+    h += `<p class="sub">Todo es dinero simulado. Cada pick se anota antes del partido con su hora y su cuota, y ya no se cambia.</p>`;
+  } else if (E.hist === "modelo" && EX) {
+    const q = EX.quien, v = EX.ventaja, J = EX.juegos;
+    h += `<section class="tarjeta"><div class="ceja" style="color:var(--violeta)"><span>El examen del modelo</span><span class="sub">${esc(EX.hecho)}</span></div>
+      <p>Se ajustó con ${esc(EX.ajuste)} y se examinó con la ${esc(EX.prueba)}, que no había visto: <b>${EX.lineas.toLocaleString("es-MX")} líneas reales de jugadores</b> y ${EX.partidos} partidos.</p>
+      <p><b>Resultado: la casa predice mejor que el modelo solo.</b> Por eso BetMind parte del número de la casa y el modelo solo lo mueve un poco (15% en jugadores, 10% en partidos).</p>
+      <table><thead><tr><th>Quién predice</th><th>Error (menos es mejor)</th></tr></thead><tbody><tr><td>La casa, sin su margen</td><td class="num">${q.casa}</td></tr><tr><td>BetMind (casa + 15% modelo)</td><td class="num pos">${q.mezcla15}</td></tr><tr><td>Echar una moneda</td><td class="num">${q.moneda}</td></tr><tr><td>El modelo solo</td><td class="num neg">${q.modelo}</td></tr></tbody></table></section>
+    <section class="tarjeta rueda"><div class="ceja" style="color:var(--violeta)"><span>Si hubiéramos apostado</span></div>
+      <table><thead><tr><th>Forma de apostar</th><th>Apuestas</th><th>Acierto</th><th>Rinde</th></tr></thead><tbody>
+      <tr><td>Todo a “más de”, a ciegas</td><td class="num">${EX.ciegas.mas.n}</td><td class="num">${pct(EX.ciegas.mas.acierto)}</td><td class="num neg">${vent(EX.ciegas.mas.rinde)}</td></tr>
+      <tr><td>Todo a “menos de”, a ciegas</td><td class="num">${EX.ciegas.menos.n}</td><td class="num">${pct(EX.ciegas.menos.acierto)}</td><td class="num neg">${vent(EX.ciegas.menos.rinde)}</td></tr>
+      ${["0", "6", "15"].map(u => `<tr><td>Donde el modelo veía ${u}% o más</td><td class="num">${v[u].n}</td><td class="num">${pct(v[u].acierto)}</td><td class="num ${clsV(v[u].rinde)}">${vent(v[u].rinde)}</td></tr>`).join("")}
+      <tr><td>Igual (6%+), solo “menos de”</td><td class="num">${EX.menos6.n}</td><td class="num">${pct(EX.menos6.acierto)}</td><td class="num ${clsV(EX.menos6.rinde)}">${vent(EX.menos6.rinde)}</td></tr>
+      <tr><td>Igual (6%+), con la cuota de apertura</td><td class="num">${EX.apertura6.n}</td><td class="num">${pct(EX.apertura6.acierto)}</td><td class="num ${clsV(EX.apertura6.rinde)}">${vent(EX.apertura6.rinde)}</td></tr></tbody></table>
+      <p class="sub">La casa se queda ${(EX.margenCasa * 100).toFixed(1)}% en cada línea de jugador. Lo que se ve: “más de” sale mucho más caro que “menos de”, y entrar temprano (cuota de apertura) fue lo único positivo, aunque con esta muestra todavía puede ser suerte.</p></section>
+    <section class="tarjeta rueda"><div class="ceja" style="color:var(--violeta)"><span>Por tipo de línea</span></div>
+      <table><thead><tr><th>Tipo</th><th>Líneas</th><th>“Más” entra</th><th>Modelo 6%+</th></tr></thead><tbody>${Object.entries(EX.porTipo).map(([t, r]) => `<tr><td>${NOM[t]}</td><td class="num">${r.n}</td><td class="num">${pct(r.mas)}</td><td class="num ${clsV(r.v6.rinde)}">${vent(r.v6.rinde)} <span class="sub">(${r.v6.n})</span></td></tr>`).join("")}</tbody></table>
+      <p class="sub">Los positivos tienen pocas apuestas. Son pistas para seguir probando, no pruebas.</p></section>
+    <section class="tarjeta"><div class="ceja" style="color:var(--violeta)"><span>Partidos</span></div>
+      <p>Error en el margen: modelo <b class="num">${J.errMargenModelo}</b> puntos, casa <b class="num">${J.errMargenCasa}</b>. En el total: modelo <b class="num">${J.errTotalModelo}</b>, casa <b class="num">${J.errTotalCasa}</b>. Acierta al ganador ${pct(J.favModelo)}; el favorito de la casa gana ${pct(J.favCasa)}.</p>
+      <p>Cuando el modelo difería 2 puntos o más de la línea acertó ${J.dif2.handicap[0]} de ${J.dif2.handicap[1]} en hándicap y ${J.dif2.total[0]} de ${J.dif2.total[1]} en totales. Para ganar hace falta 52.4%. En hándicap y totales no hay ventaja propia.</p></section>`;
+  } else if (E.hist === "reglas") {
+    const R = D.reglas;
+    h += `<section class="tarjeta"><div class="ceja"><span>Las reglas</span></div><ul>
+      <li><b>La del día.</b> Una sola. Entra entre ${pct(R.dia.pmin)} y ${pct(R.dia.pmax)}, paga ${cu(R.dia.cuota)} o más y no cuesta más de ${Math.abs(R.dia.ventaja * 100)}% a la larga. Si ninguna cumple, ese día no hay.</li>
+      <li><b>El plan.</b> Jugadores. Cuota de ${cu(R.plan.cmin)} a ${cu(R.plan.cmax)} con ${R.plan.ventaja * 100}% de ventaja o más. $${R.plan.monto} simulados, máximo ${R.plan.max} al día.</li>
+      <li><b>Élite.</b> Una al día a cuota ${cu(R.elite.cuota)} o más, con ${pct(R.elite.pmin)} o más de acierto.</li>
+      <li><b>⭐ Estrellas.</b> La opción más probable de cada partido. Son para aprender y llevan su marcador aparte.</li>
+      <li><b>Cuota fija.</b> Cada pick se anota antes del partido con su hora y su cuota. No se cambia ni se borra, aunque falle.</li>
+      <li><b>Minutos seguros.</b> Solo jugadores con 24 o más minutos esperados, al menos 10 partidos en la base y sin estar en duda.</li>
+      <li><b>Manda el mercado.</b> El porcentaje parte de lo que cree la casa sin su margen. El modelo solo lo mueve 15%.</li>
+      <li><b>Dinero simulado.</b> Nada es dinero real hasta que las pruebas digan que hay ventaja.</li></ul></section>
+      <section class="tarjeta"><div class="ceja" style="color:var(--violeta)"><span>De dónde salen los datos</span></div><p class="sub">Partidos, estadísticas de jugadores, lesionados y líneas: páginas públicas de ESPN, con las cuotas de DraftKings como casa de referencia. Uso personal, sin revender. La referencia es una casa de Estados Unidos: el precio que cuenta es el de tu casa, y para eso está la calculadora de cada opción.</p></section>`;
+  } else {
+    h += `<section class="tarjeta"><div class="ceja" style="color:var(--ambar)"><span>Juego responsable · solo mayores de 18</span></div>
+      <p>Acertar mucho no es ganar dinero: la casa cobra su parte en cada cuota, y la mayoría de quien apuesta pierde a la larga. BetMind no garantiza ganancias.</p>
+      <ul><li>Apuesta solo dinero que puedas perder completo.</li><li>Pon un tope diario antes de empezar y no lo subas para recuperar.</li><li>Si cuesta parar, usa la pausa o los límites de depósito de tu casa.</li></ul>
+      <p>Si necesitas hablar con alguien: Línea de la Vida, 800 911 2000, gratis y las 24 horas.</p></section>`;
+  }
+  return h;
+}
+
+function pinta() {
+  $("#menu").innerHTML = TABS.map(([k, n, d]) => `<button data-tab="${k}" ${E.tab === k ? 'aria-current="page"' : ""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>${n}</button>`).join("");
+  if (!D) return;
+  $("#sello").innerHTML = `Actualizado ${hora(D.generado)}<br>${D.partidos.length} partidos · ${D.conteo.opciones.toLocaleString("es-MX")} opciones`;
+  $("#vista").innerHTML = { mejor: vistaMejor, partidos: vistaPartidos, jugadores: vistaJugadores, historial: vistaHistorial }[E.tab]();
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const d = b.dataset;
+  if (d.tab) { E.tab = d.tab; E.partido = null; try { location.hash = d.tab } catch { } }
+  else if (d.abrir) { E.tab = "partidos"; E.partido = d.abrir; if (d.jug) { const [p, j] = jugadorDe(d.jug); if (j) { E.sub = "jugadores"; E.lado = j.lado; E.jug = j.id; } } else if (!b.classList.contains("boton")) E.sub = "resumen"; }
+  else if (d.volver) E.partido = null;
+  else if (d.sub) E.sub = d.sub;
+  else if (d.lado) E.lado = d.lado;
+  else if (d.stat) E.stat[d.de] = d.stat;
+  else if (d.jug) E.jug = E.jug === d.jug ? null : d.jug;
+  else if (d.hist) E.hist = d.hist;
+  else if (d.mas) E.mas = E.mas === d.mas ? false : d.mas;
+  else return;
+  pinta();
+  if (d.tab || d.abrir || d.volver) scrollTo(0, 0);
+  if (d.abrir && d.jug) setTimeout(() => { const el = document.querySelector(`.jug button[data-jug="${d.jug}"]`); el && el.scrollIntoView({ block: "center" }) }, 30);
+});
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (t.dataset.calc) { guarda.set("cuota." + t.dataset.calc, t.value); $("#o_" + CSS.escape(t.dataset.calc)).innerHTML = veredicto(t.value, parseFloat(t.dataset.p)); }
+  else if (t.id === "buscar") { E.q = t.value; const pos = t.selectionStart; pinta(); const n = $("#buscar"); n.focus(); n.setSelectionRange(pos, pos); }
+});
+document.addEventListener("change", e => { const t = e.target; if (t.dataset.casa) { guarda.set("casa." + t.dataset.casa, t.value); guarda.set("casa", t.value); } });
+addEventListener("hashchange", () => { const h = location.hash.slice(1); if (TABS.some(t => t[0] === h) && h !== E.tab) { E.tab = h; E.partido = null; pinta(); } });
+
+async function carga() {
+  const t = "?t=" + Date.now(), j = async f => { try { const r = await fetch("datos/" + f + t); return r.ok ? await r.json() : null } catch { return null } };
+  const [h, p, x] = await Promise.all([j("hoy.json"), j("picks.json"), j("examen.json")]);
+  if (!h) { $("#vista").innerHTML = `<p class="vacio">No pude leer los datos de hoy. Recarga la página; si sigue igual, avísale a Claude.</p>`; return; }
+  D = h; PICKS = p || []; EX = x;
+  const hs = location.hash.slice(1); if (TABS.some(t => t[0] === hs)) E.tab = hs;
+  pinta();
+}
+pinta(); carga();
