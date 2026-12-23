@@ -46,10 +46,24 @@ if malos and not fallas:
     for k in ("cerca", "mejores"):
         h[k] = [c for c in h.get(k, []) if c["partido"] not in malos]
     h["estrellas"] = {k: v for k, v in h.get("estrellas", {}).items() if k not in malos}
-    reg = [x for x in reg if not (x["partido"] in malos and x["sello"] == h["generado"])]      # lo anotado en esta misma corrida con ese partido no cuenta
+    if h.get("valor"):
+        h["valor"]["lista"] = [c for c in h["valor"].get("lista") or [] if c["partido"] not in malos]
+    de_ahora = lambda x: x["partido"] in malos and x["sello"] == h["generado"]                 # lo anotado en esta misma corrida con ese partido no cuenta
+    gem = {x["fecha"] for x in reg if x["clase"] == "geminis" and de_ahora(x)}                 # y Geminis va completa o no va
+    reg = [x for x in reg if not de_ahora(x) and not (x["clase"] == "geminis" and x["fecha"] in gem)]
     json.dump(h, open(RH, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     json.dump(reg, open(RP, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     print("APARTADOS:", h["apartados"])
+# una Geminis recien anotada que no este bien armada (dos, de partidos distintos y de la misma casa, que juntas pagan 2.00) no se anota
+pares = {}
+for x in reg:
+    if x["clase"] == "geminis" and x["sello"] == h["generado"]:
+        pares.setdefault(x["fecha"], []).append(x)
+rotas = {f for f, L in pares.items() if not (len(L) == 2 and L[0]["partido"] != L[1]["partido"] and L[0]["cuota"] * L[1]["cuota"] >= 2 - 1e-6 and L[0]["casaDe"] == L[1]["casaDe"])}
+if rotas and not fallas:
+    reg = [x for x in reg if not (x["clase"] == "geminis" and x["fecha"] in rotas and x["sello"] == h["generado"])]
+    json.dump(reg, open(RP, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    print("Geminis mal armada, no se anota:", sorted(rotas))
 for x in reg:
     revisa(x["cuota"] > 1 and 0 < x["p"] < 1 and x["estado"] in ("pendiente", "gano", "perdio", "nula"), f"pick raro: {x['txt']}")
     revisa(x["sello"][:16] <= x["inicio"][:16], f"pick anotado despues de empezar: {x['txt']}")

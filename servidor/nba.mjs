@@ -8,6 +8,7 @@
 //   · Cada actualización que sube quien cuida la página se avisa al celular (lo primero de web/novedades.json), ya puesta.
 //   · Una versión nueva del servidor se prueba aparte antes de ponerla («--ensayo»). Si no pasa, sigue la que está y se avisa.
 //   · Mide cuántos minutos de GitHub van en el mes (gasto.mjs).
+//   · Lleva una bitácora de lo que hace (bitacora.mjs) y revisa cada hora que su dirección de afuera conteste.
 //   · No calcula picks ni toca el registro: eso sigue en GitHub. Con la compu apagada no hay página; los picks se siguen anotando allá.
 // Sin dependencias: Node 22. La clave, las llaves de los avisos, los celulares y las apuestas viven en la carpeta de datos de la
 // compu (NBA_DATOS), nunca en el repo, que es público. Nada de eso se imprime: un celular se nombra solo por su huella.
@@ -26,13 +27,14 @@ import { svg as qrSvg } from './qr.mjs';
 import { manda as mandaPush, huella, SERVICIOS } from '../motor/avisos_envia.mjs';
 import { carpetaDatos, borraVieja } from './mudanza.mjs';
 import { mide, nivel } from './gasto.mjs';
+import { bitacora } from './bitacora.mjs';
 
 export const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/';
 const b64u = b => Buffer.from(b).toString('base64url'), de = s => Buffer.from(String(s || ''), 'base64url');
 const NOM = { pts: 'puntos', reb: 'rebotes', ast: 'asistencias', tpm: 'triples', rob: 'robos', tap: 'tapones', per: 'pérdidas', pra: 'pts + reb + ast', pr: 'pts + reb', pa: 'pts + ast', ra: 'reb + ast', rt: 'robos + tapones' };
 const COMBO = { pra: ['pts', 'reb', 'ast'], pr: ['pts', 'reb'], pa: ['pts', 'ast'], ra: ['reb', 'ast'], rt: ['rob', 'tap'] };
 const val = (u, t) => COMBO[t] ? COMBO[t].reduce((a, k) => a + (u[k] || 0), 0) : (u[t] || 0);
-const ROT = { dia: 'la del día', elite: 'la Élite', plan: 'un pick del plan', apertura: 'una apertura' };   // las estrellas no se avisan en vivo: van en el cierre
+const ROT = { dia: 'la del día', elite: 'la Élite', plan: 'un pick del plan', geminis: 'una de Géminis', apertura: 'una apertura' };   // las estrellas no se avisan en vivo: van en el cierre
 const MAX_CELULARES = 6;
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.css': 'text/css; charset=utf-8', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8' };
 const PUBLICOS = new Set(['/sw.js', '/manifest.json', '/icono-180.png', '/icono-192.png', '/icono-512.png', '/icono-maskable-512.png', '/insignia-96.png']);   // lo que el celular pide sin sesión (el icono, el trabajador de avisos)
@@ -69,9 +71,10 @@ export function decidido(x, j) {
   if (x.lado === 'menos') return va > x.linea ? false : null;
   return null;
 }
-export function avisoVivo(x, j, cuando, entro) {
+// otras: las demás clases que llevan la misma apuesta (la del día puede ser también una de Géminis): se avisa una vez, con los dos nombres
+export function avisoVivo(x, j, cuando, entro, otras = []) {
   const pide = x.lado === 'llega' ? `pedía ${num(x.linea)} o más` : x.lado === 'mas' ? `pedía más de ${num(x.linea)}` : `pedía menos de ${num(x.linea)}: fallaba con ${Math.floor(+x.linea) + 1}`;
-  return { t: (entro ? '✅ Ya entró ' : '❌ Ya no entra ') + ROT[x.clase], c: `${String(x.txt).split(':')[0]} lleva ${val(j, x.tipo)} ${NOM[x.tipo] || x.tipo} (${pide})${cuando ? ' · ' + cuando : ''}.\nEl resultado oficial se anota al terminar el partido.`,
+  return { t: (entro ? '✅ Ya entró ' : '❌ Ya no entra ') + [x.clase, ...otras].map(k => ROT[k]).join(' y '), c: `${String(x.txt).split(':')[0]} lleva ${val(j, x.tipo)} ${NOM[x.tipo] || x.tipo} (${pide})${cuando ? ' · ' + cuando : ''}.\nEl resultado oficial se anota al terminar el partido.`,
     tag: 'vivo-' + corto(clavePick(x)), url: './#vivo', urgente: true, ttl: 3600 };
 }
 
@@ -111,6 +114,7 @@ export function crea(op = {}) {
   const gh = op.gh === undefined ? null : op.gh;                                    // función que le pide a GitHub actualizar, o null
   const ghApi = op.ghApi || null;                                                  // función que lee algo de GitHub (para medir los minutos), o null
   const ARRANQUE = ahora();
+  const B = op.bitacora === null ? { anota() { }, late() { }, arranca() { }, resumen: () => null, falla: () => false } : bitacora(op.registro || path.join(RAIZ, '.registro'), { ahora, di });
 
   // ---- lo que vive en la compu
   const P = archivo(path.join(DATOS, 'push.json'), { privado: true, valido: d => !!d && typeof d.q === 'string' && typeof d.d === 'string' && Array.isArray(d.subs),
@@ -144,7 +148,8 @@ export function crea(op = {}) {
   const frenado = req => { const x = intentos.get(ip(req)); return !!x && x.n >= 8 && ahora() - x.t < 15 * 6e4; };
   const fallo = req => { if (intentos.size > 5000) intentos.clear(); const k = ip(req), x = intentos.get(k); intentos.set(k, x && ahora() - x.t < 15 * 6e4 ? { n: x.n + 1, t: x.t } : { n: 1, t: ahora() }); };
   // código para dar de alta un celular sin escribir la clave larga: 8 dígitos, 15 minutos, un solo uso, y muere al quinto intento fallido.
-  // Solo lo puede pedir quien tiene la clave (el script de la compu).
+  // Lo puede pedir quien tiene la clave (el script de la compu) o un celular que ya entró: en iPhone, el icono guarda su propia entrada
+  // y pide código aunque en Safari ya se haya entrado; así se saca del mismo celular, sin ir a la compu.
   let COD = null;
   function nuevoCodigo() { COD = { c: String(crypto.randomInt(0, 1e8)).padStart(8, '0'), hasta: ahora() + 15 * 6e4, fallos: 0 }; return COD.c; }
   function entra(texto) {
@@ -177,11 +182,13 @@ body{margin:0;min-height:100svh;display:grid;place-items:center;background:radia
 form{width:min(380px,100%);background:#0f1522;border:1px solid #263043;border-radius:24px;padding:28px;box-sizing:border-box}h1{font:800 24px/1 "Arial Narrow",sans-serif;letter-spacing:.12em;text-transform:uppercase;margin:0 0 6px}h1 span{color:#3df0b0}
 p{color:#9ba7bb;font-size:14px;margin:0 0 16px}label{display:block;font-size:13px;color:#9ba7bb;margin:0 0 6px}input,button{font:inherit;width:100%;min-height:50px;border-radius:12px;border:1px solid #263043;background:#181e2a;color:inherit;padding:0 14px;box-sizing:border-box}
 input.cod{font-size:24px;letter-spacing:.18em;text-align:center}button{margin-top:14px;border-radius:99px;background:#3df0b0;color:#04150e;font-weight:700;border-color:#3df0b0;cursor:pointer}.e{color:#ff7285}
-details{margin-top:16px;font-size:14px;color:#9ba7bb}summary{cursor:pointer;padding:8px 0}small{display:block;margin-top:16px;color:#9ba7bb;font-size:12px}</style></head>
+details{margin-top:16px;font-size:14px;color:#9ba7bb}summary{cursor:pointer;padding:8px 0}small{display:block;margin-top:16px;color:#9ba7bb;font-size:12px}
+.ico{display:none;border-left:3px solid #8f72ff;padding:2px 0 2px 12px;margin:0 0 16px;color:#c9d2e3}.ico b{color:#f2f6fc}@media (display-mode:standalone){.ico{display:block}}</style></head>
 <body><form method="post" action="/entrar"><h1>Bet<span>Mind</span> NBA</h1><p>Privada, de uso personal.</p>${msg ? `<p class="e" role="alert">${msg}</p>` : ''}
-<label for="c">Código de 8 dígitos que te dio tu compu</label><input class="cod" id="c" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="11" placeholder="0000 0000" value="${cod}" autofocus>
+<p class="ico"><b>El icono guarda su propia entrada.</b> Por eso pide un código la primera vez, aunque en el navegador ya hayas entrado. Ábrela en el navegador, ve a Historial, pestaña Avisos, y toca «Código para el icono».</p>
+<label for="c">Código de 8 dígitos</label><input class="cod" id="c" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="11" placeholder="0000 0000" value="${cod}" autofocus>
 <details><summary>Entrar con la clave larga</summary><input type="password" name="clave" autocomplete="current-password" aria-label="Clave larga"></details>
-<button>Entrar</button><small>Para un código nuevo: en tu compu, doble clic en «codigo» dentro de la carpeta windows de BetMind NBA. Dinero simulado; solo mayores de 18.</small></form></body></html>`;
+<button>Entrar</button><small>¿De dónde sale el código? Si ya entraste en otro celular o en el navegador: ahí, en Historial, pestaña Avisos, «Código para el icono». Si no, en tu compu: doble clic en «codigo», en la carpeta windows de BetMind NBA. Vale 15 minutos y una sola vez. Dinero simulado; solo mayores de 18.</small></form></body></html>`;
 
   // la versión de la página: cambia si cambia index.html o app.js. Una página abierta compara la suya con esta y se recarga sola
   let VP = { k: '', v: '' };
@@ -236,6 +243,7 @@ details{margin-top:16px;font-size:14px;color:#9ba7bb}summary{cursor:pointer;padd
       di(`aviso «${String(a.tag || '').slice(0, 40)}» al celular ${id}: ${x.ok ? 'entregado al servicio' : 'falló'} (${x.cod || x.error})`);
     }
     if (d.subs.length || r.fuera) P.guarda();
+    if (r.bien + r.mal + r.fuera) B.anota('aviso', { tag: String(a.tag || '').slice(0, 40), ...r });
     return r;
   }
 
@@ -303,22 +311,27 @@ details{margin-top:16px;font-size:14px;color:#9ba7bb}summary{cursor:pointer;padd
       ok({ ok: paso, error: !paso ? String(er || '').trim().split('\n').filter(l => /error|falló/i.test(l)).pop() || (e && e.killed ? 'no contestó en un minuto' : 'terminó sin decir que está bien' + (e ? ' (código ' + e.code + ')' : '')) : '' });
     });
   }));
+  // en la bitácora, una falla larga es una sola línea al empezar y otra al volver, con lo que duró
+  let sinDesde = 0, sinN = 0;
+  const sinGit = x => { if (!sinDesde) sinDesde = ahora(); if (++sinN === 3) B.anota('sin-github', { x }); };
+  const conGit = () => { if (sinN >= 3) B.anota('con-github', { min: Math.max(1, Math.round((ahora() - sinDesde) / 6e4)) }); sinDesde = sinN = 0; };
   async function baja() {
     if (!git || bajando) return false; bajando = true;
     try {
       const rem = await git(['ls-remote', 'origin', 'HEAD']), loc = await git(['rev-parse', 'HEAD']);
-      if (!rem.ok || !loc.ok) { G.error = (rem.err || loc.err || 'git no respondió'); return false; }
+      if (!rem.ok || !loc.ok) { G.error = (rem.err || loc.err || 'git no respondió'); sinGit(G.error); return false; }
       G.visto = ahora(); G.error = ''; G.rev = loc.out.slice(0, 7);
       const sha = rem.out.split(/\s+/)[0];
-      if (!sha || sha === loc.out) return false;
+      if (!sha || sha === loc.out) { conGit(); return false; }
       const p = await git(['pull', '--ff-only', '-q']);
-      if (!p.ok) { G.error = p.err || 'git pull falló'; di('git pull falló:', G.error); return false; }
-      G.bajo = ahora(); G.rev = sha.slice(0, 7);
+      if (!p.ok) { G.error = p.err || 'git pull falló'; di('git pull falló:', G.error); sinGit(G.error); return false; }
+      G.bajo = ahora(); G.rev = sha.slice(0, 7); conGit(); B.anota('baja', { rev: G.rev });
       await revisaCola();
       const h = await programa();
       if (G.programa && h && h !== G.programa && h !== G.malo) {
         di('llegó un programa nuevo del servidor: lo pruebo antes de ponerlo');
         const r = await ensaya();
+        B.anota('version', { ok: !!r.ok, rev: G.rev, x: r.ok ? '' : r.error });
         if (r.ok) { di('pasó la prueba: me reinicio con él'); seVa = true; alBajar(); return true; }      // la novedad la avisa él, ya puesto
         G.malo = h; G.maloPor = String(r.error || '').slice(0, 160); di('no pasó la prueba, sigo con el que ya estaba:', G.maloPor);
         if (P.lee().subs.length) await avisa({ t: 'Una actualización no se puso', c: 'La versión nueva del servidor falló su prueba en tu compu, así que sigue la de antes y la página no se cae.\nDile a quien cuida la página que lo arregle: al subir el arreglo, tu compu lo toma sola.', tag: 'mala-' + h.slice(0, 12), url: './#historial/avisos', urgente: false, ttl: 86400, callado: callado() });
@@ -339,6 +352,7 @@ details{margin-top:16px;font-size:14px;color:#9ba7bb}summary{cursor:pointer;padd
     V.disparo = ahora();
     const r = await gh();
     di(`le pedí a GitHub actualizar (${motivo}):`, r && r.ok ? 'bien' : 'falló ' + String((r && r.err) || '').slice(0, 80));
+    B.anota('pide', { por: motivo, ok: !!(r && r.ok), x: r && r.ok ? '' : String((r && r.err) || '').slice(0, 80) });
     pronto = ahora() + 8 * 6e4;
     return !!(r && r.ok);
   }
@@ -359,10 +373,13 @@ details{margin-top:16px;font-size:14px;color:#9ba7bb}summary{cursor:pointer;padd
           if (estado === 'in') {
             const quedan = mios.filter(x => ROT[x.clase] && x.quien && !e.vivo[clavePick(x)]); if (!quedan.length) continue;
             const caja = cajaDe(await espn('summary?event=' + ev.id));
-            for (const x of quedan) {
+            const orden = Object.keys(ROT), dichos = new Set();
+            for (const x of quedan.sort((a, b) => orden.indexOf(a.clase) - orden.indexOf(b.clase))) {
               const j = caja[x.quien], d = decidido(x, j); if (d === null) continue;
               e.vivo[clavePick(x)] = iso(); cambio = true;
-              if (P.lee().subs.length) await avisa({ ...avisoVivo(x, j, momento(ev.status), d), callado: callado() });
+              if (dichos.has(x.txt)) continue; dichos.add(x.txt);      // la misma apuesta en dos clases: un solo aviso
+              const otras = [...new Set(quedan.filter(y => y !== x && y.txt === x.txt).map(y => y.clase))];
+              if (P.lee().subs.length) await avisa({ ...avisoVivo(x, j, momento(ev.status), d, otras), callado: callado() });
             }
           } else if (estado === 'post') {
             // terminó y sus picks siguen sin calificar: se le pide a GitHub que actualice ya (y otra vez a los 6 minutos si hiciera falta, hasta 3)
@@ -377,22 +394,43 @@ details{margin-top:16px;font-size:14px;color:#9ba7bb}summary{cursor:pointer;padd
     finally { ocupadoVivo = false; }
   }
 
+  // ---- ¿contesta la dirección de afuera? Se le pregunta cada hora desde aquí mismo (pasa por Tailscale). Si contestaba y deja de hacerlo dos
+  // veces seguidas, se avisa: los avisos salen por internet normal, así que llegan aunque el túnel esté caído
+  const DIR = { ok: null, visto: 0, mal: 0, bien: 0, avisado: false };
+  const miDir = op.direccion || (() => { try { const u = JSON.parse(fs.readFileSync(path.join(DATOS, 'config.json'), 'utf8').replace(/^\uFEFF/, '')).url; return /^https:\/\/[a-z0-9.-]+(:\d{2,5})?$/i.test(u || '') ? u : null; } catch { return null; } });
+  async function revisaDireccion() {
+    const u = miDir(); if (!u) return null;
+    let ok = false; try { const r = await (op.toca || fetch)(u + '/api/salud', { cache: 'no-store', signal: AbortSignal.timeout(15000) }); ok = r.ok && (await r.json()).servidor === 'betmind-nba'; } catch { }
+    DIR.visto = ahora(); DIR.mal = ok ? 0 : DIR.mal + 1;
+    if (ok !== DIR.ok && (ok || DIR.mal === 2)) { if (!ok || DIR.ok === false) B.anota('direccion', { ok }); DIR.ok = ok; }
+    if (ok) { DIR.bien = ahora(); DIR.avisado = false; }
+    else if (DIR.mal >= 2 && DIR.bien && !DIR.avisado) {
+      DIR.avisado = true;
+      if (P.lee().subs.length) await avisa({ t: 'Tu página no abre desde fuera', c: 'La dirección de BetMind NBA no contesta: casi siempre es Tailscale, que se desconectó en tu compu. Los avisos y los datos siguen.\nEn la compu: abre Tailscale y conéctalo.', tag: 'direccion', url: './#historial/avisos', urgente: false, ttl: 6 * 3600, callado: callado() });
+    }
+    return ok;
+  }
+
   const estado = () => ({ servidor: 'betmind-nba', v: 2, desde: iso(ARRANQUE), pagina: verPagina(), sinSesion: !!op.sinSesion, push: { llave: P.lee().q, celulares: resumen(), falla: P.falla() }, apuestas: { falla: MIAS.falla() },
     repo: { rev: G.rev, visto: G.visto ? iso(G.visto) : null, bajo: G.bajo ? iso(G.bajo) : null, error: G.error || null, baja: !!git, mala: G.malo ? G.maloPor || 'falló su prueba' : null },
-    vivo: { partidos: V.partidos, visto: V.visto ? iso(V.visto) : null, error: V.error || null, github: !!gh } });
+    vivo: { partidos: V.partidos, visto: V.visto ? iso(V.visto) : null, error: V.error || null, github: !!gh }, direccion: DIR.visto ? { ok: DIR.ok !== false, visto: iso(DIR.visto) } : null });
 
   // ---- lo que pide la página
   let ultPrueba = 0;
   async function api(req, res, yo, seg, M) {
     if (seg[0] === 'yo' && seg.length === 1 && M === 'GET') return json(req, res, 200, estado());
     if (seg[0] === 'gasto' && seg.length === 1 && M === 'GET') return json(req, res, 200, gasto() || {});
+    if (seg[0] === 'bitacora' && seg.length === 1 && M === 'GET') return json(req, res, 200, B.resumen(24) || {});
     // al entrar a Windows, el servidor de la sesión le pide su lugar al que arrancó sin sesión (ese no puede pedirle actualizaciones a GitHub)
     if (seg[0] === 'relevo' && seg.length === 1 && M === 'POST') {
       if (yo !== 'compu') return json(req, res, 403, { error: 'Solo desde la compu, con la clave' });
       json(req, res, 200, { ok: true }); di('entró el servidor de la sesión: le dejo el lugar'); return (op.alRelevo || (() => { }))();
     }
     if (seg[0] === 'codigo' && seg.length === 1 && M === 'POST') {
-      if (yo !== 'compu') return json(req, res, 403, { error: 'Solo desde la compu, con la clave' });
+      if (yo !== 'compu') {      // un celular que ya entró: solo el código, para entrar desde su icono
+        if (!/^application\/json\b/i.test(String(req.headers['content-type'] || ''))) return json(req, res, 415, { error: 'Se esperaba JSON' });
+        await cuerpoJson(req); B.anota('codigo', { ap: aparato(String(req.headers['user-agent'] || '')) }); return json(req, res, 200, { codigo: nuevoCodigo(), minutos: 15 });
+      }
       // con la dirección pública (la manda el script de la compu) se arma el enlace que abre el celular y su código QR, para no escribir nada
       let url = ''; try { url = String((await cuerpoJson(req)).url || ''); } catch { }
       const codigo = nuevoCodigo(), bien = /^https:\/\/[a-z0-9.-]+(:\d{2,5})?$/i.test(url), enlace = bien ? url + '/entrar?c=' + codigo : null;
@@ -430,6 +468,9 @@ details{margin-top:16px;font-size:14px;color:#9ba7bb}summary{cursor:pointer;padd
     return json(req, res, 404, { error: 'No existe' });
   }
 
+  // que la página se abrió desde un celular (una línea cada 10 minutos por tipo de aparato): es la prueba de que la dirección sirve
+  const vistas = {};
+  function visita(req) { const ap = aparato(String(req.headers['user-agent'] || '')); if (ahora() - (vistas[ap] || 0) < 10 * 6e4) return; vistas[ap] = ahora(); B.anota('visita', { ap }); }
   async function atiende(req, res) {
     let p, U; try { U = new URL(req.url, 'http://x'); p = U.pathname; } catch { return json(req, res, 400, { error: 'Dirección no válida' }); }
     const M = req.method;
@@ -444,7 +485,7 @@ details{margin-top:16px;font-size:14px;color:#9ba7bb}summary{cursor:pointer;padd
       if (frenado(req)) return manda(req, res, 429, ENTRAR('Demasiados intentos. Espera 15 minutos.'), 'text/html; charset=utf-8');
       let f; try { f = new URLSearchParams(await cuerpo(req, 4096)); } catch { return manda(req, res, 400, ENTRAR('No se pudo leer.'), 'text/html; charset=utf-8'); }
       const cod = String(f.get('codigo') || '').trim(), cla = String(f.get('clave') || '').trim();
-      if (!entra(cla || cod)) { fallo(req); return manda(req, res, 401, ENTRAR(cla ? 'Clave incorrecta.' : 'Ese código no es válido o ya venció. Pide uno nuevo en tu compu.'), 'text/html; charset=utf-8'); }
+      if (!entra(cla || cod)) { fallo(req); return manda(req, res, 401, ENTRAR(cla ? 'Clave incorrecta.' : 'Ese código no es válido o ya venció. Pide uno nuevo.'), 'text/html; charset=utf-8'); }
       return va(req, res, '/', { 'set-cookie': galleta(req, String(ahora())) });
     }
     if (p === '/salir') return va(req, res, '/entrar', { 'set-cookie': 'bmnba=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0' });
@@ -454,6 +495,7 @@ details{margin-top:16px;font-size:14px;color:#9ba7bb}summary{cursor:pointer;padd
     if (M !== 'GET' && M !== 'HEAD') return json(req, res, 405, { error: 'Método no permitido' });
     // la sesión se renueva sola al abrir la página (una vez al día): mientras se use, no vuelve a pedir la clave
     if ((p === '/' || p === '/index.html') && yo === 'web' && ahora() - sello(req) > 864e5) res.setHeader('set-cookie', galleta(req, String(ahora())));
+    if ((p === '/' || p === '/index.html') && yo === 'web' && M === 'GET') visita(req);
     return estatico(req, res, p);
   }
 
@@ -463,7 +505,7 @@ details{margin-top:16px;font-size:14px;color:#9ba7bb}summary{cursor:pointer;padd
   srv.requestTimeout = 30000; srv.headersTimeout = 15000;
   const relojes = [];
   return {
-    srv, atiende, estado, avisa, revisaCola, revisaNovedad, revisaGasto, baja, vivo, dispara, nuevoCodigo, guardaEstado, datos: DATOS,
+    srv, atiende, estado, avisa, revisaCola, revisaNovedad, revisaGasto, revisaDireccion, baja, vivo, dispara, nuevoCodigo, guardaEstado, datos: DATOS, bitacora: B,
     async arranca() {
       fs.mkdirSync(DATOS, { recursive: true });
       P.lee(); if (!fs.existsSync(P.ruta)) P.guarda();
@@ -472,6 +514,7 @@ details{margin-top:16px;font-size:14px;color:#9ba7bb}summary{cursor:pointer;padd
       if (git) G.programa = await programa();
       await new Promise((ok, mal) => { srv.once('error', mal); srv.listen(PUERTO, HOST, ok); });
       if (op.sinRelojes) return this;
+      B.arranca({ node: process.version, ...(op.sinSesion ? { sesion: false } : {}), ...(gh ? {} : { gh: false }) });
       const cada = (ms, f) => relojes.push(setInterval(() => f().catch(x => di('un reloj falló:', String(x && x.message).slice(0, 100))), ms));
       // el repo: cada 90 s; cada 30 s en los minutos después de pedirle una actualización a GitHub
       let ult = 0; cada(30000, async () => { if (ahora() - ult >= (ahora() < pronto ? 30000 : 90000) - 500) { ult = ahora(); await baja(); } });
@@ -479,6 +522,10 @@ details{margin-top:16px;font-size:14px;color:#9ba7bb}summary{cursor:pointer;padd
       baja().then(async () => { if (seVa) return; await revisaCola(); if (!G.malo) await revisaNovedad(); }).catch(() => { });
       cada(3 * 3600e3, revisaGasto); relojes.push(setTimeout(() => revisaGasto().catch(() => { }), op.gastoEn ?? 60000));
       cada(864e5, async () => borraVieja(DATOS, { ahora, di })); borraVieja(DATOS, { ahora, di });
+      cada(6e4, async () => B.late());
+      cada(3600e3, async () => { const m = process.memoryUsage(); await revisaDireccion(); B.anota('hora', { mb: Math.round(m.rss / 1048576), celulares: P.lee().subs.length, rev: G.rev, dir: DIR.visto ? (DIR.ok !== false ? 'bien' : 'mal') : '' }); });
+      relojes.push(setTimeout(() => revisaDireccion().catch(() => { }), op.direccionEn ?? 90000));
+      cada(10 * 6e4, async () => { if (DIR.mal) await revisaDireccion(); });      // si falló, se vuelve a preguntar pronto
       return this;
     },
     para() { for (const r of relojes) { clearInterval(r); clearTimeout(r); } return new Promise(ok => { srv.close(() => ok()); srv.closeAllConnections && srv.closeAllConnections(); }); },
@@ -491,7 +538,7 @@ const principal = (() => { try { const a = fs.realpathSync(fileURLToPath(import.
 // el ensayo: esta versión arranca aparte, con datos de mentira y en un puerto libre, y se le pide lo esencial. Sale con 0 si todo contesta bien
 if (principal && process.argv.includes('--ensayo')) {
   try {
-    const clave = process.env.NBA_CLAVE, s = await crea({ raiz: path.resolve(import.meta.dirname, '..'), datos: process.env.NBA_DATOS, clave, puerto: 0, git: null, gh: null, sinRelojes: true, di: () => { } }).arranca();
+    const clave = process.env.NBA_CLAVE, s = await crea({ raiz: path.resolve(import.meta.dirname, '..'), datos: process.env.NBA_DATOS, clave, puerto: 0, git: null, gh: null, sinRelojes: true, bitacora: null, di: () => { } }).arranca();
     const b = 'http://127.0.0.1:' + s.srv.address().port, yo = { authorization: 'Bearer ' + clave };
     const va = async (ruta, cab, bien) => { const r = await fetch(b + ruta, { headers: cab, redirect: 'manual', signal: AbortSignal.timeout(10000) }), t = await r.text(); let ok = false; try { ok = bien(r.status, t); } catch { } if (!ok) throw new Error(`falló ${ruta} (${r.status})`); };
     await va('/api/salud', {}, (c, t) => c === 200 && JSON.parse(t).servidor === 'betmind-nba');
@@ -513,11 +560,14 @@ if (principal && process.argv.includes('--ensayo')) {
       git: env.NBA_GIT === '0' ? null : undefined,
       gh: ghExe && /^[\w.-]+\/[\w.-]+$/.test(repoGh) ? () => corre(ghExe, ['workflow', 'run', 'actualizar.yml', '-R', repoGh], raiz, 60000) : null,
       ghApi: ghExe ? async (ruta, jq) => { const r = await corre(ghExe, ['api', ruta, '--jq', jq], raiz, 60000); if (!r.ok) throw new Error(r.err || 'gh no contestó'); return JSON.parse(r.out); } : null,
-      alReiniciar: () => setTimeout(() => s.para().then(() => process.exit(0)), 800),
-      alRelevo: () => setTimeout(() => s.para().then(() => process.exit(7)), 300) });
+      alReiniciar: () => setTimeout(() => { s.bitacora.anota('para', { por: 'versión nueva' }); s.para().then(() => process.exit(0)); }, 800),
+      alRelevo: () => setTimeout(() => { s.bitacora.anota('para', { por: 'le dejó el lugar al de la sesión' }); s.para().then(() => process.exit(7)); }, 300) });
   } catch (e) { console.error(String(e.message)); process.exit(1); }
   s.arranca().then(() => console.log(new Date().toISOString(), `BetMind NBA en http://${env.NBA_HOST || '127.0.0.1'}:${+env.NBA_PUERTO || 8091} · datos en ${s.datos}${env.NBA_SIN_SESION === '1' ? ' · sin sesión de Windows' : ''}`))
     .catch(e => { console.error(new Date().toISOString(), 'no pudo arrancar:', String(e.code || e.message)); process.exit(1); });
-  const fin = () => s.para().then(() => process.exit(0));
+  const fin = () => { s.bitacora.anota('para', { por: 'se lo pidieron' }); return s.para().then(() => process.exit(0)); };
   process.on('SIGINT', fin); process.on('SIGTERM', fin);
+  // una falla que nadie atrapó: queda en la bitácora antes de caerse (mantener-nba.ps1 lo vuelve a levantar)
+  const cae = que => x => { try { s.bitacora.anota('caida', { x: que + ': ' + String((x && x.message) || x).slice(0, 120) }); } catch { } console.error(new Date().toISOString(), que, x); process.exit(1); };
+  process.on('uncaughtException', cae('error')); process.on('unhandledRejection', cae('promesa'));
 }

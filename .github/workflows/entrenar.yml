@@ -24,6 +24,10 @@ jobs:
       - name: Entrenar con juez
         if: ${{ steps.toca.outputs.si == 'si' }}
         run: python -I motor/entrenar.py
+      - name: Apertura y Geminis con lo que va de la temporada
+        if: ${{ steps.toca.outputs.si == 'si' }}
+        continue-on-error: true
+        run: python -I motor/prueba_temporada.py
       - name: Simular todas las temporadas (jugadores)
         if: ${{ steps.toca.outputs.si == 'si' }}
         run: python -I motor/simula.py

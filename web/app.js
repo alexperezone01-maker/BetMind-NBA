@@ -23,7 +23,22 @@ const EST = { "Day-To-Day": "En duda", "Out": "Fuera" };
 const nrm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const clave = x => x.fecha + "|" + x.clase + "|" + x.txt;
 const enJuego = x => String(x.txt).startsWith(x.juego) ? "" : esc(x.juego) + " · ";      // el total ya trae el partido en el nombre
-const CLASE = { dia: "La del día", elite: "Élite", plan: "El plan", apertura: "Apertura", estrella: "⭐ Estrella" };
+const CLASE = { dia: "La del día", elite: "Élite", plan: "El plan", geminis: "Géminis", apertura: "Apertura", estrella: "⭐ Estrella" };
+// la linea que tiene ahora la casa, vista desde el lado del pick (el handicap se guarda como el del local)
+const movida = x => { const v = x.lado === "sp_visita" ? -x.lineaHoy : x.lineaHoy; return String(x.lado).startsWith("sp_") && v > 0 ? "+" + v : String(v).replace("-", "−"); };
+// hacia donde se movio el mercado desde que se anoto: 1 a favor, -1 en contra, 0 igual
+const rumbo = x => x.cierreP == null ? 0 : x.cierreP - x.casa >= 0.0049 ? 1 : x.cierreP - x.casa <= -0.0049 ? -1 : 0;
+// Geminis: dos apuestas ligadas. Lo que cuenta es como quedan juntas (la misma cuenta que motor/geminis.py)
+const MONTO_X2 = 100;
+function x2(L) {
+  const e = L.map(x => x.estado), paga = f => L.reduce((a, x) => a * (f(x) ? x.cuota : 1), 1);
+  return e.includes("perdio") ? { e: "perdio", paga: 0 } : e.includes("pendiente") ? { e: "pendiente", paga: paga(x => x.estado !== "nula") } : e.includes("gano") ? { e: "gano", paga: paga(x => x.estado === "gano") } : { e: "nula", paga: 1 };
+}
+function series() {
+  const S = {}; for (const x of PICKS) if (x.clase === "geminis") (S[x.fecha] || (S[x.fecha] = [])).push(x);
+  return Object.keys(S).sort().map(f => { const L = S[f].sort((a, b) => (a.pata || 0) - (b.pata || 0)); return { fecha: f, L, ...x2(L) }; });
+}
+const dinX2 = s => s.e === "gano" ? MONTO_X2 * (s.paga - 1) : s.e === "perdio" ? -MONTO_X2 : 0;
 // tus apuestas: lo que de verdad tomaste, con tu casa y tu cuota. Viven solo en este celular.
 const MIASX = () => guarda.get("mias", {});      // con las marcas de lo borrado
 const MIAS = () => Object.fromEntries(Object.entries(MIASX()).filter(([, v]) => v && !v.borrada));
@@ -127,11 +142,45 @@ async function compuOtraVez() {
     const r = await apiS("POST", "push/alta", { sub: sub.toJSON(), otraVez: 1 }); SRV.push.celulares = r.celulares; if (D) pinta();
   } catch { }
 }
+// en iPhone el icono de la pantalla de inicio guarda su propia entrada: pide un codigo aunque en Safari ya se haya entrado. Se saca de aqui mismo
+const COD = { c: "", hasta: 0, copiado: false, ocupado: false, error: "" }, enIcono = () => matchMedia("(display-mode: standalone)").matches || !!navigator.standalone;
+async function daCodigo() {
+  COD.ocupado = true; COD.error = ""; pinta();
+  try { const r = await apiS("POST", "codigo", {}); COD.c = r.codigo; COD.hasta = Date.now() + r.minutos * 6e4; COD.copiado = false; } catch (e) { COD.error = String(e.message || "no se pudo"); }
+  COD.ocupado = false; pinta();
+}
+function codigoIcono() {
+  if (!SRV || enIcono()) return "";
+  const vale = COD.c && Date.now() < COD.hasta;
+  return `<h2>Código para el icono</h2><section class="tarjeta">${vale ? `<div class="num" style="font-size:30px;font-weight:700;letter-spacing:.12em;color:var(--menta)">${COD.c.slice(0, 4)} ${COD.c.slice(4)}</div>
+      <p class="sub">Escríbelo en el icono antes de ${punto(aLas(COD.hasta).replace(/^a /, ""))} Sirve una sola vez.</p>
+      <div class="fila"><button class="boton lleno" data-cod="copia">${COD.copiado ? "Copiado ✓" : "Copiar"}</button><button class="boton" data-cod="da">Dame otro</button></div>`
+      : `<p>La primera vez que abres el icono (o entras desde otro celular) te pide un código. Sácalo aquí, sin ir a la compu.</p>${COD.error ? `<p class="neg">No se pudo: ${esc(COD.error)}</p>` : ""}
+      <div class="fila"><button class="boton lleno" data-cod="da" ${COD.ocupado ? "disabled" : ""}>${COD.ocupado ? "Pidiendo…" : "Dame el código"}</button></div>`}</section>`;
+}
+// lo que hizo la compu en las ultimas 24 horas (servidor/bitacora.mjs)
+let BIT = null;
+const horas = m => m < 90 ? plural(Math.round(m), "minuto", "minutos") : (m / 60).toFixed(m % 60 < 3 || m % 60 > 57 ? 0 : 1) + " horas";
+const CAUSA = { "versión nueva": "Se cerró para poner una versión nueva", "se lo pidieron": "Lo cerraron", "le dejó el lugar al de la sesión": "Le dejó el lugar al de tu sesión de Windows" };
+function hizoCompu(x) {
+  const q = { arranca: () => x.fuera ? `Arrancó: estuvo apagada ${horas(x.fuera)}` : "Arrancó", dormida: () => `La compu se durmió ${horas(x.min)}`, para: () => CAUSA[x.por] || "Se cerró", caida: () => "Se cayó por una falla y se volvió a levantar", baja: () => "Bajó datos nuevos",
+    version: () => x.ok ? "Probó una versión nueva: pasó" : "Una versión nueva no pasó su prueba: sigue la de antes", "sin-github": () => "GitHub dejó de contestar", "con-github": () => `Volvió GitHub (faltó ${horas(x.min)})`,
+    pide: () => `Pidió una actualización: ${esc(x.por)}${x.ok ? "" : " (no se pudo)"}`, aviso: () => `Mandó un aviso${x.bien ? "" : " y no salió"}`, visita: () => `Se abrió la página en ${x.ap === "Computadora" ? "una computadora" : "un " + esc(x.ap)}`, codigo: () => "Dio un código para entrar",
+    direccion: () => x.ok ? "La dirección volvió a contestar" : "La dirección de afuera dejó de contestar" }[x.e];
+  return q ? q() : "";
+}
+function vistaBitacora() {
+  if (!BIT || !BIT.minutos) return "";
+  const d = BIT.minutos >= 23.5 * 60, q = d ? "En las últimas 24 horas" : "Desde que se lleva la cuenta (" + horas(BIT.minutos) + ")", L = BIT.ult.filter(x => hizoCompu(x));
+  return `<h2>Bitácora de tu compu</h2><section class="tarjeta"><p>${q}: ${BIT.fuera < 3 ? '<b class="pos">prendida todo el tiempo</b>' : `<b style="color:var(--ambar)">estuvo fuera ${horas(BIT.fuera)}</b>`}, ${plural(BIT.bajadas, "actualización de datos", "actualizaciones de datos")}, ${plural(BIT.avisos.bien, "aviso entregado", "avisos entregados")}${BIT.avisos.mal ? ` y <b class="neg">${BIT.avisos.mal} sin entregar</b>` : ""}.
+      ${BIT.visitas ? `La página se abrió ${plural(BIT.visitas, "vez", "veces")}; la última, ${punto(cuando(BIT.ultVisita))}` : "Nadie ha abierto la página en ese rato."}${BIT.sinGithub ? ` GitHub no contestó ${horas(BIT.sinGithub)}.` : ""}${SRV && SRV.direccion ? SRV.direccion.ok ? ` La dirección de afuera contesta (${cuando(SRV.direccion.visto)}).` : ` <b class="neg">La dirección de afuera no contesta: revisa Tailscale en tu compu.</b>` : ""}</p>
+    ${BIT.falla ? `<p class="neg">No se pudo escribir la bitácora en el disco.</p>` : ""}${L.length ? `<details class="orig"><summary>Lo último que hizo</summary><table><tbody>${L.map(x => `<tr><td>${hizoCompu(x)}</td><td class="num">${dLocal(x.t) === dLocal(Date.now()) ? "" : fcorta(x.t) + ", "}${hora(x.t)}</td></tr>`).join("")}</tbody></table></details>` : ""}</section>`;
+}
 function vistaAvisosCompu() {
   const mio = mioCompu(), L = SRV.push.celulares, otros = L.filter(c => !mio || c.id !== mio.id), R = SRV.repo || {}, VV = SRV.vivo || {};
   let h = `<h2>Avisos al celular</h2>`;
   if (!AV.soporta) h += `<section class="tarjeta"><b>Este navegador no puede recibir avisos de la página.</b>
-      <p class="sub">En iPhone hay que instalarla primero: ábrela en Safari, toca Compartir y luego “Agregar a inicio”. Después ábrela desde el icono nuevo y vuelve a esta pestaña.</p>
+      <p class="sub">En iPhone salen solo desde el icono de la pantalla de inicio:</p><ol class="lect"><li>En Safari toca Compartir y luego “Agregar a inicio”.</li><li>Abre el icono nuevo: te pide un código. Sácalo aquí abajo.</li><li>Ya adentro, en Historial, pestaña Avisos, toca “Activar avisos”.</li></ol>
       <p class="sub">En Android funciona en Chrome sin instalar nada.</p></section>`;
   else if (Notification.permission === "denied" || AV.error === "bloqueado") h += `<section class="tarjeta"><b class="neg">Los avisos de esta página están bloqueados en este celular.</b>
       <p class="sub">Permítelos en los ajustes del navegador (el candado junto a la dirección, y luego Notificaciones) y vuelve a esta pestaña.</p></section>`;
@@ -144,14 +193,17 @@ function vistaAvisosCompu() {
       ${AV.nota ? `<p class="sub" role="status">${esc(AV.nota)}</p>` : ""}
       <div class="fila"><button class="boton" data-compu="prueba" ${AV.ocupado ? "disabled" : ""}>${AV.ocupado ? "Enviando…" : "Mandar aviso de prueba"}</button><button class="enl" data-compu="quita">Desactivar en este celular</button></div></section>`;
   if (otros.length) h += `<p class="sub">Tu compu ${mio ? "también " : ""}le avisa a: ${otros.map(c => `${esc(c.n || "otro celular")} (desde ${fcorta(c.desde)})`).join(", ")}.</p>`;
-  return h + `<h2>Qué avisa</h2><ul class="lect"><li><b>Pick nuevo:</b> la del día, Élite, el plan y Apertura, en cuanto se anotan.</li>
+  return h + codigoIcono() + `<h2>Qué avisa</h2><ul class="lect"><li><b>Pick nuevo:</b> la del día, Élite, el plan, Géminis y Apertura, en cuanto se anotan.</li>
+      <li><b>Una hora antes:</b> si el pick sigue en pie, si su jugador está en la lista de bajas y desde qué cuota conviene todavía.</li>
+      <li><b>Tu casa paga de más:</b> dos veces al día, cuando se lee el precio de 1xBet, si paga arriba de lo justo.</li>
+      <li><b>Cada lunes</b> en la mañana: cómo fue tu semana y qué cambió el modelo.</li>
       <li><b>Actualización:</b> cada vez que se sube una mejora a la página, cuando ya está puesta en tu compu.</li>
       <li><b>En vivo:</b> en cuanto un pick ya entró o ya no puede entrar, sin esperar al final del partido.</li>
       <li><b>Resultado:</b> al terminar el partido tu compu pide la actualización y llega el resultado; al final, el cierre del día con las estrellas.</li>
       <li><b>Alertas</b> de un pick con dinero antes de su partido: si su jugador pasa a duda o a fuera, o si el mercado se enfría.</li></ul>
     <p class="sub">De 11 p.m. a 8 a.m. llegan sin sonido. Tocar el aviso abre la página. Si tu compu está apagada o dormida, no hay avisos hasta que vuelva.</p>
-    <h2>Tu compu</h2>${SRV.push.falla ? `<p class="neg">No pudo guardar los celulares en su disco (${esc(SRV.push.falla)}). Si se reinicia, habrá que activarlos otra vez.</p>` : ""}${R.mala ? `<p class="nota" style="border-color:var(--ambar)"><b style="color:var(--ambar)">La última versión del servidor no pasó su prueba,</b> así que sigue la de antes. No tienes que hacer nada: el arreglo entra solo cuando se suba.</p>` : ""}${SRV.sinSesion ? `<p class="nota" style="border-color:var(--ambar)"><b style="color:var(--ambar)">Arrancó sin que nadie entrara a Windows.</b> La página funciona, pero para pedir las actualizaciones hace falta que entres a tu sesión.</p>` : ""}<p class="sub">${R.error ? `<b class="neg">No pudo revisar GitHub (${esc(R.error)}).</b> ` : R.visto ? `Revisó GitHub ${cuando(R.visto)}${R.bajo ? " y bajó datos " + cuando(R.bajo) : ""} ` : "Todavía no revisa GitHub. "}${VV.partidos ? `Vigila en vivo ${plural(VV.partidos, "partido", "partidos")}${VV.error ? " (ESPN no contestó la última vez)" : ""}. ` : "Sin partidos en juego con picks. "}${VV.github ? "Al terminar cada partido pide sola la actualización." : "No puede pedirle actualizaciones a GitHub (falta gh)."}</p>`
-    + (matchMedia("(display-mode: standalone)").matches || navigator.standalone ? "" : `<h2>Como app</h2><p class="sub">Ponla en tu pantalla de inicio y se abre como una app, con su icono${INST ? "." : ": en Android, en el menú del navegador elige “Agregar a pantalla principal”; en iPhone, en Safari toca Compartir y “Agregar a inicio”."}</p>${INST ? `<div class="fila"><button class="boton" data-instala="1">Instalar BetMind NBA</button></div>` : ""}`);
+    <h2>Tu compu</h2>${SRV.push.falla ? `<p class="neg">No pudo guardar los celulares en su disco (${esc(SRV.push.falla)}). Si se reinicia, habrá que activarlos otra vez.</p>` : ""}${R.mala ? `<p class="nota" style="border-color:var(--ambar)"><b style="color:var(--ambar)">La última versión del servidor no pasó su prueba,</b> así que sigue la de antes. No tienes que hacer nada: el arreglo entra solo cuando se suba.</p>` : ""}${SRV.sinSesion ? `<p class="nota" style="border-color:var(--ambar)"><b style="color:var(--ambar)">Arrancó sin que nadie entrara a Windows.</b> La página funciona, pero para pedir las actualizaciones hace falta que entres a tu sesión.</p>` : ""}<p class="sub">${R.error ? `<b class="neg">No pudo revisar GitHub (${esc(R.error)}).</b> ` : R.visto ? `Revisó GitHub ${cuando(R.visto)}${R.bajo ? " y bajó datos " + cuando(R.bajo) : ""} ` : "Todavía no revisa GitHub. "}${VV.partidos ? `Vigila en vivo ${plural(VV.partidos, "partido", "partidos")}${VV.error ? " (ESPN no contestó la última vez)" : ""}. ` : "Sin partidos en juego con picks. "}${VV.github ? "Al terminar cada partido pide sola la actualización." : "No puede pedirle actualizaciones a GitHub (falta gh)."}</p>` + vistaBitacora()
+    + (matchMedia("(display-mode: standalone)").matches || navigator.standalone ? "" : `<h2>Como app</h2><p class="sub">Ponla en tu pantalla de inicio y se abre como una app, con su icono${INST ? "." : ": en Android, en el menú del navegador elige “Agregar a pantalla principal”; en iPhone, en Safari toca Compartir y “Agregar a inicio”. La primera vez el icono te pide un código: está arriba."}</p>${INST ? `<div class="fila"><button class="boton" data-instala="1">Instalar BetMind NBA</button></div>` : ""}`);
 }
 const cuando = t => { const d = new Date(t), hoy = dLocal(d) === dLocal(Date.now()); return (hoy ? "hoy" : "el " + fcorta(d)) + " " + aLas(d); };
 function vistaAvisos() {
@@ -199,8 +251,8 @@ function vistaAvisos() {
     + (matchMedia("(display-mode: standalone)").matches || navigator.standalone ? "" : `<h2>Como app</h2><p class="sub">Ponla en tu pantalla de inicio y se abre como una app, con su icono${INST ? "." : ": en Android, en el menú del navegador elige “Agregar a pantalla principal”; en iPhone, en Safari toca Compartir y “Agregar a inicio”."}</p>${INST ? `<div class="fila"><button class="boton" data-instala="1">Instalar BetMind NBA</button></div>` : ""}`);
 }
 
-let NOV = [], D = null, PICKS = [], EX = null, ENT = [], COR = [], NC = null, EU = null, SIM = null, AS = null;
-const E = { tab: "mejor", partido: null, sub: "resumen", lado: "visita", jug: null, stat: {}, hist: "resumen", mas: false, q: "", liga: "nba", tomando: null, hf: "todos", hn: {}, bc: "todas", orden: "rinde", ord: "pts", baja: null };
+let NOV = [], D = null, PICKS = [], EX = null, ENT = [], COR = [], NC = null, EU = null, SIM = null, AS = null, TEM = null, SEM = [];
+const E = { tab: "mejor", mj: "dia", partido: null, sub: "resumen", lado: "visita", jug: null, stat: {}, hist: "resumen", mas: false, q: "", liga: "nba", tomando: null, hf: "todos", hn: {}, bc: "todas", orden: "rinde", ord: "pts", baja: null };
 const TABS = [["mejor", "Mejor", "M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"], ["partidos", "Partidos", "M4 6h16M4 12h16M4 18h16"], ["vivo", "Vivo", "M3 12h4l3-8 4 16 3-8h4"], ["jugadores", "Jugadores", "M12 12a4 4 0 100-8 4 4 0 000 8zm-7 8c0-3.3 3.1-6 7-6s7 2.7 7 6"], ["historial", "Historial", "M4 19V9m5 10V5m5 14v-7m5 7V8"]];
 
 function camiseta(eq, t = 46) {
@@ -245,6 +297,7 @@ function conDinero(x) {
   const aviso = filas.some(f => f.c === "1xBet") ? ` <div class="sub">Comprueba el precio en tu app. 1xBet no tiene permiso vigente en la lista de la Segob.</div>` : "";
   if (filas.length >= 2) return `<b>Qué paga cada casa.</b> Vale la pena desde <b class="num">${cu(pide)}</b>${hoyP}.
     <table><tbody>${filas.sort((a, b) => b.q - a.q).map(f => `<tr><td>${esc(f.c)}${f.ref ? ' <span class="sub">· referencia, no es mexicana</span>' : f.tuya ? ' <span class="sub">· la tuya</span>' : f.hora ? ` <span class="sub">· precio de ${f.hora.startsWith("1:") ? "la" : "las"} ${f.hora}</span>` : ""}</td><td class="num ${f.q >= pide && !f.ref && !f.viejo ? "pos" : ""}">${cu(f.q)}</td><td>${f.ref ? "—" : f.viejo ? (f.q >= pide ? "Valía" : "No llegaba") : f.q >= pide ? '<b class="pos">Vale</b>' : "No llega"}</td></tr>`).join("")}</tbody></table>${aviso}`;
+  if (x.lineaHoy != null) return `La casa de referencia ya movió la línea a <b class="num">${movida(x)}</b>. Si la tuya todavía tiene la de este pick, vale la pena desde <b class="num">${cu(pide)}</b>${hoyP}.`;
   return `Solo valdría la pena si tu casa paga <b class="num">${cu(pide)}</b> o más${hoyP}. Con menos, es solo de práctica.`;
 }
 function lectHtml(x, siempre) {
@@ -262,7 +315,7 @@ function tomeNota(x) {
   else { const e = pAhora(x) * m.cuota - 1; fin = e >= 0.02 ? ` A ese precio <b class="pos">vale la pena: ${vent(e)}</b> a la larga.` : e >= 0 ? ` A ese precio queda justo: ${vent(e)} a la larga, menos del 2% que pide BetMind.` : ` A ese precio <b class="neg">cuesta ${vent(e)}</b> a la larga.`; }
   return `<div class="nota mia"><b>La tomaste</b> en ${esc(m.casa)} a <b class="num">${cu(m.cuota)}</b>${mo ? " con $" + mo.toLocaleString("es-MX") : ""}.${fin} <button class="enl" data-quita="${esc(clave(x))}">Quitar</button></div>`;
 }
-const tomeBoton = x => tomada(x) || E.tomando === clave(x) ? "" : `<button class="boton" data-tome="${esc(clave(x))}">La tomé</button>`;
+const tomeBoton = x => x.clase === "geminis" || tomada(x) || E.tomando === clave(x) ? "" : `<button class="boton" data-tome="${esc(clave(x))}">La tomé</button>`;
 function tomeForm(x) {
   const k = clave(x); if (tomada(x) || E.tomando !== k) return "";
   const casa = guarda.get("casa", "Caliente");
@@ -348,8 +401,13 @@ function cierreTxt(x) {
   if (x.cierre == null) return "";
   const fin = new Date(x.inicio) <= new Date(), d = x.cuota - x.cierre, viejo = !fin && precioViejo(x);
   const v = Math.abs(d) < 0.005 ? "igual" : d > 0 ? `<b class="pos">entraste a mejor precio</b>` : `<b class="neg">${fin || viejo ? "después pagó más" : "por ahora paga más"}</b>`;
+  // la casa movio la linea: el precio de la tuya se calcula con la de ahora
+  if (x.lineaHoy != null) return `Entraste a <b class="num">${cu(x.cuota)}</b>. La casa ${fin ? "cerró con la línea en" : viejo ? aLas(x.cierreVisto) + " tenía la línea en" : "ya movió la línea a"} <b class="num">${movida(x)}</b>: la tuya ${fin || viejo ? "valía" : "hoy pagaría"} cerca de <b class="num">${cu(x.cierre)}</b>, ${v}.`;
+  if (x.est) return `Entraste a <b class="num">${cu(x.cuota)}</b>. La casa ya no publica ese escalón; por su línea, ${fin || viejo ? "valía" : "hoy pagaría"} cerca de <b class="num">${cu(x.cierre)}</b>: ${v}.`;
   return `Entraste a <b class="num">${cu(x.cuota)}</b>, ${fin ? "cerró en" : viejo ? aLas(x.cierreVisto) + " pagaba" : "ahora paga"} <b class="num">${cu(x.cierre)}</b>: ${v}.${viejo ? " Desde entonces la casa no lo publica." : ""}`;
 }
+// lo mismo en corto, para los renglones
+const precioTxt = x => x.lineaHoy != null ? ` · la línea ${porJugar(x) ? "va" : "cerró"} en ${movida(x)}` : x.cierre == null || x.est || Math.abs(x.cierre - x.cuota) < 0.005 ? "" : (!porJugar(x) ? " · cerró en " : precioViejo(x) ? ` · ${aLas(x.cierreVisto)} pagaba ` : " · ahora paga ") + cu(x.cierre);
 function tarjetaPick(x, clase) {
   const p = partidoDe(x.partido), j = p && x.quien ? p.jugadores.find(k => k.id === x.quien) : null;      // su partido, no otro del mismo jugador
   const llega = x.lado === "llega";
@@ -369,7 +427,7 @@ function tarjetaPick(x, clase) {
     ${cierreTxt(x) ? `<div class="sub" style="margin-top:4px">${cierreTxt(x)}</div>` : ""}
     ${revTxt(x) ? `<div class="nota">${revTxt(x)}</div>` : ""}
     ${lectHtml(x)}
-    ${frio(x) ? `<div class="nota" style="border-color:var(--ambar)"><b style="color:var(--ambar)">Se enfrió.</b> El mercado le daba ${pct(x.casa)} cuando se anotó y ahora ${pct(x.cierreP)}. El pick no se cambia: queda así en el historial.</div>` : ""}
+    ${frio(x) ? `<div class="nota" style="border-color:var(--ambar)"><b style="color:var(--ambar)">Se enfrió.</b> El mercado le daba ${pct(x.casa)} cuando se anotó y ahora ${pct(x.cierreP)}${x.lineaHoy != null ? `, con la línea en ${movida(x)}` : ""}. El pick no se cambia: queda así en el historial.</div>` : ""}
     ${conDinero(x) ? `<div class="nota">${conDinero(x)}</div>` : ""}
     <div class="cifras">
       <div class="cifra"><b class="num">${pct(x.p)}</b><span>acierto</span></div>
@@ -388,12 +446,72 @@ function laAnterior(x) {
   if (!x) return "";
   return `<div class="renglon"><span class="t">La anterior: ${esc(x.txt)}</span>${estadoPick(x)}<span class="d">${dia(x.inicio)} · ${enJuego(x)}cuota ${cu(x.cuota)}${hizo(x)}</span></div>`;
 }
+// ---------- Apertura: su propia seccion ----------
+const RUMBO = { 1: '<b class="pos">a favor</b>', "-1": '<b class="neg">en contra</b>' };
+function filaApertura(x) {
+  const fin = !porJugar(x), r = rumbo(x), pp = x.cierreP == null ? "" : r ? ` · el mercado ${fin ? "se movió" : "va"} ${RUMBO[r]} (${pct(x.casa)} → ${pct(x.cierreP)})` : ` · el mercado ${fin ? "no se movió" : "sigue igual"}`;
+  return `<button class="renglon" data-abrir="${x.partido}"><span class="t">${esc(x.txt)}</span><span class="num">${cu(x.cuota)}</span><span class="d">${enJuego(x)}${dia(x.inicio)}, ${hora(x.inicio)}${falla(x)}${precioTxt(x)}${pp}${hizo(x)} ${estadoPick(x)}</span></button>`;
+}
+function cuentaApertura() {
+  const L = PICKS.filter(x => x.clase === "apertura"), t = L.filter(x => x.estado === "gano" || x.estado === "perdio"), g = t.filter(x => x.estado === "gano"), c = L.filter(x => !porJugar(x) && x.estado !== "nula" && x.cierreP != null);
+  return { L, n: t.length, g: g.length, gan: g.reduce((a, x) => a + x.cuota, 0) - t.length, favor: c.filter(x => rumbo(x) > 0).length, contra: c.filter(x => rumbo(x) < 0).length, t };
+}
+const META_AP = 100;
+function vistaApertura() {
+  const C = cuentaApertura(), R = D.reglas.apertura, hoy = C.L.filter(x => x.fecha === D.fecha), antes = C.L.filter(x => x.fecha < D.fecha).reverse(), ver = E.hn.ap || 10, mov = C.favor + C.contra, T = TEM && TEM.apertura;
+  const lado = (k, n) => { const t = C.t.filter(x => x.lado === k), g = t.filter(x => x.estado === "gano"), v = g.reduce((a, x) => a + x.cuota, 0) - t.length, m = t.filter(x => rumbo(x)); return `<tr><td>${n}</td><td class="num">${t.length}</td><td class="num">${t.length ? pct(g.length / t.length) : "—"}</td><td class="num ${t.length ? clsV(v) : ""}">${t.length ? vent(v / t.length) : "—"}</td><td class="num">${m.length ? pct(m.filter(x => rumbo(x) > 0).length / m.length) : "—"}</td></tr>`; };
+  const fila = (n, m) => m && m.n ? `<tr><td>${n}</td><td class="num">${m.n.toLocaleString("es-MX")}</td><td class="num">${pct(m.acierto)}</td><td class="num ${clsV(m.rinde)}">${vent(m.rinde)}</td><td class="num">${pct(m.favor)}</td></tr>` : "";
+  return `<section class="tarjeta aper"><div class="ceja" style="color:var(--violeta)"><span>Apertura</span><span class="pildora prac">En observación</span></div>
+      <p>Entra en cuanto la casa abre la línea de un jugador, si el modelo ve de ${Math.round(R.dif * 100)} a ${Math.round(R.difmax * 100)} puntos más que ella. La idea: que el mercado se mueva después hacia nosotros y ya tengamos el mejor precio.</p>
+      <div class="cifras"><div class="cifra"><b class="num">${C.g} de ${C.n}</b><span>entraron</span></div><div class="cifra"><b class="num ${C.n ? clsV(C.gan) : ""}">${C.n ? vent(C.gan / C.n) : "—"}</b><span>rinde</span></div>
+        <div class="cifra"><b class="num">${C.favor} de ${mov}</b><span>el mercado a favor</span></div><div class="cifra"><b class="num ${C.n ? clsV(C.gan) : ""}">${C.n ? dinero(Math.round(C.gan * 100)) : "$0"}</b><span>con $100 en cada una</span></div></div>
+      <div class="barra2" style="margin-top:14px"><i style="width:${Math.min(100, C.n / META_AP * 100)}%"></i></div>
+      <p class="sub">${C.n < META_AP ? `Van ${C.n} de ${META_AP} para decidir si entra con dinero.` : `Ya van ${C.n}: con ${META_AP} se decide si entra con dinero.`} El dinero de aquí es simulado y va aparte: no cuenta en el resto.</p></section>
+    <h2>${D.partidos.length && dLocal(D.partidos[0].inicio) !== dLocal(Date.now()) ? "Las del " + fcorta(D.fecha) : "Las de hoy"}</h2>${hoy.length ? `<div class="lista">${hoy.map(filaApertura).join("")}</div>` : `<p class="vacio">Todavía ninguna. Salen casi todas de noche, cuando la casa abre las líneas.</p>`}
+    <p class="sub">Máximo ${R.max} al día: primero los “menos de”; de “más de” caben ${R.mas ?? R.max}. Solo jugadores de ${R.min}+ minutos y líneas que abrieron hace menos de ${R.ventana} minutos.</p>
+    ${C.n ? `<h2>Cómo va cada lado</h2><div class="rueda"><table><thead><tr><th>Lado</th><th>Picks</th><th>Acierto</th><th>Rinde</th><th>A favor</th></tr></thead><tbody>${lado("menos", "Menos de")}${lado("mas", "Más de")}</tbody></table></div>` : ""}
+    ${T && T.todas && T.todas.n ? `<h2>Lo que dijo la prueba</h2><section class="tarjeta rueda"><p>Con las líneas reales de esta temporada (del ${fcorta(TEM.desde)} al ${fcorta(TEM.hasta)}), entrando al precio con el que abrieron:</p>
+      <table><thead><tr><th>Regla</th><th>Líneas</th><th>Acierto</th><th>Rinde</th><th>A favor</th></tr></thead><tbody>${fila("Como la de hoy", T.dia)}${fila("Todas", T.todas)}${fila("Solo “menos de”", T.menos)}${fila("Solo “más de”", T.mas)}</tbody></table>
+      <p class="sub">Es la única pista que ha dejado dinero en las pruebas. Pero contra el precio de cierre, que es el juez más duro, todavía sale ${vent(T.dia && T.dia.n ? T.dia.cierre : T.todas.cierre)}: puede haber suerte. Y son precios de DraftKings, que no es tu casa: sirve si la tuya tarda en mover la línea.</p></section>` : ""}
+    ${antes.length ? `<h2>Las anteriores</h2><div class="lista">${antes.slice(0, ver).map(filaApertura).join("")}</div>${antes.length > ver ? `<button class="boton" data-hn="ap">Ver ${Math.min(20, antes.length - ver)} más (quedan ${antes.length - ver})</button>` : ""}` : ""}`;
+}
+
+// ---------- Geminis: su propia seccion ----------
+const pilX2 = s => s.e === "gano" ? `<span class="pildora ok">${s.L.some(x => x.estado === "nula") ? "Entró la que quedaba" : "Entraron las dos"}</span>` : s.e === "perdio" ? `<span class="pildora mal">${s.L.filter(x => x.estado === "perdio").length > 1 ? "Fallaron las dos" : "Falló por una"}</span>` : s.e === "nula" ? `<span class="pildora gris">No cuenta</span>`
+  : s.L.some(x => x.estado === "gano") ? `<span class="pildora prac">Falta una</span>` : s.L.some(x => fase(x) !== "antes") ? `<span class="pildora prac">En juego</span>` : `<span class="pildora prov">Por jugarse</span>`;
+function cuentaGeminis() {
+  const S = series(), t = S.filter(s => s.e === "gano" || s.e === "perdio"), g = t.filter(s => s.e === "gano"), patas = S.flatMap(s => s.L).filter(x => x.estado === "gano" || x.estado === "perdio");
+  return { S, n: t.length, g: g.length, din: t.reduce((a, s) => a + dinX2(s), 0), una: t.filter(s => s.L.filter(x => x.estado === "perdio").length === 1 && s.L.some(x => x.estado === "gano")).length, patas: patas.length, pg: patas.filter(x => x.estado === "gano").length };
+}
+function tarjetaGeminis(s, chica) {
+  const p = s.L.reduce((a, x) => a * x.p, 1), c = s.L.reduce((a, x) => a * x.cuota, 1), casa = (s.L[0].casaDe || "DraftKings");
+  return `<section class="tarjeta gem"><div class="ceja"><span>Géminis · dos en una</span>${pilX2(s)}</div>
+    ${s.L.map((x, i) => `<div class="pk"><div class="pkt"><b>${i + 1}. ${esc(x.txt)}</b>${x.estado === "pendiente" && fase(x) === "antes" ? `<span class="num">${cu(x.cuota)}</span>` : estadoPick(x)}</div><div class="sub">${enJuego(x)}${dia(x.inicio)}, ${hora(x.inicio)} · ${pct(x.p)}${falla(x)}${precioTxt(x)}${hizo(x)}</div>${!chica && revTxt(x) ? `<div class="nota">${revTxt(x)}</div>` : ""}${!chica ? lectHtml(x) : ""}${frio(x) ? `<div class="sub"><b style="color:var(--ambar)">Se enfrió:</b> ${pct(x.casa)} → ${pct(x.cierreP)} según el mercado.</div>` : ""}
+      ${!chica && partidoDe(x.partido) ? `<div class="fila"><button class="boton" data-abrir="${x.partido}" data-jug="${x.quien || ""}">Abrir el partido</button></div>` : ""}</div>`).join("")}
+    <div class="cifras"><div class="cifra"><b class="num">${pct(p)}</b><span>las dos</span></div><div class="cifra"><b class="num">${cu(c)}</b><span>pagan juntas</span></div><div class="cifra"><b class="num">${cu(empata(p))}</b><span>empatas con</span></div><div class="cifra"><b class="num ${s.e === "pendiente" ? "" : clsV(dinX2(s))}">${s.e === "pendiente" ? "$" + Math.round(MONTO_X2 * s.paga) : dinero(Math.round(dinX2(s)))}</b><span>${s.e === "pendiente" ? `si entran, con $${MONTO_X2}` : "simulados"}</span></div></div>
+    <p class="sub">Tienen que entrar las dos. Dinero simulado, con precios de ${esc(casa)}${/DraftKings/.test(casa) ? " (referencia, no es casa mexicana)" : ""}.</p>${chica ? `<div class="fila"><button class="boton" data-mj="geminis">Abrir Géminis</button></div>` : ""}</section>`;
+}
+function vistaGeminis() {
+  const C = cuentaGeminis(), R = D.reglas.geminis || { junta: 2, pmin: .6, meta: .5 }, hoy = C.S.find(s => s.fecha === D.fecha), antes = C.S.filter(s => s.fecha < D.fecha).reverse(), ver = E.hn.gem || 10, T = TEM && TEM.geminis, W = D.espera || {};
+  const media = C.S.length ? C.S.reduce((a, s) => a + s.L.reduce((b, x) => b * x.cuota, 1), 0) / C.S.length : R.junta;
+  return (hoy ? tarjetaGeminis(hoy) : `<section class="tarjeta gem"><div class="ceja"><span>Géminis · dos en una</span><span class="pildora gris">${W.de && !W.listo ? "Esperando líneas" : "Hoy no hay"}</span></div><p class="sub">${W.de && !W.listo ? `Sale junto con la del día, cuando abran las líneas de jugadores: van ${W.con} de ${W.de} partidos.` : `Ninguna pareja cumple: dos de ${pct(R.pmin)} o más, de partidos distintos, que juntas paguen ${cu(R.junta)} o más.`}</p></section>`)
+    + `<div class="cifras"><div class="cifra"><b class="num">${C.g} de ${C.n}</b><span>completas</span></div><div class="cifra"><b class="num ${C.n ? clsV(C.din) : ""}">${C.n ? dinero(Math.round(C.din)) : "$0"}</b><span>simulados</span></div><div class="cifra"><b class="num">${C.patas ? pct(C.pg / C.patas) : "—"}</b><span>cada una sola</span></div><div class="cifra"><b class="num">${C.una}</b><span>fallaron por una</span></div></div>
+    <p class="sub">Para no perder hay que completar cerca de ${pct(1 / media)} de las veces. ${C.n < 100 ? `Van ${C.n}: con menos de 100 todavía puede ser suerte.` : ""}</p>
+    <h2>Cómo funciona</h2><p class="sub">Una al día: las dos apuestas más probables de la noche, de partidos distintos y en la misma casa, que juntas pagan ${cu(R.junta)} o más. Cada una tiene ${pct(R.pmin)} o más. Si una se anula (no juega o se aplaza), sigue con la otra sola, como hace la casa. En tu web de fútbol va una hoy y otra mañana; aquí hay partidos de sobra, así que van las dos la misma noche.</p>
+    ${T && T.dias ? `<h2>Lo que dijo la prueba</h2><p class="sub">En ${T.dias} noches de esta temporada se habrían completado ${T.g} (${pct(T.g / T.dias)}) a cuota media de ${cu(T.cuota)}: <b class="${clsV(T.rinde)}">${vent(T.rinde)}</b>. Por suerte puede salir arriba o abajo; según el mercado, lo normal es completar ${pct(T.dice)}. Por eso va solo con dinero simulado.</p>` : ""}
+    ${antes.length ? `<h2>Las anteriores</h2><div class="lista">${antes.slice(0, ver).map(s => `<div class="renglon"><span class="t">${s.L.map(x => `${x.estado === "gano" ? "✅" : x.estado === "perdio" ? "❌" : x.estado === "nula" ? "➖" : "⏳"} ${esc(x.txt)}`).join("<br>")}</span>${pilX2(s)}<span class="d">${fcorta(s.fecha)} · juntas pagaban ${cu(s.L.reduce((a, x) => a * x.cuota, 1))}${s.e === "gano" || s.e === "perdio" ? ` · <b class="${clsV(dinX2(s))}">${dinero(Math.round(dinX2(s)))}</b>` : ""}</span></div>`).join("")}</div>${antes.length > ver ? `<button class="boton" data-hn="gem">Ver ${Math.min(20, antes.length - ver)} más (quedan ${antes.length - ver})</button>` : ""}` : ""}`;
+}
 const hizo = x => x.real == null ? "" : x.quien ? ` · hizo ${esc(x.real)}${x.minReal != null ? " en " + x.minReal + " min" : ""}` : ` · terminó ${esc(x.real)}`;
+const MJ = [["dia", "Hoy"], ["apertura", "Apertura"], ["geminis", "Géminis"]];
 function vistaMejor() {
+  const sub = `<div class="tabs">${MJ.map(([k, n]) => `<button data-mj="${k}" aria-pressed="${E.mj === k}">${n}</button>`).join("")}</div>`;
+  return sub + (E.mj === "apertura" ? vistaApertura() : E.mj === "geminis" ? vistaGeminis() : vistaHoy());
+}
+function vistaHoy() {
   const hoy = PICKS.filter(x => x.fecha === D.fecha), dias = PICKS.filter(x => x.clase === "dia"), ultDia = dias.slice(-1)[0], N = D.conteo.opciones;
   const deQue = D.partidos.length ? new Date(D.partidos[0].inicio).toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" }) : "";
   const ld = hoy.find(x => x.clase === "dia"), elite = hoy.find(x => x.clase === "elite"), plan = hoy.filter(x => x.clase === "plan");
-  const md = marcador("dia"), mp = marcador("plan"), me = marcador("estrella");
+  const md = marcador("dia"), mp = marcador("plan"), me = marcador("estrella"), mg = cuentaGeminis(), gem = mg.S.find(s => s.fecha === D.fecha);
   // W: en cuantos partidos ya abrieron las lineas de jugadores. La del dia se escoge entre todos, asi que espera a que abran
   const W = D.espera || { con: 0, de: 0, listo: true }, espera = W.de > 0 && !W.listo, van = `van ${W.con} de ${W.de} partidos`;
   const limite = W.limite ? punto(` Si alguno no abre, sale de todos modos ${dLocal(W.limite) === dLocal(Date.now()) ? "hoy" : "el " + fcorta(W.limite)} ${aLas(W.limite)}`) : "";
@@ -404,9 +522,10 @@ function vistaMejor() {
     : ld ? tarjetaPick(ld, "dia") + laAnterior(dias.filter(x => x.fecha < D.fecha).slice(-1)[0])
     : ultDia ? tarjetaPick(ultDia, "dia") + `<p class="nota"><b>La siguiente.</b> ${sigue}</p>`
     : `<section class="tarjeta dia"><div class="ceja"><span>La del día</span><span class="pildora gris">${espera ? "Esperando líneas" : "Hoy no hay"}</span></div><div class="pick">${espera ? "Todavía no abren todas las líneas" : "Ninguna opción cumple hoy"}</div><p class="sub">${sigue} Para ser la del día tiene que entrar entre 65% y 80%, pagar 1.40 o más y no costar más de 4% a la larga. Abajo está lo más cercano y el precio al que sí valdría.</p></section>`;
-  h += `<div class="mini">
-    <div class="cifra"><b class="num">${md.g} de ${md.n}</b><span>la del día · ${md.saldo >= 0 ? "+" : "−"}$${Math.abs(Math.round(md.saldo))}</span></div>
-    <div class="cifra"><b class="num">${mp.g} de ${mp.n}</b><span>el plan · ${mp.saldo >= 0 ? "+" : "−"}$${Math.abs(Math.round(mp.saldo))}</span></div>
+  h += `<div class="mini cuatro">
+    <div class="cifra"><b class="num">${md.g} de ${md.n}</b><span>la del día ${md.saldo >= 0 ? "+" : "−"}$${Math.abs(Math.round(md.saldo))}</span></div>
+    <div class="cifra"><b class="num">${mp.g} de ${mp.n}</b><span>el plan ${mp.saldo >= 0 ? "+" : "−"}$${Math.abs(Math.round(mp.saldo))}</span></div>
+    <div class="cifra"><b class="num">${mg.g} de ${mg.n}</b><span>Géminis ${mg.din >= 0 ? "+" : "−"}$${Math.abs(Math.round(mg.din))}</span></div>
     <div class="cifra"><b class="num">${me.g} de ${me.n}</b><span>⭐ estrellas</span></div></div>`;
   if ((SRV ? !mioCompu() && AV.id !== undefined : !COMPU && !guarda.get("avisos", null)) && !guarda.get("avisos.no", false)) h += `<div class="nota">🔔 Recibe un aviso en tu celular cuando salga la del día.<div class="fila" style="margin-top:6px"><button class="boton" data-ira="historial/avisos">Activar avisos</button><button class="enl" data-avisos="no">Ahora no</button></div></div>`;
   const sm = saldoMio();
@@ -414,15 +533,26 @@ function vistaMejor() {
   // mientras faltan lineas por abrir no se puede decir «hoy no hay»
   const pil = !N ? "Esperando líneas" : espera ? "Por ahora no hay" : "Hoy no hay", falta = !N ? "Todavía no abren las líneas. Si una opción cumple, se anota sola." : espera ? `Por ahora ninguna: ${van} con líneas de jugadores. Si una cumple, se anota sola.` : "";
   h += elite ? tarjetaPick(elite, "elite") : `<section class="tarjeta elite"><div class="ceja"><span>Élite · cuota alta</span><span class="pildora gris">${pil}</span></div><p class="sub" style="margin:8px 0 0">${falta ? falta + " Tiene que pagar 1.70 o más y llegar a 58% según el mercado." : "Ninguna opción de cuota 1.70 o más llega a 58% según el mercado."} Cuenta el precio de tu casa cuando lo hay.</p></section>`;
+  h += gem ? tarjetaGeminis(gem, true) : "";
+  h += vistaValor();
   h += `<h2>El plan · jugadores</h2>`;
   h += plan.length ? `<div class="lista">${plan.map(x => `<button class="renglon" data-abrir="${x.partido}"><span class="t">${esc(x.txt)}</span><span class="num">${cu(x.cuota)}</span><span class="d">${enJuego(x)}${dia(x.inicio)}, ${hora(x.inicio)} · ${pct(x.p)}${falla(x)} · ventaja ${vent(x.ventaja)} · $${x.monto} simulados ${estadoPick(x)}</span></button>`).join("")}</div>`
     : `<p class="vacio">${falta ? falta + " El plan solo toma cuotas de 1.40 a 1.70 que paguen 2% o más sobre lo justo." : "Hoy no hay. El plan solo toma cuotas de 1.40 a 1.70 que paguen 2% o más sobre lo justo, y con el precio de la casa de referencia ninguna lo cumple. Puede cumplirlo tu casa: mira la lista de abajo."}</p>`;
   const ap = hoy.filter(x => x.clase === "apertura");
-  h += `<h2>Apertura · en observación</h2>` + (ap.length ? `<div class="lista">${ap.map(x => `<button class="renglon" data-abrir="${x.partido}"><span class="t">${esc(x.txt)}</span><span class="num">${cu(x.cuota)}</span><span class="d">${enJuego(x)}${dia(x.inicio)}, ${hora(x.inicio)}${falla(x)} · abrió en ${cu(x.abre)} · el modelo ve ${Math.round(x.dif * 100)} puntos más que la apertura · sin dinero ${estadoPick(x)}</span></button>`).join("")}</div>`
-    : `<p class="vacio">Todavía ninguna. Se anotan solas, sin dinero, cuando una línea acaba de abrir (menos de 45 minutos) y el modelo ve de 10 a 20 puntos más que la apertura. Máximo 3 al día.</p>`);
+  h += `<h2>Apertura · en observación</h2>` + (ap.length ? `<div class="lista">${ap.map(filaApertura).join("")}</div>`
+    : `<p class="vacio">Todavía ninguna. Se anotan solas, sin dinero, cuando una línea acaba de abrir y el modelo ve de 10 a 20 puntos más que la apertura.</p>`) + `<div class="fila" style="margin-top:0"><button class="boton" data-mj="apertura">Abrir Apertura</button></div>`;
   if (plan.length || ap.length) h += `<p class="sub">Toca un pick para ver su lectura y anotar si lo tomaste.</p>`;
   h += `<h2>Qué buscar en tu casa</h2><p class="sub">Las más probables ${D.partidos.length && dLocal(D.partidos[0].inicio) !== dLocal(Date.now()) ? "del " + deQue : "de hoy"}. Si tu casa paga el precio de la derecha o más, ahí sí hay ventaja. Toca una para abrirla.</p><div class="lista">${D.cerca.map(c => `<button class="renglon" data-abrir="${c.partido}" data-jug="${c.quien || ""}"><span class="t">${esc(c.txt)}</span><span class="num pos">${cu(c.desde)}+</span><span class="d">${enJuego(c)}entra ${pct(c.p)}${falla(c)} · ${/DraftKings/.test(c.casaDe || "DraftKings") ? "la referencia" : esc(c.casaDe)} paga ${cu(c.cuota)} (${vent(c.ventaja)})</span></button>`).join("") || `<p class="vacio">Sin opciones todavía.</p>`}</div>`;
   return h;
+}
+
+// tu casa paga de mas: lo que 1xBet pagaba arriba de lo justo cuando se leyo (dos veces al dia)
+function vistaValor() {
+  const V = D.valor; if (!V || !V.visto) return "";
+  const L = (V.lista || []).filter(c => new Date(c.inicio) > new Date()), viejo = Date.now() - new Date(V.visto) > 30 * 6e4;
+  return `<h2>Tu casa paga de más</h2>` + (L.length ? `<p class="sub">${viejo ? "Esto pagaba" : "Esto paga"} 1xBet ${aLas(V.visto)}, arriba de lo justo. ${viejo ? "Ya pudo cambiar: c" : "C"}ompruébalo en tu app y no entres por menos del precio de la derecha. 1xBet no tiene permiso vigente en la lista de la Segob.</p>
+    <div class="lista">${L.map(c => `<button class="renglon" data-abrir="${c.partido}" data-jug="${c.quien || ""}"><span class="t">${esc(c.txt)}</span><span class="num pos">${cu(c.desde)}+</span><span class="d">${enJuego(c)}${hora(c.inicio)} · entra ${pct(c.p)}${falla(c)} · 1xBet ${viejo ? "pagaba" : "paga"} <b class="num pos">${cu(c.cuota)}</b> (${vent(c.ventaja)})</span></button>`).join("")}</div>`
+    : `<p class="vacio">1xBet se leyó ${aLas(V.visto)}: de ${plural(V.miradas || 0, "opción", "opciones")}, ninguna ${(V.lista || []).length ? "por jugarse " : ""}pagaba de más.</p>`);
 }
 
 // ESPN dice en que va el partido en ingles: aqui se pasa al español
@@ -440,13 +570,14 @@ function detES(t) {
 const enQueVa = p => p.caido ? detES(p.detalle) === p.detalle ? "Aplazado" : detES(p.detalle) : p.estado === "pre" ? hora(p.inicio) : detES(p.detalle);
 function tarjetaJuego(p) {
   const L = p.linea, m = p.modelo;
-  const mios = PICKS.filter(x => x.partido === p.id && x.fecha === D.fecha), an = mios.find(x => x.clase === "estrella"), st = an || D.estrellas[p.id], dp = mios.find(x => x.clase === "dia");
+  const mios = PICKS.filter(x => x.partido === p.id && x.fecha === D.fecha), an = mios.find(x => x.clase === "estrella"), st = an || D.estrellas[p.id], dp = mios.find(x => x.clase === "dia"), gm = mios.find(x => x.clase === "geminis");
   const fav = L.spread == null ? "" : L.spread < 0 ? `${p.local.abr} ${L.spread}` : L.spread > 0 ? `${p.visita.abr} ${-L.spread}` : "parejo";
   return `<button class="tarjeta" data-abrir="${p.id}" style="text-align:left;width:100%"><div class="juego">
     <div class="eq">${camiseta(p.visita)}<b>${esc(p.visita.corto)}</b><small>${esc(p.visita.record || "")} · visita</small></div>
     <div class="medio"><span class="num">${esc(enQueVa(p))}</span><small>${fav}${L.total ? " · total " + L.total : ""}</small></div>
     <div class="eq">${camiseta(p.local)}<b>${esc(p.local.corto)}</b><small>${esc(p.local.record || "")} · local</small></div></div>
     ${dp ? `<div class="estrella"><b class="pos">La del día</b> · ${esc(dp.txt)} · cuota fija <span class="num">${cu(dp.cuota)}</span>${falla(dp)} ${dp.estado !== "pendiente" ? estadoPick(dp) : ""}</div>` : ""}
+    ${gm ? `<div class="estrella"><b class="vio">Géminis</b> · ${esc(gm.txt)} · cuota fija <span class="num">${cu(gm.cuota)}</span>${falla(gm)} ${gm.estado !== "pendiente" ? estadoPick(gm) : ""}</div>` : ""}
     ${st ? `<div class="estrella">⭐ ${esc(st.txt)} · <span class="num">${pct(st.p)}</span> · ${an ? "cuota fija" : "paga"} <span class="num">${cu(st.cuota)}</span>${falla(st)} ${an && an.estado !== "pendiente" ? estadoPick(an) : ""}</div>` : ""}</button>`;
 }
 
@@ -477,8 +608,8 @@ function picksPartido(p) {
   if (!ps.length) return "";
   return `<section class="tarjeta"><div class="ceja"><span>Picks de este partido</span></div>${ps.map(x => `<div class="pk">
     <div class="pkt"><b>${esc(x.txt)}</b>${estadoPick(x)}</div>
-    <div class="sub">${CLASE[x.clase] || esc(x.clase)} · ${pct(x.p)} a cuota fija ${cu(x.cuota)}${x.clase === "apertura" ? " · sin dinero" : ""}${falla(x)}</div>
-    ${revTxt(x) ? `<div class="nota">${revTxt(x)}</div>` : ""}${lectHtml(x)}${conDinero(x) ? `<div class="nota">${conDinero(x)}</div>` : ""}
+    <div class="sub">${CLASE[x.clase] || esc(x.clase)} · ${pct(x.p)} a cuota fija ${cu(x.cuota)}${x.clase === "apertura" ? " · sin dinero" : x.clase === "geminis" ? ` · la ${x.pata === 2 ? "segunda" : "primera"} de dos, con dinero simulado` : ""}${falla(x)}</div>
+    ${cierreTxt(x) && x.lineaHoy != null ? `<div class="sub">${cierreTxt(x)}</div>` : ""}${revTxt(x) ? `<div class="nota">${revTxt(x)}</div>` : ""}${lectHtml(x)}${conDinero(x) ? `<div class="nota">${conDinero(x)}</div>` : ""}
     ${tomeNota(x)}${tomeBoton(x) ? `<div class="fila">${tomeBoton(x)}</div>` : ""}${tomeForm(x)}</div>`).join("")}</section>`;
 }
 function vistaPartido(p) {
@@ -579,14 +710,16 @@ function misApuestas() {
 function buenos() {
   const bc = E.bc, ord = E.orden, g = {};
   const MER = { ml_local: "ganador", ml_visita: "ganador", sp_local: "hándicap", sp_visita: "hándicap", mas: "total", menos: "total" }, LD = { mas: "más de", menos: "menos de", llega: "N o más" };
+  const vistos = new Set();
   for (const x of PICKS) {
     if ((x.estado !== "gano" && x.estado !== "perdio") || (bc !== "todas" && x.clase !== bc)) continue;
+    if (bc === "todas") { const u = x.fecha + x.partido + x.txt; if (vistos.has(u)) continue; vistos.add(u); }      // la misma apuesta en dos listas cuenta una vez
     const k = x.quien ? (NOM[x.tipo] || x.tipo) + " · " + (LD[x.lado] || x.lado) : "partido · " + (MER[x.lado] || x.lado);
     const f = g[k] || (g[k] = { k, n: 0, g: 0, gan: 0 }); f.n++;
     if (x.estado === "gano") { f.g++; f.gan += x.cuota - 1; } else f.gan -= 1;
   }
   const filas = Object.values(g).sort((a, b) => ord === "n" ? b.n - a.n : ord === "acierto" ? b.g / b.n - a.g / a.n || b.n - a.n : b.gan / b.n - a.gan / a.n || b.n - a.n);
-  const h = `<h2>En qué somos buenos</h2><div class="tabs">${[["todas", "Todos"], ["dia", "La del día"], ["estrella", "⭐ Estrellas"], ["apertura", "Apertura"], ["plan", "El plan"], ["elite", "Élite"]].map(([k, n]) => `<button data-bc="${k}" aria-pressed="${bc === k}">${n}</button>`).join("")}</div>`;
+  const h = `<h2>En qué somos buenos</h2><div class="tabs">${[["todas", "Todos"], ["dia", "La del día"], ["estrella", "⭐ Estrellas"], ["geminis", "Géminis"], ["apertura", "Apertura"], ["plan", "El plan"], ["elite", "Élite"]].map(([k, n]) => `<button data-bc="${k}" aria-pressed="${bc === k}">${n}</button>`).join("")}</div>`;
   if (!filas.length) return h + `<p class="vacio">Se llena con los primeros resultados. Aquí se verá en qué mercados acierta y deja dinero el modelo, y en cuáles no.</p>`;
   return h + `<div class="rueda"><table><thead><tr><th>Mercado</th>${[["n", "Picks"], ["acierto", "Acierto"], ["rinde", "Rinde"]].map(([k, n]) => `<th><button data-orden="${k}" aria-pressed="${ord === k}">${n}${ord === k ? "↓" : ""}</button></th>`).join("")}</tr></thead><tbody>${filas.map(f => `<tr><td>${esc(f.k)}</td><td class="num">${f.n}</td><td class="num">${pct(f.g / f.n)}</td><td class="num ${clsV(f.gan)}">${vent(f.gan / f.n)}</td></tr>`).join("")}</tbody></table></div>
     <p class="sub">Rinde: lo que deja cada $100 a la cuota anotada. Toca Picks, Acierto o Rinde para ordenar. Con menos de 30 picks en un renglón todavía puede ser suerte.</p>`;
@@ -611,29 +744,33 @@ function vistaHistorial() {
     h += misApuestas() + buenos();
     const cl = [["dia", "La del día"], ["elite", "Élite"], ["plan", "El plan"], ["apertura", "Apertura · en observación"], ["estrella", "⭐ Estrellas"]], F = E.hf;
     h += `<h2>Todos los picks</h2><div class="tabs">${[["todos", "Todos"], ["gano", "Entró"], ["perdio", "Falló"], ["pendiente", "Pendientes"]].map(([k, n]) => `<button data-hf="${k}" aria-pressed="${F === k}">${n}</button>`).join("")}</div>`;
+    const cg = cuentaGeminis();
+    h += `<h2>Géminis · ${cg.g} de ${cg.n}${cg.S.length > cg.n ? " · " + plural(cg.S.filter(s => s.e === "pendiente").length, "pendiente", "pendientes") : ""}</h2><div class="fila" style="margin-top:0"><button class="boton" data-mj="geminis">Abrir Géminis</button><button class="boton" data-mj="apertura">Abrir Apertura</button></div>`;
     h += cl.map(([k, n]) => { const m = marcador(k), todos = PICKS.filter(x => x.clase === k).slice().reverse(), r = todos.filter(x => F === "todos" || x.estado === F), ver = E.hn[k] || 10;
-      return `<h2>${n} · ${m.g} de ${m.n}${m.esp ? " · se esperaba " + pct(m.esp) : ""}${m.pend ? " · " + plural(m.pend, "pendiente", "pendientes") : ""}</h2>${F === "todos" ? balance(k) : ""}<div class="lista">${r.slice(0, ver).map(x => `<div class="renglon"><span class="t">${esc(x.txt)}</span>${estadoPick(x)}<span class="d">${fcorta(x.fecha)} · ${enJuego(x)}${pct(x.p)} a cuota ${cu(x.cuota)}${falla(x)}${x.motivo === "aplazado" ? " · no se jugó ese día" : hizo(x)}${x.cierre != null && Math.abs(x.cierre - x.cuota) >= 0.005 ? (!porJugar(x) ? " · cerró en " : precioViejo(x) ? ` · ${aLas(x.cierreVisto)} pagaba ` : " · ahora paga ") + cu(x.cierre) : ""}${tomada(x) ? " · la tomaste a " + cu(tomada(x).cuota) : ""}</span></div>`).join("") || `<p class="vacio">${todos.length ? "Ninguna con ese filtro." : "Todavía ninguna."}</p>`}</div>${r.length > ver ? `<button class="boton" data-hn="${k}">Ver ${Math.min(20, r.length - ver)} más (quedan ${r.length - ver})</button>` : ""}`; }).join("");
+      return `<h2>${n} · ${m.g} de ${m.n}${m.esp ? " · se esperaba " + pct(m.esp) : ""}${m.pend ? " · " + plural(m.pend, "pendiente", "pendientes") : ""}</h2>${F === "todos" ? balance(k) : ""}<div class="lista">${r.slice(0, ver).map(x => `<div class="renglon"><span class="t">${esc(x.txt)}</span>${estadoPick(x)}<span class="d">${fcorta(x.fecha)} · ${enJuego(x)}${pct(x.p)} a cuota ${cu(x.cuota)}${falla(x)}${x.motivo === "aplazado" ? " · no se jugó ese día" : hizo(x)}${precioTxt(x)}${tomada(x) ? " · la tomaste a " + cu(tomada(x).cuota) : ""}</span></div>`).join("") || `<p class="vacio">${todos.length ? "Ninguna con ese filtro." : "Todavía ninguna."}</p>`}</div>${r.length > ver ? `<button class="boton" data-hn="${k}">Ver ${Math.min(20, r.length - ver)} más (quedan ${r.length - ver})</button>` : ""}`; }).join("");
     const cc = PICKS.filter(x => x.cierre != null && new Date(x.inicio) <= new Date()), mejor = cc.filter(x => x.cuota > x.cierre + 0.004).length, peor = cc.filter(x => x.cuota < x.cierre - 0.004).length;
     const term = PICKS.filter(x => x.quien && (x.estado === "gano" || x.estado === "perdio")), fall = term.filter(x => x.estado === "perdio"), pm = fall.filter(x => x.rev === "min").length;
     h += `<h2>Lo aprendido</h2><p class="sub">${!term.length ? "Se llena con el primer pick de jugador terminado." : !fall.length ? `Van ${plural(term.length, "pick de jugador terminado", "picks de jugadores terminados")} y no ha fallado ninguno.` : `Han fallado ${fall.length} de ${plural(term.length, "pick", "picks")} de jugadores: ${pm} por jugar bastante menos de lo esperado y ${fall.length - pm} con sus minutos.`} Cada partido que termina entra al modelo en la siguiente actualización; sus ajustes finos se vuelven a entrenar cada lunes.</p>`;
     h += `<h2>Contra el cierre</h2><p class="sub">${cc.length ? `De ${cc.length} picks ya jugados, en <b class="pos">${mejor}</b> entramos a mejor precio que el del cierre, en <b class="neg">${peor}</b> a peor y en ${cc.length - mejor - peor} igual. Ganarle al cierre seguido es la mejor señal de que hay ventaja de verdad.` : "Se empieza a medir con los picks de hoy: se compara el precio al que entramos contra el último precio antes de empezar el partido."}</p>`;
     // las corridas las pide la compu (cada 20 minutos y al terminar un partido) o el horario de GitHub: lo que importa es que no haya huecos
     const C = COR.map(c => +new Date(c.t)).sort((a, b) => a - b), d1 = Date.now() - 864e5, C24 = C.filter(t => t > d1), hueco = Math.round(Math.max(0, ...[...C24.slice(1), Date.now()].map((t, i) => t - (C24[i] || t))) / 6e4), git = COR.filter(c => c.por === "schedule" && +new Date(c.t) > d1).length;
-    h += `<h2>Puntualidad</h2><p class="sub">${C24.length ? `En las últimas 24 horas hubo ${plural(C24.length, "actualización", "actualizaciones")} y el hueco más largo fue de ${hueco < 120 ? plural(hueco, "minuto", "minutos") : (hueco / 60).toFixed(1) + " horas"}. Las pide tu compu, cada 20 minutos y al terminar cada partido${git ? `; GitHub hizo ${git} por su cuenta` : ""}.` : "No hay ninguna actualización en las últimas 24 horas."}</p>` + vistaGasto();
+    h += `<h2>Puntualidad</h2><p class="sub">${C24.length ? `En las últimas 24 horas hubo ${plural(C24.length, "actualización", "actualizaciones")} y el hueco más largo fue de ${hueco < 120 ? plural(hueco, "minuto", "minutos") : (hueco / 60).toFixed(1) + " horas"}. Las pide tu compu: cada 20 minutos con partidos cerca o líneas por abrir, cada 40 minutos o una hora cuando no hay nada nuevo, y al terminar cada partido${git ? `. GitHub hizo ${git} por su cuenta` : ""}.` : "No hay ninguna actualización en las últimas 24 horas."}</p>` + vistaGasto();
     h += NOV.length ? `<h2>Novedades</h2><div class="lista">${NOV.map(n => `<div class="renglon"><span class="t">${esc(n.t)}</span><span class="d">${n.fecha ? fcorta(n.fecha) + " · " : ""}${esc(n.txt)}</span></div>`).join("")}</div>` : "";
     h += `<p class="sub">Todo es dinero simulado. Cada pick se anota antes del partido con su hora y su cuota, y ya no se cambia.</p>`;
   } else if (E.hist === "avisos") {
     h += vistaAvisos();
   } else if (E.hist === "modelo" && EX) {
-    const q = EX.quien, v = EX.ventaja, J = EX.juegos;
+    const q = EX.quien, v = EX.ventaja, J = EX.juegos, e1 = ENT[ENT.length - 1], ns = E.hn.sem || 3, L = SEM.slice().reverse();
+    h += `<h2>Semana a semana</h2>` + (L.length ? L.slice(0, ns).map(s => `<section class="tarjeta"><div class="ceja" style="color:var(--violeta)"><span>${esc(s.rango)}</span><span class="num ${clsV(s.dinero)}">${dinero(Math.round(s.dinero))}</span></div><ul class="lect">${s.txt.map(t => `<li>${esc(t)}</li>`).join("")}</ul></section>`).join("") + (L.length > ns ? `<button class="boton" data-hn="sem">Ver más semanas (quedan ${L.length - ns})</button>` : "")
+      : `<p class="vacio">El primer resumen sale el lunes en la mañana: cómo le fue a cada tipo de pick, el dinero simulado y qué cambió el modelo.</p>`);
     h += `<section class="tarjeta"><div class="ceja" style="color:var(--violeta)"><span>El examen del modelo</span><span class="sub">${esc(EX.hecho)}</span></div>
       <p>Se ajustó con ${esc(EX.ajuste)} y se examinó con la ${esc(EX.prueba)}, que no había visto: <b>${EX.lineas.toLocaleString("es-MX")} líneas reales de jugadores</b> y ${EX.partidos} partidos.</p>
       <p><b>Resultado: la casa predice mejor que el modelo solo.</b> Por eso BetMind parte del número de la casa y el modelo solo lo mueve un poco (${Math.round(D.pesoModelo.jugadores * 100)}% en jugadores, ${Math.round(D.pesoModelo.partidos * 100)}% en partidos).</p>
-      <table><thead><tr><th>Quién predice</th><th>Error (menos es mejor)</th></tr></thead><tbody><tr><td>La casa, sin su margen</td><td class="num">${q.casa}</td></tr><tr><td>BetMind (casa + 15% modelo)</td><td class="num pos">${q.mezcla15}</td></tr><tr><td>Echar una moneda</td><td class="num">${q.moneda}</td></tr><tr><td>El modelo solo</td><td class="num neg">${q.modelo}</td></tr></tbody></table></section>
+      <table><thead><tr><th>Quién predice</th><th>Error (menos es mejor)</th></tr></thead><tbody><tr><td>La casa, sin su margen</td><td class="num">${q.casa}</td></tr><tr><td>BetMind (la casa, y el modelo la mueve 15%)</td><td class="num pos">${q.mezcla15}</td></tr><tr><td>Echar una moneda</td><td class="num">${q.moneda}</td></tr><tr><td>El modelo solo</td><td class="num neg">${q.modelo}</td></tr></tbody></table></section>
     <section class="tarjeta rueda"><div class="ceja" style="color:var(--violeta)"><span>Entrenamiento automático</span><span class="sub">cada lunes</span></div>
       <p class="sub">El modelo se vuelve a entrenar solo. Aparta los últimos 21 días como juez; solo cambia si los números nuevos predicen mejor esos partidos que no vio.</p>
       ${ENT.length ? `<table><thead><tr><th>Fecha</th><th>Partidos</th><th>Error antes</th><th>Error nuevo</th><th>Resultado</th></tr></thead><tbody>${ENT.slice(-8).reverse().map(e => `<tr><td>${esc(e.fecha.slice(0, 10))}</td><td class="num">${e.partidos}</td><td class="num">${e.actual.jugadores}</td><td class="num">${e.nuevo.jugadores}</td><td>${e.cambio ? '<span class="pildora ok">Mejoró</span>' : '<span class="pildora gris">Se quedó igual</span>'}</td></tr>`).join("")}</tbody></table>
-      <p class="sub">Peso del modelo frente a la casa: ${Math.round(ENT[ENT.length - 1].pesoModelo * 100)}%. Lo aprende solo con las líneas guardadas antes de cada partido: lleva ${ENT[ENT.length - 1].lineasPeso.toLocaleString("es-MX")} de las 1,500 que necesita para empezar a moverlo.</p>` : `<p class="vacio">Todavía no corre el primero.</p>`}</section>
+      <p class="sub">Peso del modelo frente a la casa: ${Math.round(e1.pesoModelo * 100)}%${e1.pesoAntes != null && e1.pesoAntes !== e1.pesoModelo ? ` (la semana pasada, ${Math.round(e1.pesoAntes * 100)}%)` : ""}. Lo aprende cada lunes con todas las líneas de la temporada${e1.diasPeso ? ` (${e1.lineasPeso.toLocaleString("es-MX")}, de ${e1.diasPeso} días)` : ""}${e1.pesoMejor != null ? `; el que mejor habría funcionado es ${Math.round(e1.pesoMejor * 100)}%` : ""}. Se mueve 5 puntos por semana como mucho, y solo si no parece suerte: con pocos días ese número brinca de 0% a 50%.</p>` : `<p class="vacio">Todavía no corre el primero.</p>`}</section>
     <section class="tarjeta rueda"><div class="ceja" style="color:var(--violeta)"><span>Si hubiéramos apostado</span></div>
       <table><thead><tr><th>Forma de apostar</th><th>Apuestas</th><th>Acierto</th><th>Rinde</th></tr></thead><tbody>
       <tr><td>Todo a “más de”, a ciegas</td><td class="num">${EX.ciegas.mas.n}</td><td class="num">${pct(EX.ciegas.mas.acierto)}</td><td class="num neg">${vent(EX.ciegas.mas.rinde)}</td></tr>
@@ -679,14 +816,16 @@ function vistaHistorial() {
       <li><b>Se enfrió.</b> Si el mercado baja 3 puntos o más un pick ya anotado, la tarjeta lo avisa. El pick no se cambia.</li>
       <li><b>El plan.</b> Jugadores, cada uno una sola vez al día. Cuota de ${cu(R.plan.cmin)} a ${cu(R.plan.cmax)} con ${R.plan.ventaja * 100}% de ventaja o más. $${R.plan.monto} simulados, máximo ${R.plan.max} al día.</li>
       <li><b>Élite.</b> Una al día a cuota ${cu(R.elite.cuota)} o más, con ${pct(R.elite.pmin)} o más según el mercado, no según el modelo. Cuenta el precio de tu casa cuando lo hay.</li>
-      <li><b>Apertura (en observación).</b> Sin dinero. Línea que abrió hace menos de ${R.apertura.ventana} minutos donde el modelo ve de ${Math.round(R.apertura.dif * 100)} a ${Math.round(R.apertura.difmax * 100)} puntos más que la apertura, jugadores de ${R.apertura.min}+ minutos, máximo ${R.apertura.max} al día. En 7,679 líneas de esta temporada el mercado se movió hacia el modelo 7 de cada 10 veces; falta ver si eso deja dinero.</li>
+      <li><b>Géminis.</b> Una al día, con dinero simulado: las dos apuestas más probables de la noche, de partidos distintos y en la misma casa, que juntas pagan ${cu((R.geminis || {}).junta || 2)} o más. Tienen que entrar las dos. Tiene su sección en Mejor.</li>
+      <li><b>Apertura (en observación).</b> Sin dinero. Línea que abrió hace menos de ${R.apertura.ventana} minutos donde el modelo ve de ${Math.round(R.apertura.dif * 100)} a ${Math.round(R.apertura.difmax * 100)} puntos más que la apertura, jugadores de ${R.apertura.min}+ minutos. Máximo ${R.apertura.max} al día: primero los “menos de”, y de “más de” caben ${R.apertura.mas ?? R.apertura.max}. Tiene su sección en Mejor.</li>
+      <li><b>Si la casa mueve la línea.</b> El pick se queda como se anotó, y se sigue midiendo con la línea nueva: cuánto valdría hoy la tuya.</li>
       <li><b>El ciclo.</b> Termina el partido, se califica el pick, el modelo suma ese partido y, cuando ya no queda nada del día, empieza a sacar los picks del día siguiente en cuanto abren las líneas. Todo solo.</li>
       <li><b>⭐ Estrellas.</b> La opción más probable de cada partido, cuando ya abrieron sus líneas de jugadores (o 90 minutos antes de que empiece). Son para aprender y llevan su marcador aparte.</li>
       <li><b>Aplazados.</b> Si un partido no se juega ese día, sus picks se anulan y no cuentan, como hace la casa.</li>
-      <li><b>Avisos.</b> Se activan con un toque y salen de tu compu: pick nuevo, en vivo, resultado, alertas y cada actualización de la página. Necesitan que esté prendida.</li>
+      <li><b>Avisos.</b> Se activan con un toque y salen de tu compu: pick nuevo, una hora antes, en vivo, resultado, alertas, la semana y cada actualización de la página. Necesitan que esté prendida.</li>
       <li><b>Tus apuestas.</b> Con “La tomé” anotas tu casa y tu cuota real, y el Historial mide tu dinero aparte. ${COMPU ? "Se guarda en tu compu y sale igual en todos tus celulares; a GitHub no llega." : "Eso se guarda solo en tu celular: la página no lo manda a ningún lado."}</li>
       <li><b>La lectura.</b> Cada pick trae lo que hay que saber: sus últimos partidos, minutos, quién falta y el riesgo principal. Sale de los datos; no cambia el porcentaje.</li>
-      <li><b>1xBet.</b> ${con1 ? "Su precio se lee dos veces al día y solo en ese momento puede decidir un pick. El resto del día se enseña con la hora en que se leyó: compruébalo en tu app antes de apostar." : "Todavía no está conectada: falta guardar en GitHub la llave de OddsPapi. Mientras, usa la calculadora con el precio que veas en tu app."}</li>
+      <li><b>1xBet.</b> ${con1 ? "Su precio se lee dos veces al día: desde las 9 de la mañana y un par de horas antes del primer partido. Si paga 2% o más arriba de lo justo, te avisa. Solo en ese momento puede decidir un pick; el resto del día se enseña con la hora en que se leyó: compruébalo en tu app antes de apostar." : "Todavía no está conectada: falta guardar en GitHub la llave de OddsPapi. Mientras, usa la calculadora con el precio que veas en tu app."}</li>
       <li><b>Cuota fija.</b> Cada pick se anota antes del partido con su hora y su cuota. No se cambia ni se borra, aunque falle.</li>
       <li><b>Minutos seguros.</b> Solo jugadores con 24 o más minutos esperados, al menos 10 partidos en la base y sin estar en duda.</li>
       <li><b>Manda el mercado.</b> El porcentaje parte de lo que cree la casa sin su margen. En jugadores el modelo lo mueve ${Math.round(D.pesoModelo.jugadores * 100)}%; en partidos, ${Math.round(D.pesoModelo.partidos * 100)}%, porque la simulación de 6 temporadas mostró que ahí no aporta.</li>
@@ -754,7 +893,7 @@ function pickVivo(x) {
     }
   }
   const ancho = va == null || !meta ? 0 : Math.min(100, va / (meta * 1.25) * 100);
-  const et = { dia: "La del día", elite: "Élite", plan: "El plan", estrella: "⭐", apertura: "Apertura" }[x.clase];
+  const et = { dia: "La del día", elite: "Élite", plan: "El plan", geminis: "Géminis", estrella: "⭐", apertura: "Apertura" }[x.clase];
   return `<div class="estrella"><b>${et}</b> · ${esc(x.txt)} · <span class="num">${cu(x.cuota)}</span>
     ${va != null ? `<div class="barra2"><i style="width:${ancho}%;${bien === false ? "background:var(--rojo)" : ""}"></i><u style="left:80%"></u></div>` : ""}
     <div class="sub ${bien === true ? "pos" : bien === false ? "neg" : ""}">${txt}</div></div>`;
@@ -776,17 +915,17 @@ function pinta() {
   $("#menu").innerHTML = TABS.map(([k, n, d]) => `<button data-tab="${k}" ${E.tab === k ? 'aria-current="page"' : ""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>${n}</button>`).join("");
   if (!D) return;
   const viejo = (Date.now() - new Date(D.generado)) / 60000, otroDia = dLocal(D.generado) !== dLocal(Date.now());
-  $("#sello").innerHTML = `${viejo > 75 ? `<b class="neg">Datos en pausa desde ${otroDia ? fcorta(D.generado) + ", " : ""}${hora(D.generado)}</b>` : "Actualizado " + hora(D.generado)}${FALLA ? ` · <b class="neg">sin conexión</b>` : ""}${SRV ? " · tu compu" : ""}<br>${plural(D.partidos.length, "partido", "partidos")} · ${plural(D.conteo.opciones, "opción", "opciones")}`;
+  $("#sello").innerHTML = `${viejo > 95 ? `<b class="neg">Datos en pausa desde ${otroDia ? fcorta(D.generado) + ", " : ""}${hora(D.generado)}</b>` : "Actualizado " + hora(D.generado)}${FALLA ? ` · <b class="neg">sin conexión</b>` : ""}${SRV ? " · tu compu" : ""}<br>${plural(D.partidos.length, "partido", "partidos")} · ${plural(D.conteo.opciones, "opción", "opciones")}`;
   $("#vista").innerHTML = { mejor: vistaMejor, partidos: vistaPartidos, jugadores: vistaJugadores, vivo: vistaVivo, historial: vistaHistorial }[E.tab]();
   for (const c of document.querySelectorAll(".tabs")) { const a = c.querySelector("[aria-pressed=true]"); if (a) c.scrollLeft = a.offsetLeft - c.offsetLeft - (c.clientWidth - a.offsetWidth) / 2; }
 }
 // la direccion guarda la pestaña y el partido abierto, para que el boton Atras del celular regrese a donde estabas
 const HIST = [["resumen", "Resumen"], ["avisos", "Avisos"], ["modelo", "Modelo"], ["sim", "Simulación"], ["reglas", "Reglas"], ["cuidado", "Juego responsable"]];
-function ruta() { const h = E.tab === "partidos" && E.partido ? "partidos/" + E.partido : E.tab === "historial" && E.hist !== "resumen" ? "historial/" + E.hist : E.tab; if (location.hash.slice(1) !== h) { try { location.hash = h; } catch { } } }
+function ruta() { const h = E.tab === "mejor" && E.mj !== "dia" ? "mejor/" + E.mj : E.tab === "partidos" && E.partido ? "partidos/" + E.partido : E.tab === "historial" && E.hist !== "resumen" ? "historial/" + E.hist : E.tab; if (location.hash.slice(1) !== h) { try { location.hash = h; } catch { } } }
 function deRuta() {
   const [t, id] = location.hash.slice(1).split("/"); if (!TABS.some(x => x[0] === t)) return false;
-  const par = t === "partidos" ? id || null : null, hist = t !== "historial" ? E.hist : HIST.some(x => x[0] === id) ? id : "resumen";
-  const c = t !== E.tab || par !== (E.partido || null) || hist !== E.hist; E.tab = t; E.partido = par; E.hist = hist; return c;
+  const par = t === "partidos" ? id || null : null, hist = t !== "historial" ? E.hist : HIST.some(x => x[0] === id) ? id : "resumen", mj = t !== "mejor" ? E.mj : MJ.some(x => x[0] === id) ? id : "dia";
+  const c = t !== E.tab || par !== (E.partido || null) || hist !== E.hist || mj !== E.mj; E.tab = t; E.partido = par; E.hist = hist; E.mj = mj; return c;
 }
 async function respaldo(q) {
   const di = t => { const o = $("#resp"); if (o) o.textContent = t; };
@@ -803,7 +942,10 @@ async function respaldo(q) {
 document.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   const d = b.dataset;
-  if (d.tab) { E.tab = d.tab; E.partido = null; }
+  if (d.tab) { E.tab = d.tab; E.partido = null; E.mj = "dia"; }
+  else if (d.mj) { E.tab = "mejor"; E.mj = d.mj; }
+  else if (d.cod === "da") { daCodigo(); return; }
+  else if (d.cod === "copia") { try { navigator.clipboard.writeText(COD.c).then(() => { COD.copiado = true; pinta(); }, () => { }); } catch { } return; }
   else if (d.ira) { const [t, hh] = d.ira.split("/"); E.tab = t; E.partido = null; if (hh) E.hist = hh; }
   else if (d.avisos === "activa") { avisosActiva(); return; }
   else if (d.avisos === "quita") { if (confirm("¿Dejar de recibir avisos en este celular?")) avisosQuita(); return; }
@@ -843,8 +985,9 @@ document.addEventListener("click", e => {
   else if (d.mas) E.mas = E.mas === d.mas ? false : d.mas;
   else return;
   pinta(); ruta();
-  if (d.tab || d.abrir || d.volver || d.ira) scrollTo(0, 0);
+  if (d.tab || d.abrir || d.volver || d.ira || d.mj) scrollTo(0, 0);
   if (d.tab || d.abrir) vivoReloj();
+  if ((d.tab === "historial" || d.hist || d.ira) && SRV && Date.now() - ULT > 5000) deHistorial().then(pintaSiPuede);
   if (d.tome) { const el = document.querySelector(".mq"); el && el.focus(); }
   if (d.abrir && d.jug) setTimeout(() => { const el = document.querySelector(`.jug button[data-jug="${d.jug}"]`); el && el.scrollIntoView({ block: "center" }) }, 30);
 });
@@ -866,13 +1009,28 @@ function versionNueva() {
   try { if (sessionStorage.getItem("bmnba.recarga") === SRV.pagina) return; sessionStorage.setItem("bmnba.recarga", SRV.pagina); if (sessionStorage.getItem("bmnba.recarga") !== SRV.pagina) return; } catch { return; }
   location.reload();
 }
+let REV = "", TODO = 0;      // de que version del repo son los datos que ya tengo, y cuando se bajo todo por ultima vez
+let SRV_FALLO = false;
+const pintaSiPuede = si => { if (si && D && !(document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName))) pinta(); };      // sin estorbar a quien esta escribiendo
+// lo que solo se ve en Historial: los minutos de GitHub y la bitacora de la compu
+async function deHistorial() {
+  const [g, b] = await Promise.all([apiS("GET", "gasto").catch(() => null), apiS("GET", "bitacora").catch(() => null)]); let c = false;
+  if (g && JSON.stringify(g) !== JSON.stringify(GAS)) { GAS = g; c = true; }
+  if (b && JSON.stringify(b) !== JSON.stringify(BIT)) { BIT = b; c = true; }
+  return c && E.tab === "historial";
+}
 async function carga() {
-  const t = "?t=" + Date.now(), j = async f => { try { const r = await fetch(f.includes("/") ? f + t : "datos/" + f + t); if (r.status === 401 && COMPU) location.href = "entrar"; return r.ok ? await r.json() : null } catch { return null } };
+  // «no-cache»: el celular pregunta si el archivo cambio y, si no, usa el que ya tiene (antes bajaba todo cada 5 minutos aunque nada cambiara)
+  const j = async f => { try { const r = await fetch(f.includes("/") ? f : "datos/" + f, { cache: "no-cache" }); if (r.status === 401 && COMPU) location.href = "entrar"; return r.ok ? await r.json() : null } catch { return null } };
   let srvCambio = false;
-  if (COMPU) { try { const y = await apiS("GET", "yo"); if (y && y.servidor) { const antes = !SRV; const lo = z => JSON.stringify([z.push, z.apuestas, z.repo.mala, z.sinSesion]); srvCambio = antes || lo(y) !== lo(SRV); SRV = y; versionNueva(); if (antes || SUBE) subeMias(); if (antes && AV.id !== undefined) compuOtraVez(); } } catch { }
-    if (SRV) { const g = await apiS("GET", "gasto").catch(() => null); if (g && JSON.stringify(g) !== JSON.stringify(GAS)) { GAS = g; if (E.tab === "historial") srvCambio = true; } } }
+  if (COMPU) { try { const y = await apiS("GET", "yo"); if (y && y.servidor) { const antes = !SRV; const lo = z => JSON.stringify([z.push, z.apuestas, z.repo.mala, z.sinSesion]); srvCambio = antes || lo(y) !== lo(SRV); SRV = y; versionNueva(); if (antes || SUBE) subeMias(); if (antes && AV.id !== undefined) compuOtraVez(); } } catch { if (D) SRV_FALLO = true; }
+    if (SRV && (!D || E.tab === "historial")) deHistorial().then(pintaSiPuede);
+    // la compu dice de que version son sus datos: si es la misma que ya tengo, no hay nada que bajar
+    if (D && !FALLA && !SINP && !SRV_FALLO && SRV && SRV.repo && SRV.repo.rev && SRV.repo.rev === REV && Date.now() - TODO < 30 * 6e4) { ULT = Date.now(); pintaSiPuede(srvCambio); return; }
+  }
+  const rev = SRV && SRV.repo && !SRV_FALLO ? SRV.repo.rev : ""; SRV_FALLO = false;
   const [h, p, x, en, co] = await Promise.all([j("hoy.json"), j("picks.json"), j("examen.json"), j("entrenamiento.json"), j("corridas.json")]);
-  const [nc, eu, sim, as, nov, av] = await Promise.all([j("ncaa.json"), j("euroliga.json"), j("simulacion.json"), j("apuestas_sim.json"), j("./novedades.json"), j("avisos.json")]);
+  const [nc, eu, sim, as, nov, av, tem, sem] = await Promise.all([j("ncaa.json"), j("euroliga.json"), j("simulacion.json"), j("apuestas_sim.json"), j("./novedades.json"), j("avisos.json"), j("temporada.json"), j("semanas.json")]);
   ULT = Date.now();
   const otra = () => setTimeout(() => { if ((FALLA || (COMPU && !SRV)) && !document.hidden) carga(); }, 30000);
   if (!h) {       // no llego lo principal: se queda lo ultimo que cargo y se reintenta
@@ -885,9 +1043,11 @@ async function carga() {
   D = h;
   if (p) { PICKS = p; SINP = false; } else if (primera) SINP = true;      // si los picks no llegan, se quedan los que ya estaban
   FALLA = !p;
+  if (h && p) { REV = rev; TODO = Date.now(); }
+  TEM = tem || TEM; SEM = Array.isArray(sem) ? sem : SEM;
   EX = x || EX; ENT = en || ENT; COR = co || COR; NC = nc || NC; EU = eu || EU; SIM = sim || SIM; AS = as || AS; NOV = nov || NOV; AVS = av || AVS;
   if (primera) { limpia(); deRuta(); vivoReloj(); avisosMira(); }
-  if (nuevo && !(document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName))) pinta();
+  pintaSiPuede(nuevo);
   if (FALLA || (COMPU && !SRV)) otra();
 }
 if (AV.soporta) navigator.serviceWorker.addEventListener("message", e => {      // tocaron un aviso con la pagina ya abierta

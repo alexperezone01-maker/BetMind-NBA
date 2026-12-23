@@ -4,14 +4,17 @@
 2) Con todo lo anterior busca los mejores numeros del modelo (memoria, local, descanso, bajas, rival, dispersion).
 3) El juez compara los numeros nuevos contra los actuales en esos 21 dias que ninguno vio.
    Solo si los nuevos predicen mejor se guardan en params.json. Si no, se quedan los actuales.
-4) Con las lineas guardadas antes de cada partido (datos/previas) aprende cuanto pesar al modelo frente a la casa.
+4) Con las lineas que habia antes de cada partido (toda la temporada: datos/props y datos/previas) aprende cuanto pesar al modelo frente a la
+   casa. Se mueve 5 puntos por semana como mucho, y solo si el cambio sale mejor en 8 de cada 10 formas de revolver los dias: con pocos dias
+   ese peso saltaba entre 0% y 50% por pura suerte (medido el 23-dic-2026).
 Deja el registro en web/datos/entrenamiento.json.   Uso:  python entrenar.py [--rapido]
        python entrenar.py --toca     solo dice si falta el de esta semana (el horario de GitHub falla seguido): lo pregunta cada actualizacion
 """
-import json, math, sys, os, glob, datetime as dt
+import json, math, sys, os, glob, random, datetime as dt
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
 from modelo import Modelo, cargar, STATS, valor, nb_logpmf, p_mas
+from seguimiento import calibra
 
 RAIZ = os.path.join(AQUI, "..")
 DIAS_JUEZ = 21
@@ -111,19 +114,34 @@ def buscar(J, base):
     return mejor
 
 
-def peso_modelo(juegos, params):
-    """Con las lineas guardadas ANTES de cada partido: que mezcla casa/modelo predice mejor."""
-    prev = {}
-    for f in glob.glob(os.path.join(RAIZ, "datos", "previas", "*.json")):
-        prev.update(json.load(open(f, encoding="utf-8")))
-    if not prev:
-        return None, 0
-    m = Modelo(params); filas = []
+REJILLA = [i / 20 for i in range(0, 11)]          # de 0% a 50%
+MIN_LINEAS = 5000
+
+
+def lineas_limpias(juegos):
+    """las lineas que habia ANTES de cada partido de esta temporada -> {partido: [lineas]}. De las que se guardan cada dia se usa la ultima foto."""
+    temp, L = juegos[-1].get("temporada"), {}
+    fechas = {j["id"]: j["fecha"] for j in juegos if j.get("temporada") == temp}
+    for f in sorted(glob.glob(os.path.join(RAIZ, "datos", "props", "*.jsonl"))):
+        for l in open(f, encoding="utf-8"):
+            d = json.loads(l)
+            if d["id"] in fechas:
+                L[d["id"]] = [x for x in d.get("props") or [] if x.get("h") and x["h"] < fechas[d["id"]]]
+    for f in sorted(glob.glob(os.path.join(RAIZ, "datos", "previas", "*.json"))):
+        for i, d in json.load(open(f, encoding="utf-8")).items():
+            if i in fechas and d.get("props"):
+                L[i] = d["props"]
+    return L
+
+
+def filas_peso(juegos, params, L):
+    """-> [(dia, prob. del modelo ya calibrada, prob. de la casa sin margen, si paso)]: cada partido visto solo con lo anterior"""
+    m, filas, cal = Modelo(params), [], params.get("cal") or {}
     for j in juegos:
-        if j["id"] in prev:
+        if j["id"] in L:
             pr = m.previa(j)
             real = {p["id"]: p for p in j["jugadores"] if p.get("min")}
-            for x in prev[j["id"]].get("props", []):
+            for x in L[j["id"]]:
                 q = pr["jug"].get(x["a"]); p = real.get(x["a"])
                 if not q or not p or x["t"] not in STATS or not x.get("mas") or not x.get("menos") or x.get("l") is None:
                     continue
@@ -131,17 +149,36 @@ def peso_modelo(juegos, params):
                 if v == x["l"]:
                     continue
                 casa = (1 / x["mas"]) / (1 / x["mas"] + 1 / x["menos"])
-                filas.append((p_mas(q["mu"][x["t"]], params["k"][x["t"]], x["l"]), casa, 1 if v > x["l"] else 0))
+                filas.append((j["fecha"][:10], calibra(x["t"], p_mas(q["mu"][x["t"]], params["k"][x["t"]], x["l"]), cal), casa, 1 if v > x["l"] else 0))
         m.aprender(j)
-    if len(filas) < 1500:
-        return None, len(filas)
-    def ll(w):
-        t = 0.0
-        for pm, c, y in filas:
-            p = min(0.98, max(0.02, c + w * (pm - c))); t -= math.log(p if y else 1 - p)
-        return t / len(filas)
-    w = min((i / 20 for i in range(0, 11)), key=ll)
-    return w, len(filas)
+    return filas
+
+
+def decide_peso(filas, actual):
+    """-> (peso, {"lineas", "dias", "mejor", "seguro"}). mejor: el que mejor habria predicho en toda la muestra; seguro: en cuantas de cada 100 formas
+    de revolver los dias sale mejor dar el paso."""
+    D = {}
+    for d, pm, c, y in filas:
+        t = D.setdefault(d, [0.0] * len(REJILLA))
+        for i, w in enumerate(REJILLA):
+            p = min(0.98, max(0.02, c + w * (pm - c)))
+            t[i] -= math.log(p if y else 1 - p)
+    r = {"lineas": len(filas), "dias": len(D), "mejor": None, "seguro": None}
+    if len(filas) < MIN_LINEAS:
+        return actual, r
+    tot = [sum(t[i] for t in D.values()) for i in range(len(REJILLA))]
+    b = tot.index(min(tot)); a = min(range(len(REJILLA)), key=lambda i: abs(REJILLA[i] - actual))
+    r["mejor"] = REJILLA[b]
+    if a == b:
+        return actual, r
+    s = a + (1 if b > a else -1)
+    dif, rnd = [t[s] - t[a] for t in D.values()], random.Random(7)
+    r["seguro"] = round(sum(sum(rnd.choices(dif, k=len(dif))) < 0 for _ in range(1000)) / 1000, 2)
+    return (REJILLA[s] if r["seguro"] >= 0.8 else actual), r
+
+
+def peso_modelo(juegos, params, actual):
+    return decide_peso(filas_peso(juegos, params, lineas_limpias(juegos)), actual)
 
 
 def main():
@@ -167,17 +204,17 @@ def main():
     cambio = {k: [actual.get(k), nuevo.get(k)] for k in nuevo if k not in ("w_jug", "w_eq", "cal", "k_forma") and actual.get(k) != nuevo.get(k)}
     print("juez  actual:", ja, " nuevo:", jn, " ->", "SE CAMBIA" if mejora else "se queda el actual", flush=True)
     final = nuevo if mejora else dict(actual)
-    w, nlin = peso_modelo(juegos, final)
-    if w is not None:
-        final["w_jug"] = w
+    antes = final.get("w_jug", 0.15)
+    w, rp_ = peso_modelo(juegos, final, antes)
+    final["w_jug"] = w
     json.dump(final, open(rp, "w"), indent=1)
     rr = os.path.join(RAIZ, "web", "datos", "entrenamiento.json")
     reg = json.load(open(rr, encoding="utf-8")) if os.path.exists(rr) else []
     reg.append({"fecha": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "partidos": len(juegos), "ajuste": n_ent, "juez": len(juegos) - n_ent,
                 "lineasJuez": na, "actual": ja, "nuevo": jn, "cambio": bool(mejora and cambio), "queCambio": cambio if mejora else {},
-                "pesoModelo": final.get("w_jug", 0.15), "lineasPeso": nlin})
+                "pesoModelo": w, "pesoAntes": antes, "pesoMejor": rp_["mejor"], "pesoSeguro": rp_["seguro"], "lineasPeso": rp_["lineas"], "diasPeso": rp_["dias"]})
     json.dump(reg[-60:], open(rr, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
-    print("listo. peso del modelo:", final.get("w_jug", 0.15), "lineas limpias guardadas:", nlin)
+    print("listo. peso del modelo:", antes, "->", w, rp_)
 
 
 if __name__ == "__main__":

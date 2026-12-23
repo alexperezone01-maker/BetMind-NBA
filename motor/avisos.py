@@ -1,7 +1,10 @@
 """Que se le avisa al celular en esta actualizacion. Compara lo ya publicado (HEAD) con lo recien calculado y arma la cola:
-   · pick nuevo de la del dia, elite, plan o apertura;
+   · pick nuevo de la del dia, elite, plan, geminis o apertura;
+   · una hora antes del partido: si el pick sigue en pie (el jugador activo) y si el precio todavia conviene;
+   · tu casa paga de mas: lo que 1xBet, recien leida, paga arriba de lo justo;
    · resultado en cuanto se califica, y el cierre del dia cuando ya no queda nada por jugarse (las estrellas van en el cierre);
-   · alertas de un pick con dinero antes de su partido: su jugador pasa a duda o a fuera, o el mercado se enfria.
+   · alertas de un pick con dinero antes de su partido: su jugador pasa a duda o a fuera, o el mercado se enfria;
+   · los lunes, el resumen de la semana (web/datos/semanas.json, que arma motor/semana.py).
 No manda nada. Deja la cola en dos lados:
    · datos/avisos/cola.json, que el servidor de la compu de Alex (servidor/nba.mjs) recoge con su git pull y manda a los celulares
      dados de alta ahi. Guarda los avisos que todavia sirven ("hasta"), para que no se pierdan si la compu estuvo apagada un rato;
@@ -12,12 +15,15 @@ Si algo falla aqui, la actualizacion sigue igual."""
 import base64, datetime as dt, hashlib, json, math, os, re, subprocess, sys, urllib.parse
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(RAIZ, "motor"))
+from geminis import x2, series
 NOMBRES = ("AVISOS", "AVISOS_2", "AVISOS_3")
 SERVICIOS = (r"fcm\.googleapis\.com", r"updates\.push\.services\.mozilla\.com", r"(?:[a-z0-9-]+\.)*push\.apple\.com", r"(?:[a-z0-9-]+\.)*notify\.windows\.com")
-DINERO = ("dia", "elite", "plan")                    # clases que se apuestan: de estas tambien se mandan alertas
-AVISA = ("dia", "elite", "plan", "apertura")         # clases que se avisan en cuanto salen y en cuanto se califican
-ROTULO = {"dia": "La del día", "elite": "Élite", "plan": "El plan", "apertura": "Apertura", "estrella": "Estrellas"}
-ORDEN = {"dia": 0, "elite": 1, "plan": 2, "apertura": 3, "estrella": 4}
+DINERO = ("dia", "elite", "plan", "geminis")         # clases que se apuestan (o se simulan como si se apostaran): de estas tambien se mandan alertas
+AVISA = ("dia", "elite", "plan", "apertura")         # clases que se avisan en cuanto salen y en cuanto se califican (Geminis va aparte: son dos en una)
+ROTULO = {"dia": "La del día", "elite": "Élite", "plan": "El plan", "geminis": "Géminis", "apertura": "Apertura", "estrella": "Estrellas"}
+ORDEN = {"dia": 0, "elite": 1, "plan": 2, "geminis": 3, "apertura": 4, "estrella": 5}
+MONTO_X2 = 100                                       # dinero simulado de cada Geminis
 MX = dt.timezone(dt.timedelta(hours=-6))             # centro de Mexico: sin horario de verano
 
 
@@ -103,6 +109,12 @@ def cu(c):
     return f"{c:.2f}"
 
 
+def movida(x):
+    """la linea que tiene ahora la casa, vista desde el lado del pick (el handicap se guarda como el del local)"""
+    v = x["lineaHoy"]
+    return f"{-v if x.get('lado') == 'sp_visita' else v:+g}" if str(x.get("lado")).startswith("sp_") else num(v)
+
+
 def pct(p):
     return f"{math.floor(p * 100 + 0.5)}%"
 
@@ -156,6 +168,12 @@ def avisos_nuevos(nuevos, lecturas, ahora):
         if r:
             c.append(r)
         out.append({"t": f'{ROTULO[x["clase"]]} · {x["txt"]}', "c": "\n".join(c), "tag": f'nuevo-{x["fecha"]}-{x["clase"]}', "url": "./#mejor", "urgente": True, "ttl": ttl_hasta(x["inicio"], ahora), "hasta": x["inicio"]})
+    for f, P in series(nuevos).items():
+        if len(P) == 2:
+            c = [f'{x["txt"]} · {cu(x["cuota"])}{" · " + fallacon(x) if fallacon(x) else ""} · {pct(x["p"])} · {donde(x)}' for x in P]
+            c.append(f'Tienen que entrar las dos: {pct(P[0]["p"] * P[1]["p"])}. Es simulada: ${MONTO_X2} serían ${round(MONTO_X2 * P[0]["cuota"] * P[1]["cuota"])}.')
+            out.append({"t": f'Géminis · dos que juntas pagan {cu(P[0].get("juntas") or P[0]["cuota"] * P[1]["cuota"])}', "c": "\n".join(c), "tag": f"nuevo-{f}-geminis", "url": "./#mejor/geminis", "urgente": True,
+                        "ttl": ttl_hasta(P[0]["inicio"], ahora), "hasta": P[0]["inicio"]})
     otros = sorted((x for x in nuevos if x["clase"] in ("plan", "apertura")), key=lambda x: ORDEN[x["clase"]])
     if otros:
         clases = sorted({x["clase"] for x in otros}, key=ORDEN.get)
@@ -173,7 +191,7 @@ def avisos_nuevos(nuevos, lecturas, ahora):
             c = [(ROTULO[x["clase"]] + ": " if len(clases) > 1 else "") + x["txt"] + " · " + detalle(x) for x in otros]
         if "apertura" in clases:
             c.append("Apertura va sin dinero: es de observación.")
-        out.append({"t": t, "c": "\n".join(c), "tag": f'nuevo-{otros[0]["fecha"]}-otros-{otros[0]["sello"]}', "url": "./#mejor", "urgente": True, "ttl": ttl_hasta(min(x["inicio"] for x in otros), ahora), "hasta": max(x["inicio"] for x in otros)})
+        out.append({"t": t, "c": "\n".join(c), "tag": f'nuevo-{otros[0]["fecha"]}-otros-{otros[0]["sello"]}', "url": "./#mejor/apertura" if clases == ["apertura"] else "./#mejor", "urgente": True, "ttl": ttl_hasta(min(x["inicio"] for x in otros), ahora), "hasta": max(x["inicio"] for x in otros)})
     return out
 
 
@@ -191,8 +209,10 @@ def avisos_resultados(cal, reg, ahora):
     out, hasta = [], (ahora + dt.timedelta(hours=12)).strftime("%Y-%m-%dT%H:%MZ")
     for f in sorted({x["fecha"] for x in cal}):
         hoy_cal = [x for x in cal if x["fecha"] == f]
-        delf = [x for x in reg if x["fecha"] == f]
-        cierre = not any(x["estado"] == "pendiente" for x in delf)
+        delf = [x for x in reg if x["fecha"] == f and x["clase"] != "geminis"]
+        G = series(x for x in reg if x["fecha"] == f).get(f) or []
+        eg, paga = x2(G) if G else (None, None)
+        cierre = not any(x["estado"] == "pendiente" for x in reg if x["fecha"] == f)
         imp = sorted((x for x in hoy_cal if x["clase"] in AVISA), key=lambda x: ORDEN[x["clase"]])
         if not imp and not cierre:
             continue                                 # solo estrellas: esperan al cierre
@@ -222,13 +242,130 @@ def avisos_resultados(cal, reg, ahora):
                 r = [x for x in delf if x["clase"] == k and x["estado"] in ("gano", "perdio")]
                 if r:
                     partes.append(f'{ROTULO[k]} {sum(x["estado"] == "gano" for x in r)} de {len(r)}')
+            if eg in ("gano", "perdio"):
+                partes.append("Géminis " + ("entró" if eg == "gano" else "falló"))
             if partes:
                 c.append(" · ".join(partes) + ".")
             con = [x for x in res if x.get("monto")]
-            if con:
-                c.append("Dinero simulado del día: " + dinero(sum((x["cuota"] - 1) * x["monto"] if x["estado"] == "gano" else -x["monto"] for x in con)) + ".")
+            if con or eg in ("gano", "perdio"):
+                c.append("Dinero simulado del día: " + dinero(sum((x["cuota"] - 1) * x["monto"] if x["estado"] == "gano" else -x["monto"] for x in con) + (MONTO_X2 * (paga - 1) if eg in ("gano", "perdio") else 0)) + ".")
         out.append({"t": t, "c": "\n".join(c[:9]), "tag": f"res-{f}", "url": "./#mejor" if d or cierre else "./#historial", "urgente": False, "ttl": 12 * 3600, "hasta": hasta})
     return out
+
+
+def avisos_geminis(reg, antes, ahora):
+    """como quedo la Geminis del dia: se avisa una vez, en cuanto se decide (falla una, o ya se jugaron las dos)"""
+    out, hasta = [], (ahora + dt.timedelta(hours=12)).strftime("%Y-%m-%dT%H:%MZ")
+    for f, P in series(reg).items():
+        e, paga = x2(P)
+        previo = [antes.get(clave(x)) for x in P]
+        if len(P) != 2 or e == "pendiente" or any(p is None for p in previo) or x2(previo)[0] != "pendiente" or f < (ahora - dt.timedelta(days=4)).strftime("%Y-%m-%d"):
+            continue
+        malas, nulas = [x for x in P if x["estado"] == "perdio"], [x for x in P if x["estado"] == "nula"]
+        c = [linea_res(x) if x["estado"] != "pendiente" else f'⏳ {x["txt"]} · falta jugarse' for x in P]
+        if e == "gano":
+            t = "✅ Géminis: entraron las dos" if not nulas else "✅ Géminis: entró la que quedaba"
+            c.append((f"La otra no cuenta, así que paga {cu(paga)}. " if nulas else "") + f"${MONTO_X2} simulados quedaron en ${round(MONTO_X2 * paga)}.")
+        elif e == "perdio":
+            t = "❌ Géminis falló por una" if len(malas) == 1 else "❌ Géminis: fallaron las dos"
+            c.append(f"−${MONTO_X2} simulados.")
+        else:
+            t = "➖ Géminis no cuenta: se anularon las dos"
+        todas = [x2(q)[0] for q in series(reg).values()]
+        n = sum(q in ("gano", "perdio") for q in todas)
+        if n:
+            c.append(f'Géminis lleva {todas.count("gano")} de {n}.')
+        out.append({"t": t, "c": "\n".join(c), "tag": f"gem-{f}", "url": "./#mejor/geminis", "urgente": False, "ttl": 12 * 3600, "hasta": hasta})
+    return out
+
+
+# ---- una hora antes: ¿sigue en pie?
+def avisos_previa(reg, hoy, ahora, ya=()):
+    """para los picks que se apuestan, la primera vuelta que cae a 75 minutos o menos de su partido. ya: los rotulos que ya salieron (la cola guardada)"""
+    out, P_ = [], {p["id"]: p for p in (hoy or {}).get("partidos") or []}
+    toca = []
+    for x in sorted((x for x in reg if x["clase"] in DINERO and x["estado"] == "pendiente"), key=lambda x: (ORDEN[x["clase"]], x.get("pata") or 0)):
+        m = (t_iso(x["inicio"]) - ahora).total_seconds() / 60
+        p = P_.get(x["partido"])
+        if 8 <= m <= 75 and p and p.get("estado") == "pre" and not p.get("caido") and x.get("sello") != hoy.get("generado"):      # lo que acaba de salir en esta vuelta ya se aviso
+            toca.append((x, p, m))
+    grupos = {}
+    for x, p, m in toca:                             # la del dia va sola; lo demas que empieza a la misma hora, junto
+        grupos.setdefault((x["fecha"], "dia" if x["clase"] == "dia" else "otros", x["inicio"]), []).append((x, p))
+    for (f, cual, ini), L in grupos.items():
+        tag = f"previa-{f}-{cual}-{ini[11:16]}"
+        if tag in ya:
+            continue
+        c, mal, duda = [], 0, 0
+        m = (t_iso(ini) - ahora).total_seconds() / 60
+        cuando = "En una hora" if m >= 50 else f"En {round(m / 5) * 5} minutos"
+        rot = lambda x: ROTULO[x["clase"]] + (f', la {"segunda" if x.get("pata") == 2 else "primera"}' if x["clase"] == "geminis" else "")
+        for x, p in L:
+            b = next((b for b in p.get("bajas") or [] if b["id"] == x.get("quien")), None)
+            j = next((j for j in p.get("jugadores") or [] if j["id"] == x.get("quien")), None)
+            fuera, en_duda = bool(b) and b.get("estado") == "Out", (bool(b) and b.get("estado") != "Out") or bool(j and j.get("duda"))
+            nom = x["txt"].split(":")[0]
+            pa = x.get("cierreP") if x.get("cierreP") is not None else x["casa"]
+            viva = min(x["p"], x["p"] + pa - x["casa"])                     # la misma cuenta que la pagina: si el mercado baja, baja; si sube, se queda
+            quien_paga = (x.get("casaDe") or "DraftKings").replace(" (referencia)", "")
+            fresco = bool(x.get("cierreVisto")) and (ahora - t_iso(x["cierreVisto"])).total_seconds() <= 45 * 60
+            if fuera:
+                mal += 1
+                c.append(f"{nom} no juega: no la metas. Si no juega, el pick se anula.")
+                continue
+            if en_duda:
+                duda += 1
+                c.append(f"{nom} sigue en duda{': ' + b['es'].rstrip('.') if b and b.get('es') else ''}. Espera a que confirmen que juega.")
+            t = (rot(x) + ": " + x["txt"] + ". ") if cual == "otros" else ""
+            if x.get("quien") and not en_duda:
+                t += "No está en la lista de bajas. "
+            d = pa - x["casa"]
+            t += f"El mercado le da {pct(pa)}" + (f" (era {pct(x['casa'])})" if abs(d) >= 0.0095 else ", igual que cuando se anotó") + "."
+            if x.get("lineaHoy") is not None:
+                t += f" La casa ya movió la línea a {movida(x)}."
+            elif fresco and x.get("cierre") and not x.get("est"):
+                t += f" {quien_paga} paga {cu(x['cierre'])}."
+            o = x.get("otra")
+            if o and o.get("cuota") and (ahora - t_iso(o["visto"])).total_seconds() <= 3 * 3600:
+                t += f' {o["casa"]} pagaba {cu(o["cuota"])} {alas(o["visto"])}.'
+            if x["clase"] != "geminis":
+                t += f" Con dinero, solo desde {cu(pide(viva))}."
+            c.append(t)
+        if len(L) == 1 and mal:
+            tit = f'No juega · {L[0][0]["txt"]}'
+        elif cual == "dia":
+            tit = ("Ojo, está en duda" if duda else cuando) + " · " + L[0][0]["txt"]
+        elif len(L) == 1:
+            tit = ("Ojo, está en duda" if duda else cuando) + " · " + rot(L[0][0])
+        else:
+            tit = f"{cuando} · {len(L)} picks"
+        out.append({"t": tit, "c": "\n".join(c), "tag": tag, "url": "./#mejor" if cual == "dia" else "./#partidos/" + L[0][0]["partido"], "urgente": True, "ttl": ttl_hasta(ini, ahora), "hasta": ini})
+    return out
+
+
+# ---- tu casa paga de mas
+def avisos_valor(hoy, ahora):
+    V = (hoy or {}).get("valor") or {}
+    L = [c for c in V.get("lista") or [] if t_iso(c["inicio"]) > ahora]
+    if not L or not V.get("visto") or (ahora - t_iso(V["visto"])).total_seconds() > 12 * 60:       # solo en la vuelta en que se leyo
+        return []
+    c = [f'{x["txt"]} · paga {cu(x["cuota"])}, vale desde {cu(pide(x["p"]))}{" · " + fallacon(x) if fallacon(x) else ""} · {pct(x["p"])} · {donde(x)}' for x in L[:4]]
+    if len(L) > 4:
+        c.append(f"Y {len(L) - 4} más en la página.")
+    c.append(f"Precio de {alas(V['visto'])[2:]}: compruébalo en tu app antes. 1xBet no tiene permiso vigente en la lista de la Segob.")
+    fin = max(x["inicio"] for x in L)
+    return [{"t": "1xBet paga de más en " + ("una opción" if len(L) == 1 else f"{len(L)} opciones"), "c": "\n".join(c), "tag": "valor-" + V["visto"], "url": "./#mejor", "urgente": True, "ttl": min(3 * 3600, ttl_hasta(fin, ahora)),
+             "hasta": min(fin, (ahora + dt.timedelta(hours=3)).strftime("%Y-%m-%dT%H:%MZ"))}]
+
+
+# ---- los lunes: la semana
+def avisos_semana(semanas, viejas, ahora):
+    if not semanas or not isinstance(semanas, list):
+        return []
+    s = semanas[-1]
+    if any(v.get("hasta") == s["hasta"] for v in viejas or []) or not s.get("txt"):
+        return []
+    return [{"t": s["t"], "c": "\n".join(s["txt"]), "tag": "semana-" + s["hasta"], "url": "./#historial/modelo", "urgente": False, "ttl": 24 * 3600, "hasta": (ahora + dt.timedelta(hours=36)).strftime("%Y-%m-%dT%H:%MZ")}]
 
 
 # ---- alertas de un pick con dinero antes de su partido
@@ -241,10 +378,10 @@ def avisos_alertas(reg, viejo_reg, hoy, viejo_hoy, ahora):
     out, B, B0 = [], _bajas(hoy), _bajas(viejo_hoy)
     antes = {clave(x): x for x in viejo_reg}
     nivel = lambda b: 0 if not b else 2 if b.get("estado") == "Out" else 1
-    for x in reg:
-        if x["clase"] not in DINERO or x["estado"] != "pendiente" or clave(x) not in antes or t_iso(x["inicio"]) <= ahora:
+    for x in sorted((x for x in reg if x["clase"] in DINERO), key=lambda x: ORDEN[x["clase"]]):
+        if x["estado"] != "pendiente" or clave(x) not in antes or t_iso(x["inicio"]) <= ahora:
             continue
-        rot = {"dia": "la del día", "elite": "la Élite", "plan": "el plan"}[x["clase"]]
+        rot = {"dia": "la del día", "elite": "la Élite", "plan": "el plan", "geminis": "Géminis"}[x["clase"]]
         Rot = rot[0].upper() + rot[1:]
         cuando = donde(x)
         cuando = cuando[0].upper() + cuando[1:]
@@ -263,25 +400,29 @@ def avisos_alertas(reg, viejo_reg, hoy, viejo_hoy, ahora):
                 a = (f"{nom} pasa de fuera a duda", f"{Rot}: {x['txt']}. {cuando}")
             elif n == 0 and n0 > 0:
                 a = (f"{nom} ya no aparece en las bajas", f"{Rot} sigue en pie: {x['txt']}. {cuando}")
-            if a:
-                out.append({"t": a[0], "c": a[1], "tag": f'baja-{x["partido"]}-{x["quien"]}', "url": f'./#partidos/{x["partido"]}', "urgente": True, "ttl": ttl, "hasta": x["inicio"]})
+            tag = f'baja-{x["partido"]}-{x["quien"]}'
+            if a and not any(o["tag"] == tag for o in out):      # si el mismo jugador esta en dos, avisa una vez: la de la mas importante
+                out.append({"t": a[0], "c": a[1], "tag": tag, "url": f'./#partidos/{x["partido"]}', "urgente": True, "ttl": ttl, "hasta": x["inicio"]})
         if frio(x, ahora) and not frio(antes[clave(x)], ahora):
             c = f'El mercado le daba {pct(x["casa"])} y ahora {pct(x["cierreP"])}.'
-            if x.get("cierre"):
+            if x.get("lineaHoy") is not None:
+                c += f' La casa ya movió la línea a {movida(x)}.'
+            elif x.get("cierre") and not x.get("est"):
                 c += f' Ya paga {cu(x["cierre"])}; se anotó a {cu(x["cuota"])}.'
             out.append({"t": f'{Rot} se enfrió · {x["txt"]}', "c": c + f" {cuando}", "tag": "frio-" + hashlib.sha256(clave(x).encode()).hexdigest()[:12], "url": "./#mejor", "urgente": True, "ttl": ttl, "hasta": x["inicio"]})
     return out
 
 
 # ---- todo junto
-def cola(reg, viejo_reg, hoy, viejo_hoy, ahora):
-    """los avisos de esta actualizacion (sin los saludos). viejo_reg = lo ya publicado"""
+def cola(reg, viejo_reg, hoy, viejo_hoy, ahora, ya=(), semanas=None, viejas=None):
+    """los avisos de esta actualizacion (sin los saludos). viejo_reg = lo ya publicado; ya = los rotulos de la cola guardada"""
     antes = {clave(x): x for x in viejo_reg}
     limite = (ahora - dt.timedelta(days=4)).strftime("%Y-%m-%d")
     nuevos = [x for x in reg if clave(x) not in antes and x["estado"] == "pendiente" and x.get("sello") == hoy.get("generado") and t_iso(x["inicio"]) > ahora]
     cal = [x for x in reg if x["estado"] in ("gano", "perdio", "nula") and antes.get(clave(x), {}).get("estado") == "pendiente" and x["fecha"] >= limite]
     A = []
-    for parte in (lambda: avisos_nuevos(nuevos, hoy.get("lecturas") or {}, ahora), lambda: avisos_alertas(reg, viejo_reg, hoy, viejo_hoy, ahora), lambda: avisos_resultados(cal, reg, ahora)):
+    for parte in (lambda: avisos_nuevos(nuevos, hoy.get("lecturas") or {}, ahora), lambda: avisos_valor(hoy, ahora), lambda: avisos_alertas(reg, viejo_reg, hoy, viejo_hoy, ahora), lambda: avisos_previa(reg, hoy, ahora, ya),
+                  lambda: avisos_geminis(reg, antes, ahora), lambda: avisos_resultados(cal, reg, ahora), lambda: avisos_semana(semanas, viejas, ahora)):
         try:
             A += parte()
         except Exception as e:                       # si una parte falla, las otras salen igual
@@ -348,7 +489,8 @@ def main(env=os.environ, ahora=None):
     if reg is None or hoy is None or viejo_reg is None:
         print("avisos: no hay con que comparar")
     else:
-        C = cola(reg, viejo_reg, hoy, _git("web/datos/hoy.json"), ahora)[:12]
+        ya = {a.get("tag") for a in (_lee("datos/avisos/cola.json") or {}).get("avisos") or []}
+        C = cola(reg, viejo_reg, hoy, _git("web/datos/hoy.json"), ahora, ya, _lee("web/datos/semanas.json"), _git("web/datos/semanas.json"))[:12]
     for a in C:
         print("aviso:", a["tag"], "|", a["t"])
     try:

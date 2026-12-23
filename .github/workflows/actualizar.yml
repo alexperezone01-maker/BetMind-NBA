@@ -8,6 +8,10 @@ on:
         description: "Mandar un aviso de prueba a los celulares"
         type: boolean
         default: false
+      forzar:
+        description: "Actualizar aunque no haya nada nuevo que mirar"
+        type: boolean
+        default: false
 permissions:
   contents: write
   pages: write
@@ -21,19 +25,33 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
+      toca: ${{ steps.toca.outputs.si }}
       cola: ${{ steps.avisos.outputs.cola }}      # los avisos de esta corrida (texto publico: lo mismo que sale en la pagina)
     steps:
       - uses: actions/checkout@v4
+      # La compu de Alex pide una vuelta cada 20 minutos. Con partidos cerca, picks por calificar o lineas por abrir se hacen todas; si no hay
+      # nada nuevo que mirar, cada 40 minutos de dia y cada hora de noche (motor/seguimiento.py, hace_falta). Las demas terminan aqui, sin guardar nada.
+      - name: Hay algo nuevo que mirar
+        id: toca
+        run: |
+          SI=$(python3 -I motor/actualizar.py --toca || echo si)
+          if [ "$FORZAR" = "true" ] || [ "$PRUEBA" = "true" ] || [ "$SI" != "no" ]; then echo "si=si" >> "$GITHUB_OUTPUT"; else echo "si=no" >> "$GITHUB_OUTPUT"; fi
+        env:
+          FORZAR: ${{ inputs.forzar }}
+          PRUEBA: ${{ inputs.prueba }}
       - uses: actions/setup-python@v5
+        if: ${{ steps.toca.outputs.si == 'si' }}
         with:
           python-version: "3.12"
       - name: Precios de 1xBet ya leidos (fuera del repo, que es publico)
+        if: ${{ steps.toca.outputs.si == 'si' }}
         uses: actions/cache@v4
         with:
           path: .x1
           key: x1-${{ github.run_id }}
           restore-keys: x1-
       - name: Como le fue al ultimo aviso de cada celular (fuera del repo)
+        if: ${{ steps.toca.outputs.si == 'si' }}
         continue-on-error: true
         uses: actions/cache/restore@v4
         with:
@@ -41,13 +59,16 @@ jobs:
           key: avisos-${{ github.run_id }}
           restore-keys: avisos-
       - name: Bajar resultados, calificar y calcular hoy
+        if: ${{ steps.toca.outputs.si == 'si' }}
         env:
           ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
         run: python -I motor/actualizar.py
       - name: Pruebas antes de publicar
+        if: ${{ steps.toca.outputs.si == 'si' }}
         run: python -I motor/pruebas.py
       - name: Que avisar al celular (solo lo arma; se manda al final, con la pagina ya publicada)
         id: avisos
+        if: ${{ steps.toca.outputs.si == 'si' }}
         continue-on-error: true
         env:
           AVISOS: ${{ secrets.AVISOS }}
@@ -56,6 +77,7 @@ jobs:
           PRUEBA: ${{ inputs.prueba }}
         run: python -I motor/avisos.py
       - name: Guardar
+        if: ${{ steps.toca.outputs.si == 'si' }}
         run: |
           git config user.name "BetMind NBA"
           git config user.email "actions@users.noreply.github.com"
@@ -65,6 +87,7 @@ jobs:
       # El horario de GitHub falla seguido (del 22 al 23 de diciembre cumplio 2 de 40). Si el entrenamiento del lunes no corrio, lo pide la
       # primera actualizacion que lo note. Dos intentos como mucho por semana: si falla, no estorba a las demas.
       - name: Entrenamiento de la semana
+        if: ${{ steps.toca.outputs.si == 'si' }}
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -77,13 +100,13 @@ jobs:
       # La pagina publica esta cerrada: la pagina vive en la compu (servidor/nba.mjs), que baja web/ con su git pull.
       # Para volver a publicarla en GitHub: variable del repo PAGINA_PUBLICA = si (Settings, Secrets and variables, Actions, Variables).
       - name: Preparar pagina publica (solo si esta abierta)
-        if: ${{ !github.event.repository.private && vars.PAGINA_PUBLICA == 'si' }}
+        if: ${{ steps.toca.outputs.si == 'si' && !github.event.repository.private && vars.PAGINA_PUBLICA == 'si' }}
         uses: actions/upload-pages-artifact@v3
         with:
           path: web
   pagina:
     needs: actualizar
-    if: ${{ !github.event.repository.private && vars.PAGINA_PUBLICA == 'si' }}
+    if: ${{ needs.actualizar.outputs.toca == 'si' && !github.event.repository.private && vars.PAGINA_PUBLICA == 'si' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages

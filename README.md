@@ -4,11 +4,14 @@ Análisis personal de apuestas de la NBA con dinero simulado. Funciona solo: no 
 
 - `motor/actualizar.py` — el único comando. Baja los partidos terminados, califica los picks (los de un partido aplazado o cancelado se anulan) y calcula los de hoy.
 - `motor/hoy.py` — los partidos del día y sus picks. La del día espera a que abran las líneas de jugadores de todos los partidos (o a 3 horas antes del primero) y cada estrella a las del suyo (o a 90 minutos antes). Al empezar un partido su pronóstico se queda como estaba.
+- `motor/seguimiento.py` — cuánto vale hoy un pick ya anotado, aunque la casa haya movido su línea (se calcula con la línea nueva), y cada cuánto vale la pena actualizar.
+- `motor/geminis.py` — Géminis: las dos apuestas más probables de la noche, de partidos distintos y de la misma casa, que juntas pagan 2.00 o más. Una al día, con dinero simulado. Cada una se anota como un pick (`pata` 1 y 2) y lo que cuenta es cómo quedan las dos.
+- `motor/semana.py` — el resumen de cada lunes (`web/datos/semanas.json`). `motor/prueba_temporada.py` — Apertura y Géminis puestas a prueba con lo que va de la temporada (`web/datos/temporada.json`); corre después del entrenamiento.
 - `motor/aperturas.py` — desde cuándo está abierta cada línea. Se mira en cada vuelta y, cuando el día va terminando, también la del siguiente día con partidos: así Apertura solo toma líneas que de verdad acaban de abrir.
 - `motor/modelo.py` + `motor/params.json` — el modelo. Aprende de cada partido nuevo al reconstruirse.
-- `motor/entrenar.py` — se reentrena solo cada lunes; un juez (últimos 21 días) decide si los números nuevos se quedan. Lo corre el horario de GitHub y, si falla, lo pide la primera actualización que note que falta el de la semana. `motor/examen.py` — lo examina contra las líneas reales.
+- `motor/entrenar.py` — se reentrena solo cada lunes; un juez (últimos 21 días) decide si los números nuevos se quedan. Cuánto pesa el modelo frente a la casa se decide con todas las líneas de la temporada (`datos/props` y `datos/previas`), 5 puntos por semana como mucho y solo si no parece suerte. Lo corre el horario de GitHub y, si falla, lo pide la primera actualización que note que falta el de la semana. `motor/examen.py` — lo examina contra las líneas reales.
 - `web/` — la página. Lee `web/datos/*.json`. Vive en la compu (más abajo); la dirección pública de GitHub está cerrada.
-- `.github/workflows/actualizar.yml` — lo corre cada 20 minutos; `entrenar.yml` entrena cada lunes.
+- `.github/workflows/actualizar.yml` — la compu lo pide cada 20 minutos. Con partidos cerca, picks por calificar o líneas por abrir se hacen todas las vueltas; si no hay nada nuevo que mirar, cada 40 minutos de día y cada hora de noche: las demás terminan en su primer paso, sin guardar nada (`motor/actualizar.py --toca`). Para que corra siempre: `-f forzar=true`. `entrenar.yml` entrena cada lunes.
 - `.github/workflows/cerrar-pagina.yml` y `cerrada/` — lo que cerró la página pública: deja ahí una página vacía. La actualización solo vuelve a publicar `web/` si existe la variable del repo `PAGINA_PUBLICA` con el valor `si`. El repo sigue siendo público: el código y los datos se pueden leer aquí.
 
 Solo necesita Python 3.12 o más, sin instalar nada: `python -I motor/actualizar.py`
@@ -19,15 +22,15 @@ Solo necesita Python 3.12 o más, sin instalar nada: `python -I motor/actualizar
 2. Subirlo a `main`. En un minuto y medio la compu lo baja sola. Si trae un programa nuevo del servidor lo prueba aparte antes de ponerlo (`node servidor/nba.mjs --ensayo`); si no pasa, sigue el que estaba y se avisa.
 3. Ya puesta, llega un aviso al celular con ese título y ese texto (una vez), y la página abierta se recarga sola.
 
-Los cambios de `web/datos` y `datos` que sube el motor cada 20 minutos no avisan.
+Los cambios de `web/datos` y `datos` que sube el motor no avisan. Para que el motor nuevo corra ya, sin esperar su turno: `gh workflow run actualizar.yml -f forzar=true`.
 
 ## Lo opcional (secretos del repo, en Settings → Secrets and variables → Actions)
 
 Sin ellos todo sigue funcionando; solo se apaga esa parte.
 
-- `ODDSPAPI_KEY` — precios de 1xBet (`motor/oddspapi_x1.py`), 2 consultas al día como mucho. El precio de 1xBet solo decide un pick en la corrida en que se acaba de leer; después se enseña con su hora.
+- `ODDSPAPI_KEY` — precios de 1xBet (`motor/oddspapi_x1.py`), 2 consultas al día como mucho. El precio de 1xBet solo decide un pick en la corrida en que se acaba de leer; después se enseña con su hora. En esa misma vuelta se avisa lo que paga 2% o más arriba de lo justo («Tu casa paga de más»). La llave es la misma de la web de fútbol (250 consultas al mes entre las dos, se reinician el día 1): antes de gastar se mira cuántas quedan y se le dejan a fútbol 5 al día.
 - `AVISOS`, `AVISOS_2`, `AVISOS_3` — avisos al celular mandados desde GitHub. Solo sirven con la página pública abierta (ahí cada celular crea su llave, en Historial → Avisos); con la página en la compu los avisos salen de la compu y esto no hace falta.
-  - `motor/avisos.py` decide qué avisar comparando lo publicado con lo recién calculado (pick nuevo, resultado, cierre del día, alertas) y deja en `web/datos/avisos.json` la huella de cada celular y cómo le fue a su último aviso.
+  - `motor/avisos.py` decide qué avisar comparando lo publicado con lo recién calculado (pick nuevo, una hora antes, tu casa paga de más, resultado, Géminis, cierre del día, alertas y la semana) y deja en `web/datos/avisos.json` la huella de cada celular y cómo le fue a su último aviso.
   - `motor/avisos_envia.mjs` los manda al final, con la página ya publicada (Web Push, sin dependencias: Node). Solo le escribe a los servicios de avisos de los navegadores.
   - `web/sw.js` es lo que enseña el aviso en el celular. Si los avisos fallan, la actualización no se detiene.
 - `motor/lectura.py` escribe la lectura de cada pick y `motor/bajas_es.py` pasa las bajas al español. Las apuestas que Alex marca con “La tomé” viven solo en su celular (o en su compu, si usa el servidor de abajo).
@@ -39,7 +42,7 @@ La página vive en una compu con Windows, con dirección privada y clave, igual 
 - **Instalar**: doble clic en `windows\bajar-e-instalar.cmd` (baja el repo a `D:\BetMind-NBA` y corre el instalador) o, con el repo ya en la compu, en `windows\instalar.cmd`. Se puede repetir: no pierde nada. Pide Node 22, Git y Tailscale (los instala con winget si faltan).
 - **Qué deja**: la tarea programada «BetMind NBA servidor» (arranca al entrar a Windows y se vuelve a levantar si se cae, bajando antes lo último de GitHub), el servidor en `127.0.0.1:8091` y su dirección https con Tailscale Funnel en el puerto 8443. La clave, los celulares y las apuestas quedan junto al repo, en su mismo disco (`D:\BetMind-NBA-datos`), fuera de git. Si estaban en C, de una instalación de antes, se mudan solos (`servidor/mudanza.mjs`).
 - **Sin entrar a Windows** (opcional, el instalador lo pregunta y Windows pide permiso): otra tarea, «BetMind NBA servidor sin sesion», arranca al prender la compu y Tailscale se queda conectado desde el arranque. En cuanto alguien entra, el servidor de la sesión toma su lugar.
-- **Entrar desde el celular**: el instalador (y `windows\codigo.cmd`) abren una página con un código QR y un código de 8 dígitos: 15 minutos, un solo uso. La clave larga no hace falta escribirla nunca.
+- **Entrar desde el celular**: el instalador (y `windows\codigo.cmd`) abren una página con un código QR y un código de 8 dígitos: 15 minutos, un solo uso. La clave larga no hace falta escribirla nunca. En iPhone el icono de la pantalla de inicio guarda su propia entrada y pide un código aparte: se saca del mismo celular, en Historial → Avisos → «Código para el icono».
 - **Qué hace** `servidor/nba.mjs` (Node, sin dependencias):
   - sirve `web/` solo con sesión; revisa GitHub cada minuto y medio y baja lo nuevo con `git pull --ff-only`; si llega un programa nuevo del servidor, se reinicia solo;
   - avisos con un toque (Historial → Avisos), sin secretos en GitHub: guarda los celulares en la compu y les manda lo que `motor/avisos.py` deja en `datos/avisos/cola.json` (cada aviso una sola vez y solo mientras sirve);
@@ -47,7 +50,9 @@ La página vive en una compu con Windows, con dirección privada y clave, igual 
   - guarda las apuestas de “La tomé” para que salgan igual en todos los celulares;
   - avisa cada actualización que se sube (lo primero de `web/novedades.json`) cuando ya está puesta;
   - mide cada 3 horas los minutos de GitHub que van en el mes (`servidor/gasto.mjs`, con la sesión de `gh` de la compu): los repos privados gastan de los 2,000 del plan gratis, los públicos no. Sale en Historial y se queda en la compu.
+  - lleva una bitácora (`servidor/bitacora.mjs`): cuándo arrancó, si la compu se durmió, qué bajó, qué avisos salieron, si se abrió la página. Queda en `.registro/` dentro de la copia del repo (git no la sube), 30 días, sin claves ni direcciones, y sale en Historial → Avisos;
+  - revisa cada hora que su dirección de afuera conteste y, si deja de hacerlo, avisa al celular.
 - `servidor/almacen.mjs` guarda los archivos de la compu; `servidor/qr.mjs` dibuja el código QR.
 - **Otros**: `windows\estado.cmd` (cómo va), `windows\parar.ps1`, `windows\desinstalar.ps1` (cierra solo su puerto de Funnel; no usa `tailscale funnel reset`, que cerraría también la de fútbol).
-- El servidor nunca calcula picks ni toca el registro, y no escribe nada en el repo. Con la compu apagada no hay página ni avisos; los picks y los resultados se siguen calculando y anotando en GitHub, y aparecen al prenderla.
+- El servidor nunca calcula picks ni toca el registro, y en la copia del repo solo escribe su bitácora (`.registro/`, que git ignora). Con la compu apagada no hay página ni avisos; los picks y los resultados se siguen calculando y anotando en GitHub, y aparecen al prenderla.
 

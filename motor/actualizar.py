@@ -1,7 +1,8 @@
 """Un solo comando que deja todo al dia, sin ayuda de nadie:
 1) baja los partidos terminados que falten  2) califica los picks (y anula los de partidos aplazados)  3) calcula los partidos de hoy
-4) cuando el dia va terminando, mira desde cuando estan abiertas las lineas del siguiente dia con partidos.
+4) cuando el dia va terminando, mira desde cuando estan abiertas las lineas del siguiente dia con partidos  5) los lunes, el resumen de la semana.
 Uso:  python actualizar.py
+      python actualizar.py --toca     solo contesta «si» o «no»: si en esta vuelta hay algo nuevo que mirar (lo pregunta el flujo de GitHub)
 """
 import subprocess, sys, os, json, datetime as dt
 
@@ -46,7 +47,21 @@ def ya_va_terminando(evs, ahora):
     return bool(ini) and ahora > max(ini) - dt.timedelta(hours=5)
 
 
+def pregunta():
+    """imprime si o no: el flujo de GitHub se detiene ahi cuando no hay nada nuevo que mirar"""
+    from seguimiento import hace_falta
+    lee = lambda n, d: json.load(open(os.path.join(RAIZ, "web", "datos", n), encoding="utf-8")) if os.path.exists(os.path.join(RAIZ, "web", "datos", n)) else d
+    try:
+        si, por = hace_falta(dt.datetime.now(dt.timezone.utc), lee("hoy.json", None), lee("picks.json", []), lee("corridas.json", []))
+    except Exception as ex:
+        si, por = True, "no se pudo revisar: " + type(ex).__name__
+    print("actualizar:", "si," if si else "no,", por, file=sys.stderr)
+    print("si" if si else "no")
+
+
 def main():
+    if "--toca" in sys.argv:
+        return pregunta()
     hoy = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=10)).date()      # el "dia NBA": cambia a las 10:00 UTC
     arch = os.path.join(RAIZ, "datos", "juegos", temporada(hoy) + ".jsonl")
     ult = None
@@ -80,6 +95,11 @@ def main():
                 correr("aperturas.py", sig.isoformat())
     except Exception as ex:
         print("no pude mirar las lineas del siguiente dia:", type(ex).__name__, flush=True)
+    try:                                              # los lunes: como fue la semana
+        import semana
+        semana.main()
+    except Exception as ex:
+        print("no pude hacer el resumen de la semana:", type(ex).__name__, ex, flush=True)
     for extra in ("ncaa.py", "euroliga.py"):          # otras ligas: si una falla, la NBA se publica igual
         try:
             correr(extra)

@@ -15,6 +15,8 @@ from bajas_es import baja_es, estado_real
 import aperturas as aper
 from lectura import lectura
 from calificar import CAIDO
+from seguimiento import calibra, mu_de_casa, sigue
+import geminis
 import statistics, csv
 
 AQUI = os.path.dirname(__file__)
@@ -30,18 +32,21 @@ CAL = PAR.get("cal", {})          # correccion de calibracion por tipo de apuest
 
 
 def corrige(t, p):
-    c = CAL.get(t)
-    if not c:
-        return p
-    p = min(0.999, max(0.001, p))
-    return 1 / (1 + math.exp(-(c[0] + c[1] * math.log(p / (1 - p)))))
+    return calibra(t, p, CAL)
+
+
 REGLAS = {"dia": {"pmin": 0.65, "pmax": 0.80, "cuota": 1.40, "ventaja": -0.04},
           "plan": {"cmin": 1.40, "cmax": 1.70, "ventaja": 0.02, "monto": 300, "max": 3},
           "elite": {"cuota": 1.70, "pmin": 0.58, "ventaja": -0.02},
           # Apertura (en observacion, sin dinero): linea recien abierta donde el modelo difiere de 10 a 20 puntos de la apertura.
-          # Medido el 22-dic-2026 con 7,679 lineas: el mercado se movio hacia el modelo 70% de las veces; con 24+ min rindio +6% a precio de apertura.
-          # Con 20 puntos o mas de diferencia ya no rindio (ahi suele equivocarse el modelo).
-          "apertura": {"dif": 0.10, "difmax": 0.20, "min": 24, "max": 3, "ventana": 45},
+          # Medido con la temporada (motor/prueba_temporada.py, se repite cada lunes): 1,295 lineas, +5.5% a precio de apertura y el mercado se movio
+          # hacia el modelo 72% de las veces. "Menos de" dio +9.5% (824) y "mas de" -1.7% (471): por eso primero van los "menos de" y de "mas de"
+          # solo caben 2 de los 5 del dia. Contra el precio de cierre todavia sale abajo (-2.3%): puede ser suerte, por eso sigue sin dinero.
+          "apertura": {"dif": 0.10, "difmax": 0.20, "min": 24, "max": 5, "mas": 2, "ventana": 45},
+          # Geminis (simulado): las dos mas probables, de partidos distintos y al precio de la misma casa, que juntas pagan 2.00 o mas. Una al dia.
+          "geminis": {"junta": 2.00, "pmin": 0.60, "pmax": 0.85, "cmin": 1.25, "monto": 100, "meta": 0.50},
+          # Tu casa paga de mas: lo que 1xBet, recien leida, paga 2% o mas sobre lo justo.
+          "valor": {"ventaja": 0.02, "max": 8},
           # La del dia se escoge entre todos los partidos y la estrella entre todos los jugadores de su partido: las dos esperan a que abran las
           # lineas de jugadores (8 jugadores con linea = partido abierto). Para que siempre salgan, la del dia deja de esperar 3 horas antes del
           # primer partido y la estrella 90 minutos antes del suyo.
@@ -68,18 +73,6 @@ def dec(am):
 def sube(v):
     """La cuota minima se redondea hacia arriba: con 1.5157 hay que pedir 1.52, no 1.51 (con 1.51 no alcanza)."""
     return math.ceil(v * 100 - 1e-6) / 100
-
-
-def mu_de_casa(p_obj, k, linea):
-    """La media que haria que 'mas de linea' tenga la probabilidad que le da la casa."""
-    lo, hi = 0.05, 120.0
-    for _ in range(40):
-        mid = (lo + hi) / 2
-        if p_mas(mid, k, linea) < p_obj:
-            lo = mid
-        else:
-            hi = mid
-    return (lo + hi) / 2
 
 
 CS = ["min", "pts", "reb", "ast", "tpm", "rob", "tap"]
@@ -154,7 +147,7 @@ def main():
         antes = json.load(open(rh, encoding="utf-8"))
         fotos = {p["id"]: dict(p, foto=p.get("foto") or antes["generado"]) for p in antes["partidos"] if p.get("estado") == "pre" or p.get("foto")} if antes.get("fecha") == fecha else {}
     except Exception:
-        fotos = {}
+        antes, fotos = None, {}
     rp = os.path.join(RAIZ, "datos", "previas", fecha + ".json")
     os.makedirs(os.path.dirname(rp), exist_ok=True)
     previas = json.load(open(rp, encoding="utf-8")) if os.path.exists(rp) else {}
@@ -213,6 +206,7 @@ def main():
             ml_ = max(mex, key=lambda k: k["local"]); mv_ = max(mex, key=lambda k: k["visita"])
             mercados.append({"clave": "ml_local", "txt": f"Gana {P['local']['corto']}", "p": p, "casa": casa, "modelo": pe["pLocal"], "cuota": ml_["local"], "casaDe": ml_["casa"]})
             mercados.append({"clave": "ml_visita", "txt": f"Gana {P['visita']['corto']}", "p": 1 - p, "casa": 1 - casa, "modelo": 1 - pe["pLocal"], "cuota": mv_["visita"], "casaDe": mv_["casa"]})
+        precios_ml = {"ml_local": {k["casa"]: k["local"] for k in casas}, "ml_visita": {k["casa"]: k["visita"] for k in casas}}
         if not empezo:
             for k in casas:
                 cuotas_csv.append([ahora, ev["id"], ev["date"], k["casa"], "ganador", "", k["local"], k["visita"]])
@@ -253,15 +247,17 @@ def main():
                 # el total lleva el partido en el nombre: dos partidos pueden tener la misma linea. txt0 = como se llamaba antes (hay picks anotados asi)
                 txt = f"{P['visita']['abr']} @ {P['local']['abr']}: {x['txt'][0].lower()}{x['txt'][1:]}" if x["clave"] in ("mas", "menos") else x["txt"]
                 candidatos.append({"partido": ev["id"], "quien": None, "txt": txt, "txt0": x["txt"], "tipo": "partido", "p": x["p"], "cuota": x["cuota"],
-                                   "ventaja": x["ventaja"], "casa": x["casa"], "modelo": x["modelo"], "clave": x["clave"], "casaDe": x.get("casaDe", "DraftKings"), "linea": L["total"] if "mas" in x["clave"] or "menos" in x["clave"] else L["spread"]})
+                                   "ventaja": x["ventaja"], "casa": x["casa"], "modelo": x["modelo"], "clave": x["clave"], "casaDe": x.get("casaDe", "DraftKings"), "linea": L["total"] if "mas" in x["clave"] or "menos" in x["clave"] else L["spread"],
+                                   "precios": precios_ml.get(x["clave"]) or {"DraftKings": x.get("ref", x["cuota"]), **({"1xBet": x["cuota"]} if x.get("casaDe") == "1xBet" else {})}})
         P["mercados"] = mercados
         # jugadores
         try:
             pr = props_de(ev["id"])
             if not empezo:
                 aper.anota(aperturas, ev["id"], pr, ahora)          # la primera foto del dia, que no se vuelve a tocar, y desde cuando esta cada linea
-                if pr["props"]:
-                    previas[ev["id"]] = dict(pr, visto=ahora)       # la ultima foto antes del partido: con estas lineas aprende cuanto pesar el modelo
+                # la ultima foto antes del partido: con estas lineas aprende cuanto pesar el modelo. Se guarda desde 6 horas antes: la de la manana no hace falta
+                if pr["props"] and (ev["id"] not in previas or minutos(ahora, ev["date"]) <= 360):
+                    previas[ev["id"]] = dict(pr, visto=ahora)
         except Exception as e:
             pr = {"props": [], "hitos": []}
         lineas, hitos = {}, {}
@@ -405,6 +401,15 @@ def main():
     primero = min((p["inicio"] for p in porjugar), default=None)
     listo_dia = bool(porjugar) and (len(abierto) == len(porjugar) or minutos(ahora, primero) <= R["espera"]["dia"])
     listo_est = lambda i: i in abierto or minutos(ahora, por_id[i]["inicio"]) <= R["espera"]["estrella"]
+    gem = geminis.elige(candidatos, ["DraftKings", "Caliente"] + (["1xBet"] if x1ok else []), R["geminis"]) if listo_dia else None
+    # tu casa paga de mas: solo se mira en la vuelta en que 1xBet se acaba de leer. En las siguientes se ensena esa misma lista, con su hora
+    valor = None
+    if x1ok:
+        V_ = [dict(c, cuota=c["precios"]["1xBet"], casaDe="1xBet", ventaja=round(c["p"] * c["precios"]["1xBet"] - 1, 3)) for c in candidatos if fijo(c) and (c.get("precios") or {}).get("1xBet")]
+        V_ = sorted([c for c in V_ if c["ventaja"] >= R["valor"]["ventaja"]], key=lambda c: -c["ventaja"])
+        valor = {"visto": x1visto, "miradas": sum(1 for c in candidatos if fijo(c) and (c.get("precios") or {}).get("1xBet")), "lista": [rotulo(c) for c in V_[:R["valor"]["max"]]]}
+    elif antes and antes.get("fecha") == fecha and antes.get("valor"):
+        valor = dict(antes["valor"], lista=[c for c in antes["valor"].get("lista") or [] if c["partido"] in por_id and por_id[c["partido"]]["estado"] == "pre"])
     # lo que mas se acerca, para que la pagina lo explique cuando no hay
     cerca = sorted([c for c in candidatos if fijo(c) and R["dia"]["pmin"] <= c["p"] <= R["dia"]["pmax"] and c["cuota"] >= 1.25], key=lambda c: -c["ventaja"])[:6]
     mejores = sorted([c for c in candidatos if fijo(c) and c["cuota"] >= 1.40], key=lambda c: -c["ventaja"])[:12]
@@ -417,11 +422,12 @@ def main():
 
     def anotar(clase, c, monto):
         llave = (fecha, clase, c["partido"] if clase == "estrella" else "")
-        if llave in tiene and clase not in ("plan", "apertura"):
+        if llave in tiene and clase not in ("plan", "apertura", "geminis"):
             return
-        if clase == "apertura" and (sum(1 for x in reg if x["fecha"] == fecha and x["clase"] == "apertura") >= R["apertura"]["max"]
-                                    or any(x["fecha"] == fecha and x["clase"] == "apertura" and x["quien"] == c["quien"] for x in reg)):
-            return
+        if clase == "apertura":
+            A = [x for x in reg if x["fecha"] == fecha and x["clase"] == "apertura"]
+            if len(A) >= R["apertura"]["max"] or any(x["quien"] == c["quien"] for x in A) or (c["lado"] == "mas" and sum(x["lado"] == "mas" for x in A) >= R["apertura"]["mas"]):
+                return
         if clase == "plan" and sum(1 for x in reg if x["fecha"] == fecha and x["clase"] == "plan") >= R["plan"]["max"]:
             return
         if clase == "plan" and any(x["fecha"] == fecha and x["clase"] == "plan" and x["quien"] == c["quien"] for x in reg):
@@ -430,24 +436,15 @@ def main():
                     "txt": c["txt"], "quien": c["quien"], "tipo": c["tipo"], "lado": c.get("lado") or c.get("clave"), "linea": c.get("linea"),
                     "cuota": c["cuota"], "casaDe": c.get("casaDe", "DraftKings"), "p": c["p"], "modelo": c["modelo"], "casa": c["casa"], "ventaja": c["ventaja"],
                     "monto": monto, "estado": "pendiente", "revisada": False, "forma": 2, "minE": c.get("minE"), "mu": c.get("mu"),
-                    **({"dif": c["dif"], "abre": c["abre"], "abreP": c["abreP"]} if clase == "apertura" else {})})      # forma 2: escalones con k_forma
+                    **({"dif": c["dif"], "abre": c["abre"], "abreP": c["abreP"]} if clase == "apertura" else {"pata": c["pata"], "juntas": c["juntas"]} if clase == "geminis" else {})})      # forma 2: escalones con k_forma
         tiene.add(llave)
     # precio de cierre: mientras el partido no empiece se guarda el ultimo precio visto de cada pick; al empezar queda fijo
     actual = {(c["partido"], c.get("txt0") or c["txt"]): c for c in candidatos}
     actual.update({(c["partido"], c["txt"]): c for c in candidatos})
     for x in reg:
-        c = actual.get((x["partido"], x["txt"]))
-        if x["estado"] == "pendiente" and c:
-            # cada pick se compara con su misma casa; lo que paga 1xBet va aparte
-            casa_x, pr_ = (x.get("casaDe") or "DraftKings").replace(" (referencia)", ""), c.get("precios") or {c.get("casaDe", "DraftKings"): c["cuota"]}
-            x.pop("otra", None)
-            for k_ in ("minE", "mu"):                  # para la revision de despues del partido
-                if x.get(k_) is None and c.get(k_) is not None:
-                    x[k_] = c[k_]
-            if pr_.get("1xBet"):
-                x["otra"] = {"casa": "1xBet", "cuota": pr_["1xBet"], "visto": x1visto}
-            x["precios"] = pr_                       # lo que paga cada casa ahora mismo por este pick
-            x["cierre"], x["cierreP"], x["cierreVisto"] = pr_.get(casa_x, x.get("cierre")), c["casa"] if x.get("forma") == 2 else c.get("casa0", c["casa"]), ahora
+        P_ = por_id.get(x["partido"])
+        if x["estado"] == "pendiente" and P_ and P_["estado"] == "pre" and not P_.get("caido"):
+            sigue(x, actual.get((x["partido"], x["txt"])), P_, ahora, PAR["k"], KF, x1visto)      # si la casa movio la linea, tambien
     if dia and listo_dia:
         anotar("dia", dia[0], 100)
     if elite:
@@ -457,8 +454,11 @@ def main():
     for i, c in estrellas.items():
         if listo_est(i):
             anotar("estrella", c, 0)
-    for c in sorted(aperts, key=lambda c: -c["dif"]):
+    for c in sorted(aperts, key=lambda c: (c["lado"] != "menos", -c["dif"])):
         anotar("apertura", c, 0)
+    if gem and not any(x["fecha"] == fecha and x["clase"] == "geminis" for x in reg):
+        for i, c in enumerate(sorted(gem[3:], key=lambda c: (por_id[c["partido"]]["inicio"], c["txt"]))):      # la primera es la que empieza antes
+            anotar("geminis", dict(c, casaDe=gem[2], ventaja=round(c["p"] * c["cuota"] - 1, 3), pata=i + 1, juntas=gem[1]), 0)      # el dinero es de las dos juntas (reglas)
     # la lectura de cada pick por jugarse (en la del dia y la elite, la ultima antes de empezar se queda guardada en el pick)
     lecturas = {}
     for x in reg:
@@ -481,7 +481,7 @@ def main():
 
     out = {"generado": ahora, "fecha": fecha, "reglas": R, "pesoModelo": {"jugadores": W_JUG, "partidos": max(WE.values())}, "partidos": partidos, "fuentes": {"caliente": len(EXT["caliente"]), "kalshi": len(EXT["kalshi"]), "polymarket": len(EXT["polymarket"]), "x1": len(X1), "x1visto": x1visto, "fallas": EXT["fallas"]},
            "lecturas": lecturas, "espera": {"con": len(abierto), "de": len(porjugar), "listo": listo_dia, "limite": hora_mas(primero, -R["espera"]["dia"])}, "cerca": [rotulo(c) for c in cerca], "mejores": [rotulo(c) for c in mejores],
-           "estrellas": {k: rotulo(v) for k, v in estrellas.items()},
+           "estrellas": {k: rotulo(v) for k, v in estrellas.items()}, "valor": valor,
            "conteo": {"opciones": len(candidatos), "jugadores": sum(len(p["jugadores"]) for p in partidos)}}
     json.dump(out, open(rh, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print("fecha", fecha, "partidos", len(partidos), "opciones revisadas", len(candidatos))
@@ -489,6 +489,9 @@ def main():
     print("elite:", [(c["txt"], c["p"], c["cuota"], c["ventaja"]) for c in elite[:3]])
     print("plan:", [(c["txt"], c["p"], c["cuota"], c["ventaja"]) for c in plan])
     print("apertura:", [(c["txt"], c["cuota"], c["abre"], c["dif"]) for c in aperts[:6]])
+    print("geminis:", (round(gem[0], 3), gem[1], gem[2], gem[3]["txt"], gem[4]["txt"]) if gem else "no hay" if listo_dia else "espera a que abran las lineas")
+    if valor and x1ok:
+        print("1xBet paga de mas en", len(valor["lista"]), "de", valor["miradas"])
     print("cerca:", [(c["txt"], c["p"], c["cuota"], c["ventaja"]) for c in cerca[:4]])
     print("estrellas:", [(c["txt"], c["p"], c["cuota"]) for c in estrellas.values()])
     print("lineas de jugadores abiertas en", len(abierto), "de", len(porjugar), "partidos;", "la del dia ya puede salir" if listo_dia else "la del dia espera")

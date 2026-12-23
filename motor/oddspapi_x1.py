@@ -4,17 +4,20 @@
   ni una direccion ni un error completo, porque la llave va en la direccion.
 - Una consulta trae todos los partidos de la NBA. Maximo 2 al dia: la primera desde las 9 a.m. de Mexico y otra en las
   2.5 horas antes del primer partido por jugar. Sin llave o sin respuesta, el resto sigue igual.
+- La llave es la misma que usa la web de futbol: 250 consultas al mes entre las dos (se reinician el dia 1). Antes de gastar se mira cuantas
+  quedan (eso no cuenta) y, si no alcanzan para dejarle a futbol 5 al dia hasta fin de mes, aqui no se consulta.
 - Lo leido se guarda en .x1/ (fuera de git: el repo es publico y la fuente no deja redistribuir sus datos).
 - Un precio con mas de 3 horas ya no cuenta (misma regla que BetMind futbol).
 
 La numeracion de las lineas se comprobo el 22-dic-2026 contra las de ESPN. Total y handicap no se pudieron asegurar: no se usan.
 """
-import json, os, datetime as dt, collections, urllib.request, urllib.parse
+import json, os, datetime as dt, collections, time, urllib.error, urllib.request, urllib.parse
 from unoxbet import LINEAS, claves
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 DIR = os.path.join(RAIZ, ".x1")
 NBA, MAX_DIA, VIDA = 132, 2, dt.timedelta(hours=3)
+FUTBOL = 5                                           # consultas al dia que se le dejan a la web de futbol
 # mercado de la primera linea y cuanto vale; cada linea siguiente sube 2 en el numero y 1 en la linea
 BASE = {"pts": (111680, 5.5), "reb": (111768, 3.5), "ast": (111892, 2.5), "tpm": (111792, 0.5), "pr": (111992, 8.5), "pa": (112092, 9.5), "ra": (111926, 4.5)}
 # "N o mas": mercado -> estadistica; N = numero de la opcion menos el del mercado
@@ -36,6 +39,27 @@ def _consulta():
         return None, f"respuesta {e.code}"
     except Exception as e:
         return None, type(e).__name__
+
+
+def _quedan():
+    """cuantas consultas le quedan este mes a la cuenta, o None si no se pudo saber. No gasta. De la respuesta solo se usan esos dos numeros."""
+    llave = os.environ.get("ODDSPAPI_KEY", "").strip()
+    try:
+        with urllib.request.urlopen(urllib.request.Request("https://api.oddspapi.io/v4/account?" + urllib.parse.urlencode({"apiKey": llave}), headers={"User-Agent": "BetMind/1.0", "Accept": "application/json"}), timeout=30) as r:
+            x = json.loads(r.read())
+        S = x.get("subscriptions") or []
+        s = next((s for s in S if s.get("subscription_id") == x.get("current_subscription_id")), None) or next((s for s in S if s.get("is_active")), None)
+        return int(s["request_limit"]) - int(s["request_count"])
+    except Exception:
+        return None
+    finally:
+        time.sleep(1)                                # la fuente pide medio segundo entre una llamada y otra
+
+
+def alcanza(quedan, ahora):
+    """¿se puede gastar una sin dejar corta a la web de futbol?"""
+    sig = dt.date(ahora.year + ahora.month // 12, ahora.month % 12 + 1, 1)
+    return quedan is None or quedan - 1 >= FUTBOL * (sig - ahora.date()).days
 
 
 def leer(crudo):
@@ -81,7 +105,7 @@ def _toca(e, juegos, ahora):
     return min(por) - ahora <= dt.timedelta(hours=2.5) and ahora - _h(e["visto"]) > dt.timedelta(hours=1), dia, hechas
 
 
-def todo(juegos, equipo_de, ahora=None, consulta=_consulta):
+def todo(juegos, equipo_de, ahora=None, consulta=_consulta, quedan=_quedan):
     """juegos: [{id, inicio, idLocal, idVisita}]; equipo_de: clave de jugador -> id de su equipo. Devuelve ({gid: igual que unoxbet.todo}, fallas, hora leida)."""
     if not os.environ.get("ODDSPAPI_KEY", "").strip():
         return {}, [], None
@@ -93,6 +117,14 @@ def todo(juegos, equipo_de, ahora=None, consulta=_consulta):
         e = {}
     fallas = []
     toca, dia, n = _toca(e, juegos, ahora)
+    if toca and e.get("corto") == dia:
+        toca = False                                 # hoy ya se vio que no alcanza
+    elif toca and not alcanza(quedan(), ahora):
+        toca, e["corto"] = False, dia
+        fallas.append("oddspapi: no alcanza el cupo del mes")
+        os.makedirs(DIR, exist_ok=True)
+        json.dump(e, open(ruta, "w", encoding="utf-8"), ensure_ascii=False)
+        print("1xBet por OddsPapi: hoy no se consulta, para no dejar sin cupo a la web de futbol")
     if toca:
         crudo, mal = consulta()
         e.update(dia=dia, n=n + 1)                          # cuenta aunque falle, para no gastar el cupo reintentando
