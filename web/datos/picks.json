@@ -20,23 +20,23 @@
 "monto": 100,
 "estado": "pendiente",
 "revisada": false,
-"cierre": 1.52,
-"cierreP": 0.645,
-"cierreVisto": "2026-12-23T01:55Z",
+"cierre": 1.53,
+"cierreP": 0.629,
+"cierreVisto": "2026-12-23T02:15Z",
 "minE": 27.0,
 "mu": 8.3,
 "precios": {
-"DraftKings": 1.52
+"DraftKings": 1.53
 },
 "lectura": {
 "f": [
 "Llegó a 6 en 6 de sus últimos 10; promedia 7.0 puntos en ese tramo.",
 "Se esperan 27 minutos como titular; suben por las bajas de su equipo.",
 "No juegan Irving y Washington. Sin Irving promedia 5.8 puntos en 6 partidos; con él, 6.7.",
-"En duda en su equipo: Marshall.",
-"Del rival no juegan Curry y Green."
+"Del rival no juegan Curry y Green.",
+"El mercado le daba 66% cuando se anotó y ahora 63%."
 ],
-"r": "El riesgo: que Marshall sí juegue y le quite juego."
+"r": "El riesgo: una mala noche de tiro; no hay una señal en contra."
 }
 },
 {
@@ -120,13 +120,13 @@
 "monto": 0,
 "estado": "pendiente",
 "revisada": false,
-"cierre": 1.34,
-"cierreP": 0.732,
-"cierreVisto": "2026-12-23T01:55Z",
+"cierre": 1.35,
+"cierreP": 0.731,
+"cierreVisto": "2026-12-23T02:15Z",
 "minE": 27.0,
 "mu": 1.2,
 "precios": {
-"DraftKings": 1.34
+"DraftKings": 1.35
 }
 }
 ]
