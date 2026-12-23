@@ -298,17 +298,19 @@ def main(env=os.environ, ahora=None):
     buenos = [c for c in cel if not c.get("error")]
     if len(buenos) < len(cel):
         print("avisos: hay", len(cel) - len(buenos), "llave(s) que no se pudieron leer")
+    prueba = str(env.get("PRUEBA") or "").lower() == "true"     # lo pide quien corre la actualizacion a mano en GitHub y marca la casilla
+    A = [{"t": "BetMind NBA · aviso de prueba", "c": "Si lees esto, los avisos funcionan en este celular.", "tag": "prueba", "url": "./#historial/avisos", "urgente": True, "ttl": 600, "callado": False}] if prueba else []
     if not buenos:
         print("avisos: ningun celular dado de alta")
-        return []
-    ya = {c.get("id") for c in ((viejo or {}).get("celulares") or [])}
-    A = [{"solo": c["id"], "t": "BetMind NBA · avisos activados", "c": "Este celular ya recibe los avisos: pick nuevo, resultado y alertas de la del día.", "tag": "hola-" + c["id"], "url": "./#historial/avisos", "urgente": True, "ttl": 3600, "callado": False}
-         for c in buenos if c["id"] not in ya]
-    reg, hoy, viejo_reg = _lee("web/datos/picks.json"), _lee("web/datos/hoy.json"), _git("web/datos/picks.json")
-    if reg is None or hoy is None or viejo_reg is None:
-        print("avisos: no hay con que comparar")
     else:
-        A += cola(reg, viejo_reg, hoy, _git("web/datos/hoy.json"), ahora)
+        ya = {c.get("id") for c in ((viejo or {}).get("celulares") or [])}
+        A += [{"solo": c["id"], "t": "BetMind NBA · avisos activados", "c": "Este celular ya recibe los avisos: pick nuevo, resultado y alertas de la del día.", "tag": "hola-" + c["id"], "url": "./#historial/avisos", "urgente": True, "ttl": 3600, "callado": False}
+              for c in buenos if c["id"] not in ya]
+        reg, hoy, viejo_reg = _lee("web/datos/picks.json"), _lee("web/datos/hoy.json"), _git("web/datos/picks.json")
+        if reg is None or hoy is None or viejo_reg is None:
+            print("avisos: no hay con que comparar")
+        else:
+            A += cola(reg, viejo_reg, hoy, _git("web/datos/hoy.json"), ahora)
     A = A[:12]
     for a in A:
         print("aviso en cola:", a["tag"], "|", a["t"])

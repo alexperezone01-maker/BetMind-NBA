@@ -95,7 +95,7 @@ function vistaAvisos() {
         : mio.ok ? `Recibe avisos. El último salió ${cuando(mio.ok)}${fallo ? `; el intento de ${cuando(mio.t)} falló (código ${mio.cod || "sin respuesta"}).` : ""}`
         : fallo ? `GitHub ya tiene la llave, pero el aviso de prueba no salió (código ${mio.cod || "sin respuesta"}). Se intenta otra vez con el siguiente aviso.`
         : "GitHub ya tiene la llave. El aviso de prueba sale al terminar la siguiente actualización."}</p>
-      ${muerto ? activar("Activar de nuevo") : ""}<div class="fila"><button class="enl" data-avisos="quita">Desactivar en este celular</button></div></section>`;
+      ${muerto ? activar("Activar de nuevo") : `<p class="sub">Para mandarte uno de prueba: <a href="https://github.com/${esc(repo)}/actions/workflows/actualizar.yml" target="_blank" rel="noopener">abre la actualización en GitHub</a>, toca “Run workflow”, marca la casilla del aviso de prueba y córrela. Llega en un par de minutos.</p>`}<div class="fila"><button class="enl" data-avisos="quita">Desactivar en este celular</button></div></section>`;
   }
   const otros = L.filter(c => c.id && !(a && c.id === a.id));
   if (otros.length) h += `<p class="sub">GitHub tiene además ${otros.length === 1 ? "otro celular" : otros.length + " celulares más"}: ${otros.map(c => `${esc(c.llave)}${c.cod === 404 || c.cod === 410 ? " (ya no existe: borra ese secreto)" : c.ok ? " (último aviso " + cuando(c.ok) + ")" : ""}`).join(", ")}.</p>`;
