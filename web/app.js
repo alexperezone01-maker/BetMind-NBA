@@ -572,13 +572,32 @@ function detES(t) {
   return { postponed: "Aplazado", canceled: "Cancelado", cancelled: "Cancelado", delayed: "Retrasado", suspended: "Suspendido", abandoned: "Suspendido" }[t.toLowerCase()] || t;
 }
 const enQueVa = p => p.caido ? detES(p.detalle) === p.detalle ? "Aplazado" : detES(p.detalle) : p.estado === "pre" ? hora(p.inicio) : detES(p.detalle);
+// el marcador mas avanzado que se conoce: el de la pestaña Vivo si se abrio, o el de los datos. Uno a medias de los datos puede tener 20 minutos: no se enseña
+const VA = { pre: 0, in: 1, post: 2 };
+function tanteo(p) {
+  const v = V.sb && V.sb[p.id], n = x => x == null || x === "" || isNaN(+x) ? null : +x;
+  const m = v && !v.caido && v.estado !== "pre" && VA[v.estado] >= VA[p.estado] ? { e: v.estado, det: v.detalle, l: v.local, v: v.visita } : { e: p.caido ? "pre" : p.estado, det: detES(p.detalle), l: n(p.local.pts), v: n(p.visita.pts), viejo: true };
+  m.hay = m.l != null && m.v != null && m.l + m.v > 0 && (m.e === "post" || (m.e === "in" && !m.viejo)); return m;
+}
+// lo que va en medio de los dos equipos
+function medio(p, abajo) {
+  const m = tanteo(p);
+  return m.hay ? `<span class="num marca">${m.v} – ${m.l}</span><small>${esc(m.det)}${abajo ? "<br>" + abajo : ""}</small>`
+    : m.e === "in" ? `<span class="num">En juego</span><small>el marcador está en Vivo</small>` : `<span class="num">${esc(enQueVa(p))}</span>${abajo ? `<small>${abajo}</small>` : ""}`;
+}
+// ya terminado: quien cubrio el handicap y si fueron mas o menos puntos que el total de la casa
+function comoQuedo(p) {
+  const m = tanteo(p), L = p.linea || {}; if (m.e !== "post" || !m.hay) return "";
+  const h = L.spread == null ? null : m.l - m.v + L.spread, t = L.total ? m.l + m.v - L.total : null, sig = x => x > 0 ? "+" + x : x === 0 ? "0" : "−" + -x;
+  return [h == null ? "" : h > 0 ? `cubrió ${p.local.abr} ${sig(L.spread)}` : h < 0 ? `cubrió ${p.visita.abr} ${sig(-L.spread)}` : "hándicap exacto", t == null ? "" : t > 0 ? `más de ${L.total}` : t < 0 ? `menos de ${L.total}` : `${L.total} exactos`].filter(Boolean).join("<br>");
+}
 function tarjetaJuego(p) {
   const L = p.linea, m = p.modelo;
   const mios = PICKS.filter(x => x.partido === p.id && x.fecha === D.fecha), an = mios.find(x => x.clase === "estrella"), st = an || D.estrellas[p.id], dp = mios.find(x => x.clase === "dia"), gm = mios.find(x => x.clase === "geminis");
   const fav = L.spread == null ? "" : L.spread < 0 ? `${p.local.abr} ${L.spread}` : L.spread > 0 ? `${p.visita.abr} ${-L.spread}` : "parejo";
   return `<button class="tarjeta" data-abrir="${p.id}" style="text-align:left;width:100%"><div class="juego">
     <div class="eq">${camiseta(p.visita)}<b>${esc(p.visita.corto)}</b><small>${esc(p.visita.record || "")} · visita</small></div>
-    <div class="medio"><span class="num">${esc(enQueVa(p))}</span><small>${fav}${L.total ? " · total " + L.total : ""}</small></div>
+    <div class="medio">${medio(p, comoQuedo(p) || (tanteo(p).e === "pre" ? fav + (L.total ? " · total " + L.total : "") : ""))}</div>
     <div class="eq">${camiseta(p.local)}<b>${esc(p.local.corto)}</b><small>${esc(p.local.record || "")} · local</small></div></div>
     ${dp ? `<div class="estrella"><b class="pos">La del día</b> · ${esc(dp.txt)} · cuota fija <span class="num">${cu(dp.cuota)}</span>${falla(dp)} ${dp.estado !== "pendiente" ? estadoPick(dp) : ""}</div>` : ""}
     ${gm ? `<div class="estrella"><b class="vio">Géminis</b> · ${esc(gm.txt)} · cuota fija <span class="num">${cu(gm.cuota)}</span>${falla(gm)} ${gm.estado !== "pendiente" ? estadoPick(gm) : ""}</div>` : ""}
@@ -616,19 +635,34 @@ function picksPartido(p) {
     ${cierreTxt(x) && x.lineaHoy != null ? `<div class="sub">${cierreTxt(x)}</div>` : ""}${revTxt(x) ? `<div class="nota">${revTxt(x)}</div>` : ""}${lectHtml(x)}${conDinero(x) ? `<div class="nota">${conDinero(x)}</div>` : ""}
     ${tomeNota(x)}${tomeBoton(x) ? `<div class="fila">${tomeBoton(x)}</div>` : ""}${tomeForm(x)}</div>`).join("")}</section>`;
 }
+// ¿lo que dice la pagina es lo que pasa? (motor/prueba_temporada.py, cada lunes)
+function seCumple() {
+  const L = (TEM && TEM.cumple) || []; if (L.length < 3) return "";
+  const n = L.reduce((a, x) => a + x.n, 0), peor = L.reduce((a, x) => Math.abs(x.paso - x.dice) > Math.abs(a.paso - a.dice) ? x : a), d = Math.round((peor.paso - peor.dice) * 1000) / 10, p1 = x => (x * 100).toFixed(1) + "%";
+  return `<section class="tarjeta rueda"><div class="ceja" style="color:var(--violeta)"><span>¿Se cumplen los porcentajes?</span></div>
+      <p><b>${Math.abs(d) < 3.5 ? "Sí." : d > 0 ? "Se quedan cortos." : "No del todo: dicen de más."}</b> Se revisaron ${n.toLocaleString("es-MX")} opciones de “N o más” de esta temporada (del ${fcorta(TEM.desde)} al ${fcorta(TEM.hasta)}), cada una con la línea de antes de su partido. ${d ? `La diferencia más grande es de ${Math.abs(d)} ${Math.abs(d) === 1 ? "punto" : "puntos"}, y entraron ${d > 0 ? "más" : "menos"} de lo que se decía.` : ""}</p>
+      <table><thead><tr><th>Si la página dice</th><th>En promedio</th><th>Entró</th><th>Opciones</th></tr></thead><tbody>${L.map(x => `<tr><td>${Math.round(x.de * 100)} a ${Math.round(x.a * 100)}%</td><td class="num">${p1(x.dice)}</td><td class="num"><b>${p1(x.paso)}</b></td><td class="num">${x.n.toLocaleString("es-MX")}</td></tr>`).join("")}</tbody></table>
+      <p class="sub">Que se cumplan no quiere decir que dejen dinero: eso depende de lo que pague la casa. Por eso cada pick dice desde qué cuota conviene. Se vuelve a medir cada lunes.</p></section>`;
+}
+function quedoTxt(p) {
+  const r = tanteo(p), m = p.modelo; if (r.e !== "post" || !r.hay) return "";
+  const de = x => x > 0 ? p.local.corto : p.visita.corto, d = r.l - r.v, L = p.linea || {};
+  const casa = L.spread ? `La casa daba favorito a ${esc(de(-L.spread))} por ${Math.abs(L.spread)}` : L.spread === 0 ? "La casa lo veía parejo" : "";
+  return `<p style="margin:12px 0 0"><b>Ganó ${esc(de(d))} por ${Math.abs(d)}, con ${r.l + r.v} puntos entre los dos.</b> El modelo esperaba a ${esc(de(m.margen))} por ${Math.abs(m.margen)} y ${m.total} puntos.${casa ? " " + casa + (L.total ? ` y ${L.total} puntos.` : ".") : ""}</p>`;
+}
 function vistaPartido(p) {
   const m = p.modelo, L = p.linea, pm = Math.round(D.pesoModelo.partidos * 100);
   let h = `<button class="boton" data-volver="1" style="align-self:flex-start">← Partidos</button>
   <section class="tarjeta"><div class="juego">
     <div class="eq">${camiseta(p.visita, 58)}<b>${esc(p.visita.nombre)}</b><small>${esc(p.visita.record || "")}</small></div>
-    <div class="medio"><span class="num">${esc(enQueVa(p))}</span><small>${esc(p.sede || "")}</small></div>
+    <div class="medio">${medio(p, esc(p.sede || ""))}</div>
     <div class="eq">${camiseta(p.local, 58)}<b>${esc(p.local.nombre)}</b><small>${esc(p.local.record || "")}</small></div></div></section>
   <div class="tabs">${[["resumen", "Resumen"], ["jugadores", "Jugadores"], ["bajas", `Bajas (${p.bajas.length})`]].map(([k, n]) => `<button data-sub="${k}" aria-pressed="${E.sub === k}">${n}</button>`).join("")}</div>`;
   if (E.sub === "resumen") {
     const d = x => x <= 1 ? "jugó ayer" : x >= 9 ? "más de una semana sin jugar" : plural(x - 1, "día", "días") + " de descanso";      // x: dias desde su ultimo partido
     h += picksPartido(p) + `<section class="tarjeta"><div class="ceja" style="color:var(--violeta)"><span>${p.estado === "pre" ? "Lo que espera el modelo" : "Lo que esperaba el modelo"}</span></div>
       <div class="cifras"><div class="cifra"><b class="num">${m.ptsVisita}</b><span>${esc(p.visita.abr)}</span></div><div class="cifra"><b class="num">${m.ptsLocal}</b><span>${esc(p.local.abr)}</span></div><div class="cifra"><b class="num">${m.total}</b><span>total · casa ${L.total ?? "—"}</span></div><div class="cifra"><b class="num">${m.ritmo}</b><span>posesiones</span></div></div>
-      <p class="sub" style="margin-top:10px">${p.foto ? punto("Calculado antes del partido, " + aLas(p.foto)) + " Ya no cambia. " : ""}${esc(p.visita.abr)}: ${d(p.descanso.visita)}. ${esc(p.local.abr)}: ${d(p.descanso.local)}. En partidos el modelo solo no le gana a la línea${pm ? `, así que BetMind pesa ${100 - pm}% la casa y ${pm}% el modelo` : ": BetMind usa el número de la casa y el modelo queda solo de referencia"}.</p></section>
+      ${quedoTxt(p)}<p class="sub" style="margin-top:10px">${p.foto ? punto("Calculado antes del partido, " + aLas(p.foto)) + " Ya no cambia. " : ""}${esc(p.visita.abr)}: ${d(p.descanso.visita)}. ${esc(p.local.abr)}: ${d(p.descanso.local)}. En partidos el modelo solo no le gana a la línea${pm ? `, así que BetMind pesa ${100 - pm}% la casa y ${pm}% el modelo` : ": BetMind usa el número de la casa y el modelo queda solo de referencia"}.</p></section>
       ${(p.casas || []).length ? `<section class="tarjeta rueda"><div class="ceja"><span>Ganador · quién paga más</span></div>
         <table><thead><tr><th>Casa</th><th>${esc(p.visita.abr)}</th><th>${esc(p.local.abr)}</th></tr></thead><tbody>${p.casas.map(k => { const mv = Math.max(...p.casas.map(z => z.visita)), ml = Math.max(...p.casas.map(z => z.local));
           return `<tr><td>${esc(k.casa)} <span class="sub">· ${esc(k.nota)}</span></td><td class="num ${k.visita === mv && p.casas.length > 1 ? "pos" : ""}">${cu(k.visita)}</td><td class="num ${k.local === ml && p.casas.length > 1 ? "pos" : ""}">${cu(k.local)}</td></tr>`; }).join("")}
@@ -682,7 +716,13 @@ function vistaPartidos() {
   const ligas = `<div class="tabs">${[["nba", "NBA"], ["ncaa", "Universitario"], ["euro", "Euroliga"]].map(([k, n]) => `<button data-liga="${k}" aria-pressed="${E.liga === k}">${n}</button>`).join("")}</div>`;
   if (E.liga === "ncaa") return ligas + vistaNcaa();
   if (E.liga === "euro") return ligas + vistaEuro();
-  return ligas + ((D.apartados || []).length ? `<p class="nota"><b>${D.apartados.length === 1 ? "Un partido apartado" : D.apartados.length + " partidos apartados"} por un dato raro:</b> ${D.apartados.map(a => esc(a.juego) + " (" + esc(a.motivo) + ")").join("; ")}. Vuelve solo cuando el dato se arregle.</p>` : "") + `<h2>${new Date(D.fecha + "T12:00").toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" })} · ${D.partidos.length === 1 ? "1 partido" : D.partidos.length + " partidos"}</h2>` + (D.partidos.map(tarjetaJuego).join("") || `<p class="vacio">Hoy no hay partidos.</p>`);
+  return ligas + ((D.apartados || []).length ? `<p class="nota"><b>${D.apartados.length === 1 ? "Un partido apartado" : D.apartados.length + " partidos apartados"} por un dato raro:</b> ${D.apartados.map(a => esc(a.juego) + " (" + esc(a.motivo) + ")").join("; ")}. Vuelve solo cuando el dato se arregle.</p>` : "") + `<h2>${new Date(D.fecha + "T12:00").toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" })} · ${D.partidos.length === 1 ? "1 partido" : D.partidos.length + " partidos"}</h2>` + (listaJuegos() || `<p class="vacio">Hoy no hay partidos.</p>`);
+}
+// con partidos empezados: primero los que se juegan, luego los que faltan y al final los terminados
+function listaJuegos() {
+  const G = { in: [], pre: [], post: [], caido: [] }; for (const p of D.partidos) (p.caido ? G.caido : G[tanteo(p).e] || G.pre).push(p);
+  if (G.pre.length === D.partidos.length) return D.partidos.map(tarjetaJuego).join("");
+  return [["in", "En juego"], ["pre", "Por jugarse"], ["post", "Terminados"], ["caido", "Aplazados"]].map(([k, n]) => G[k].length ? `<h2>${n} · ${G[k].length}</h2>` + G[k].map(tarjetaJuego).join("") : "").join("");
 }
 
 function vistaJugadores() {
@@ -767,7 +807,7 @@ function vistaHistorial() {
     const q = EX.quien, v = EX.ventaja, J = EX.juegos, e1 = ENT[ENT.length - 1], ns = E.hn.sem || 3, L = SEM.slice().reverse();
     h += `<h2>Semana a semana</h2>` + (L.length ? L.slice(0, ns).map(s => `<section class="tarjeta"><div class="ceja" style="color:var(--violeta)"><span>${esc(s.rango)}</span><span class="num ${clsV(s.dinero)}">${dinero(Math.round(s.dinero))}</span></div><ul class="lect">${s.txt.map(t => `<li>${esc(t)}</li>`).join("")}</ul></section>`).join("") + (L.length > ns ? `<button class="boton" data-hn="sem">Ver más semanas (quedan ${L.length - ns})</button>` : "")
       : `<p class="vacio">El primer resumen sale el lunes en la mañana: cómo le fue a cada tipo de pick, el dinero simulado y qué cambió el modelo.</p>`);
-    h += `<section class="tarjeta"><div class="ceja" style="color:var(--violeta)"><span>El examen del modelo</span><span class="sub">${esc(EX.hecho)}</span></div>
+    h += seCumple() + `<section class="tarjeta"><div class="ceja" style="color:var(--violeta)"><span>El examen del modelo</span><span class="sub">${esc(EX.hecho)}</span></div>
       <p>Se ajustó con ${esc(EX.ajuste)} y se examinó con la ${esc(EX.prueba)}, que no había visto: <b>${EX.lineas.toLocaleString("es-MX")} líneas reales de jugadores</b> y ${EX.partidos} partidos.</p>
       <p><b>Resultado: la casa predice mejor que el modelo solo.</b> Por eso BetMind parte del número de la casa y el modelo solo lo mueve un poco (${Math.round(D.pesoModelo.jugadores * 100)}% en jugadores, ${Math.round(D.pesoModelo.partidos * 100)}% en partidos).</p>
       <table><thead><tr><th>Quién predice</th><th>Error (menos es mejor)</th></tr></thead><tbody><tr><td>La casa, sin su margen</td><td class="num">${q.casa}</td></tr><tr><td>BetMind (la casa, y el modelo la mueve 15%)</td><td class="num pos">${q.mezcla15}</td></tr><tr><td>Echar una moneda</td><td class="num">${q.moneda}</td></tr><tr><td>El modelo solo</td><td class="num neg">${q.modelo}</td></tr></tbody></table></section>

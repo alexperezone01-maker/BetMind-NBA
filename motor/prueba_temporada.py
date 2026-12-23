@@ -6,6 +6,8 @@ despues del entrenamiento y deja web/datos/temporada.json, que la pagina ensena 
   puede ser suerte).
 - Geminis: las dos mas probables de la noche que juntas pagan 2.00 o mas, con los precios de antes de empezar. Hasta el 21-dic-2026 solo hay
   guardados escalones de 1.45 o mas, asi que es una idea, no una copia exacta.
+- Se cumplen los porcentajes: todos los "N o mas" que se pudieron haber escogido, tengan o no precio guardado. Si la pagina dice 70%, cuantas
+  veces entro. No dice si dejan dinero: eso depende de lo que cobre la casa, y los precios completos se guardan desde el 22-dic-2026.
 
 Los precios son de DraftKings, la casa de referencia. Uso:  python prueba_temporada.py
 """
@@ -18,6 +20,7 @@ from hoy import REGLAS
 import geminis
 
 RAIZ = os.path.join(AQUI, "..")
+TRAMOS = ((0.55, 0.60), (0.60, 0.65), (0.65, 0.70), (0.70, 0.75), (0.75, 0.80), (0.80, 0.85))
 
 
 def fotos(juegos):
@@ -37,8 +40,8 @@ def fotos(juegos):
 
 
 def recorre(juegos, F, P):
-    """-> (aperturas, {dia: [opciones para Geminis]})"""
-    m, A, G, cal, W = Modelo(P), [], {}, P.get("cal") or {}, P.get("w_jug", 0.15)
+    """-> (aperturas, {dia: [opciones para Geminis]}, [(porcentaje, entro) de cada "N o mas"])"""
+    m, A, G, N, cal, W = Modelo(P), [], {}, [], P.get("cal") or {}, P.get("w_jug", 0.15)
     kf = P.get("k_forma") or {}
     for j in juegos:
         if j["id"] in F:
@@ -56,6 +59,12 @@ def recorre(juegos, F, P):
                 pp = casa + W * (mod - casa)
                 for lado, pl, c, ok in (("mas", pp, x["mas"], v > x["l"]), ("menos", 1 - pp, x["menos"], v < x["l"])):
                     G.setdefault(d, []).append({"partido": j["id"], "p": pl, "precios": {"DraftKings": c}, "minE": q["min"], "txt": f'{x["a"]}{x["t"]}{lado}{x["l"]}', "ok": ok, "nula": v == x["l"]})
+                k2 = kf.get(x["t"], k); mu1 = mu_de_casa(casa, k, x["l"]); mu2 = mu1 if k2 == k else mu_de_casa(casa, k2, x["l"])
+                for n in range(1, int(x["l"]) + 4):       # los escalones de este jugador, con la misma cuenta de la pagina
+                    ce = p_mas(mu2, k2, n) if n > x["l"] else p_mas(mu1, k, n)
+                    pn = ce + W * (calibra(x["t"], p_mas(q["mu"][x["t"]], k, n), cal) - ce)
+                    if TRAMOS[0][0] <= pn < TRAMOS[-1][1]:
+                        N.append((pn, v >= n))
                 if x.get("la") is None or not x.get("masA") or not x.get("menosA") or v == x["la"]:
                     continue
                 ab = (1 / x["masA"]) / (1 / x["masA"] + 1 / x["menosA"])
@@ -74,7 +83,17 @@ def recorre(juegos, F, P):
                 pp = casa + W * (calibra(x["t"], p_mas(q["mu"][x["t"]], k, x["l"]), cal) - casa)
                 G.setdefault(d, []).append({"partido": j["id"], "p": pp, "precios": {"DraftKings": x["c"]}, "minE": q["min"], "txt": f'{x["a"]}{x["t"]}{x["l"]}+', "ok": valor(p, x["t"]) >= x["l"], "nula": False})
         m.aprender(j)
-    return A, G
+    return A, G, N
+
+
+def cumple(N):
+    """de cada tramo: cuantas opciones, que porcentaje se decia y cuantas entraron"""
+    out = []
+    for a, b in TRAMOS:
+        L = [x for x in N if a <= x[0] < b]
+        if len(L) >= 100:
+            out.append({"de": a, "a": b, "n": len(L), "dice": round(sum(p for p, _ in L) / len(L), 3), "paso": round(sum(o for _, o in L) / len(L), 3)})
+    return out
 
 
 def mide(L):
@@ -106,7 +125,7 @@ def main():
     juegos = cargar(os.path.join(RAIZ, "datos", "juegos"))
     P = json.load(open(os.path.join(AQUI, "params.json")))
     F = fotos(juegos)
-    A, G = recorre(juegos, F, P)
+    A, G, N = recorre(juegos, F, P)
     R = REGLAS["apertura"]
     B = [x for x in A if R["dif"] <= x["dif"] <= R["difmax"]]
     ap = {"lineas": len(A), "todas": mide(B), "menos": mide([x for x in B if x["lado"] == "menos"]), "mas": mide([x for x in B if x["lado"] == "mas"]), "dia": mide(del_dia(B, R))}
@@ -118,7 +137,7 @@ def main():
     n = len(q)
     ge = {"dias": n, "g": sum(a and b for _, _, a, b in q), "dice": round(sum(p for p, *_ in q) / n, 3) if n else None, "cuota": round(sum(c for _, c, *_ in q) / n, 2) if n else None,
           "rinde": round(sum((c - 1) if a and b else -1 for _, c, a, b in q) / n, 3) if n else None, "una": sum(a != b for _, _, a, b in q)}
-    out = {"hecho": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "desde": min(G) if G else None, "hasta": max(G) if G else None, "partidos": sum(1 for f in F.values() if f["props"]), "apertura": ap, "geminis": ge}
+    out = {"hecho": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "desde": min(G) if G else None, "hasta": max(G) if G else None, "partidos": sum(1 for f in F.values() if f["props"]), "apertura": ap, "geminis": ge, "cumple": cumple(N)}
     json.dump(out, open(os.path.join(RAIZ, "web", "datos", "temporada.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     print(json.dumps(out, ensure_ascii=False))
 
