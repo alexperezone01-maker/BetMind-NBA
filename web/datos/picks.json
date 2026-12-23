@@ -20,13 +20,13 @@
 "monto": 100,
 "estado": "pendiente",
 "revisada": false,
-"cierre": 1.55,
+"cierre": 1.53,
 "cierreP": 0.629,
-"cierreVisto": "2026-12-23T02:35Z",
+"cierreVisto": "2026-12-23T02:55Z",
 "minE": 27.0,
 "mu": 8.3,
 "precios": {
-"DraftKings": 1.55
+"DraftKings": 1.53
 },
 "lectura": {
 "f": [
@@ -58,8 +58,8 @@
 "casa": 0.724,
 "ventaja": -0.011,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "gano",
+"revisada": true,
 "cierre": 1.22,
 "cierreP": 0.793,
 "cierreVisto": "2026-12-23T00:06Z",
@@ -67,7 +67,9 @@
 "mu": 11.4,
 "precios": {
 "DraftKings": 1.22
-}
+},
+"real": 11,
+"minReal": 24
 },
 {
 "fecha": "2026-12-22",
@@ -120,13 +122,13 @@
 "monto": 0,
 "estado": "pendiente",
 "revisada": false,
-"cierre": 1.36,
-"cierreP": 0.724,
-"cierreVisto": "2026-12-23T02:35Z",
+"cierre": 1.35,
+"cierreP": 0.73,
+"cierreVisto": "2026-12-23T02:55Z",
 "minE": 27.0,
 "mu": 1.2,
 "precios": {
-"DraftKings": 1.36
+"DraftKings": 1.35
 }
 }
 ]
