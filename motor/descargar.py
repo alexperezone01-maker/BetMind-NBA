@@ -8,6 +8,7 @@ import json, sys, time, os, urllib.request, datetime as dt
 from concurrent.futures import ThreadPoolExecutor
 
 BASE = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba"
+EQUIPOS = {str(i) for i in range(1, 31)}      # los 30 de la NBA en ESPN
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36"}
 
 
@@ -20,6 +21,20 @@ def pedir(url, intentos=4):
             if i == intentos - 1:
                 raise
             time.sleep(1.5 * (i + 1))
+
+
+def es_nba(ev):
+    """los dos equipos son de la NBA. El fin de semana del Juego de Estrellas ESPN mete equipos inventados («Team Stars», «World»): no tienen historial,
+    asi que no hay pronostico, y aprender de ellos le cambiaba el equipo a cada jugador."""
+    try:
+        return all(str(c["team"]["id"]) in EQUIPOS for c in ev["competitions"][0]["competitors"])
+    except (KeyError, IndexError, TypeError):
+        return False
+
+
+def partidos_de(fecha, pide=None):
+    """los partidos de NBA de ese dia (fecha = AAAA-MM-DD o AAAAMMDD), tal como los da ESPN"""
+    return [e for e in (pide or pedir)(f"{BASE}/scoreboard?dates={str(fecha).replace('-', '')}&limit=50").get("events", []) if es_nba(e)]
 
 
 def num(x):
@@ -106,7 +121,7 @@ def main():
 
     def del_dia(d):
         try:
-            return [e for e in pedir(f"{BASE}/scoreboard?dates={d}&limit=50").get("events", [])
+            return [e for e in partidos_de(d)
                     if e["status"]["type"].get("completed") and e.get("season", {}).get("type") in (2, 3, 5, 6)]
         except Exception as e:
             print("dia", d, "fallo", e, flush=True)

@@ -9,6 +9,7 @@ Jugadores: minutos esperados x lo que hace por minuto x rival (por posicion) x r
 """
 import json, math, glob, os, collections
 
+EQUIPOS = {str(i) for i in range(1, 31)}      # los 30 de la NBA en ESPN (los mismos de descargar.py)
 BASICOS = ["pts", "reb", "ast", "tpm", "rob", "tap", "per"]
 COMBOS = {"pra": ("pts", "reb", "ast"), "pr": ("pts", "reb"), "pa": ("pts", "ast"), "ra": ("reb", "ast"), "rt": ("rob", "tap")}
 STATS = BASICOS + list(COMBOS)
@@ -68,8 +69,8 @@ def cargar(carpeta):
                 j = json.loads(l)
             except Exception:
                 continue
-            if j.get("local", {}).get("pts") and j.get("visita", {}).get("pts") and j.get("jugadores"):
-                js.append(j)
+            if j.get("local", {}).get("pts") and j.get("visita", {}).get("pts") and j.get("jugadores") and {str(j["local"].get("id")), str(j["visita"].get("id"))} <= EQUIPOS:
+                js.append(j)              # sin el Juego de Estrellas: sus equipos inventados le cambiaban el equipo a cada jugador
     vistos, out = set(), []
     for j in sorted(js, key=lambda x: x["fecha"]):
         if j["id"] not in vistos:

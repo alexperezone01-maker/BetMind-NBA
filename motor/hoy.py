@@ -7,7 +7,7 @@ Escribe web/datos/hoy.json y agrega picks nuevos a web/datos/picks.json (los ya 
 import json, math, sys, os, re, datetime as dt, urllib.request
 sys.path.insert(0, os.path.dirname(__file__))
 from modelo import Modelo, cargar, STATS, NOMBRE, p_mas, nb_cola, valor
-from descargar import pedir, BASE
+from descargar import pedir, partidos_de, BASE
 from descargar_props import props_de
 import mercados as otras
 import unoxbet, oddspapi_x1
@@ -16,7 +16,7 @@ import aperturas as aper
 from lectura import lectura
 from calificar import CAIDO
 from seguimiento import calibra, k_escalon, mu_de_casa, sigue
-import geminis
+import geminis, repaso
 import statistics, csv
 
 AQUI = os.path.dirname(__file__)
@@ -106,8 +106,8 @@ def main():
     fecha = sys.argv[1] if len(sys.argv) > 1 else dt.date.today().isoformat()
     ahora = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
     m = Modelo(PAR)
-    sb = pedir(f"{BASE}/scoreboard?dates={fecha.replace('-', '')}&limit=50")
-    de_hoy = {ev["id"] for ev in sb.get("events", [])}
+    evs = partidos_de(fecha, pedir)
+    de_hoy = {ev["id"] for ev in evs}
     # los partidos de este dia que ya terminaron no se aprenden hasta el dia siguiente: si no, su pronostico cambiaria ya sabiendo el resultado
     juegos = [j for j in cargar(os.path.join(RAIZ, "datos", "juegos")) if j["id"] not in de_hoy]
     for j in juegos:
@@ -124,12 +124,12 @@ def main():
                 estado[mm.group(1)] = {"estado": real, "nota": i.get("shortComment"), "n": i["athlete"].get("displayName"),
                                        "regreso": (i.get("details") or {}).get("returnDate")}
                 try:
-                    estado[mm.group(1)]["es"] = baja_es(real, i.get("shortComment"), i.get("details"))
+                    estado[mm.group(1)]["es"] = baja_es(real, i.get("shortComment"), i.get("details"), fecha)
                 except Exception:
                     estado[mm.group(1)]["es"] = None
     partidos, candidatos, aperts = [], [], []
     lista = []
-    for ev in sb.get("events", []):
+    for ev in evs:
         tm = {x["homeAway"]: x["team"] for x in ev["competitions"][0]["competitors"]}
         lista.append({"id": ev["id"], "inicio": ev["date"], "local": tm["home"].get("displayName", ""), "visita": tm["away"].get("displayName", ""),
                       "idLocal": tm["home"]["id"], "idVisita": tm["away"]["id"], "localCorto": tm["home"].get("shortDisplayName", ""), "visitaCorto": tm["away"].get("shortDisplayName", "")})
@@ -153,7 +153,7 @@ def main():
     rp = os.path.join(RAIZ, "datos", "previas", fecha + ".json")
     os.makedirs(os.path.dirname(rp), exist_ok=True)
     previas = json.load(open(rp, encoding="utf-8")) if os.path.exists(rp) else {}
-    for ev in sb.get("events", []):
+    for ev in evs:
         c = ev["competitions"][0]
         tm = {x["homeAway"]: x for x in c["competitors"]}
         loc, vis = tm["home"]["team"]["id"], tm["away"]["team"]["id"]
@@ -482,7 +482,7 @@ def main():
 
     out = {"generado": ahora, "fecha": fecha, "reglas": R, "pesoModelo": {"jugadores": W_JUG, "partidos": max(WE.values())}, "partidos": partidos, "fuentes": {"caliente": len(EXT["caliente"]), "kalshi": len(EXT["kalshi"]), "polymarket": len(EXT["polymarket"]), "x1": len(X1), "x1visto": x1visto, "fallas": EXT["fallas"]},
            "lecturas": lecturas, "espera": {"con": len(abierto), "de": len(porjugar), "listo": listo_dia, "limite": hora_mas(primero, -R["espera"]["dia"])}, "cerca": [rotulo(c) for c in cerca], "mejores": [rotulo(c) for c in mejores],
-           "estrellas": {k: rotulo(v) for k, v in estrellas.items()}, "valor": valor,
+           "estrellas": {k: rotulo(v) for k, v in estrellas.items()}, "valor": valor, "repaso": repaso.ultimo(),
            "conteo": {"opciones": len(candidatos), "jugadores": sum(len(p["jugadores"]) for p in partidos)}}
     json.dump(out, open(rh, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print("fecha", fecha, "partidos", len(partidos), "opciones revisadas", len(candidatos))

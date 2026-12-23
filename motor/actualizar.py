@@ -1,5 +1,6 @@
 """Un solo comando que deja todo al dia, sin ayuda de nadie:
-1) baja los partidos terminados que falten  2) califica los picks (y anula los de partidos aplazados)  3) calcula los partidos de hoy
+1) baja los partidos terminados que falten  2) califica los picks (y anula los de partidos aplazados), y una vez al dia repasa los de anoche
+3) calcula los partidos de hoy
 4) cuando el dia va terminando, mira desde cuando estan abiertas las lineas del siguiente dia con partidos  5) los lunes, el resumen de la semana.
 Uso:  python actualizar.py
       python actualizar.py --toca     solo contesta «si» o «no»: si en esta vuelta hay algo nuevo que mirar (lo pregunta el flujo de GitHub)
@@ -24,8 +25,8 @@ def correr(*args):
 
 
 def siguiente(desde, sb):
-    """el siguiente dia con partidos despues de ese (hasta 4 dias), o None"""
-    for i in range(1, 5):
+    """el siguiente dia con partidos despues de ese (hasta 8 dias: el descanso del Juego de Estrellas dura casi una semana), o None"""
+    for i in range(1, 9):
         d = desde + dt.timedelta(days=i)
         if sb(d):
             return d
@@ -72,13 +73,18 @@ def main():
     ini = (dt.date.fromisoformat(ult) - dt.timedelta(days=2)) if ult else hoy - dt.timedelta(days=3)
     ok1 = correr("descargar.py", ini.isoformat(), hoy.isoformat(), arch)
     from calificar import calificar
-    from descargar import pedir, BASE
+    from descargar import pedir, partidos_de, BASE
     print("picks calificados:", calificar(pedir, BASE), flush=True)
+    try:                                              # una vez al dia: ¿la NBA corrigio algun dato de anoche?
+        import repaso
+        repaso.main()
+    except Exception as ex:
+        print("no pude repasar los partidos de ayer:", type(ex).__name__, ex, flush=True)
     fecha, dias = hoy, {}
 
     def sb(d):
         if d not in dias:
-            dias[d] = pedir(f"{BASE}/scoreboard?dates={d:%Y%m%d}&limit=50").get("events", [])
+            dias[d] = partidos_de(d)
         return dias[d]
     try:
         ya = {l[:40].split('"')[3] for l in open(arch, encoding="utf-8")} if os.path.exists(arch) else set()

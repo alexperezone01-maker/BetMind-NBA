@@ -21,7 +21,7 @@ const COMPU = !!document.body.dataset.compu;      // la sirve la compu de Alex (
 const plural = (n, uno, varios) => n === 1 ? "1 " + uno : n.toLocaleString("es-MX") + " " + varios;
 const EST = { "Day-To-Day": "En duda", "Out": "Fuera" };
 const nrm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-const clave = x => x.fecha + "|" + x.clase + "|" + x.txt;
+const clave = x => x.fecha + "|" + x.clase + "|" + (x.patas ? "juntas" : x.txt);
 const enJuego = x => String(x.txt).startsWith(x.juego) ? "" : esc(x.juego) + " · ";      // el total ya trae el partido en el nombre
 const CLASE = { dia: "La del día", elite: "Élite", plan: "El plan", geminis: "Géminis", apertura: "Apertura", estrella: "⭐ Estrella" };
 // la linea que tiene ahora la casa, vista desde el lado del pick (el handicap se guarda como el del local)
@@ -34,15 +34,22 @@ function x2(L) {
   const e = L.map(x => x.estado), paga = f => L.reduce((a, x) => a * (f(x) ? x.cuota : 1), 1);
   return e.includes("perdio") ? { e: "perdio", paga: 0 } : e.includes("pendiente") ? { e: "pendiente", paga: paga(x => x.estado !== "nula") } : e.includes("gano") ? { e: "gano", paga: paga(x => x.estado === "gano") } : { e: "nula", paga: 1 };
 }
-function series() {
-  const S = {}; for (const x of PICKS) if (x.clase === "geminis") (S[x.fecha] || (S[x.fecha] = [])).push(x);
+function series(clase = "geminis") {
+  const S = {}; for (const x of PICKS) if (x.clase === clase) (S[x.fecha] || (S[x.fecha] = [])).push(x);
   return Object.keys(S).sort().map(f => { const L = S[f].sort((a, b) => (a.pata || 0) - (b.pata || 0)); return { fecha: f, L, ...x2(L) }; });
+}
+// la combinada vista como una sola apuesta, para «La tomé». Si se anula una pata la casa quita su cuota: la tuya baja en la misma proporción
+function junta(s) {
+  const v = s.L.filter(x => x.estado !== "nula"), t = f => s.L.reduce((a, x) => a * (f(x) ? x.cuota : 1), 1);
+  return { patas: s.L, s, fecha: s.fecha, clase: s.L[0].clase, txt: s.L.map(x => x.txt).join(" + "), juego: "", estado: s.e, inicio: s.L.map(x => x.inicio).sort()[0], p: v.reduce((a, x) => a * pAhora(x), 1), queda: t(x => x.estado !== "nula") / t(() => true) };
 }
 const dinX2 = s => s.e === "gano" ? MONTO_X2 * (s.paga - 1) : s.e === "perdio" ? -MONTO_X2 : 0;
 // tus apuestas: lo que de verdad tomaste, con tu casa y tu cuota. Viven solo en este celular.
 const MIASX = () => guarda.get("mias", {});      // con las marcas de lo borrado
 const MIAS = () => Object.fromEntries(Object.entries(MIASX()).filter(([, v]) => v && !v.borrada));
 const tomada = x => MIAS()[clave(x)];
+const laDe = k => PICKS.find(z => clave(z) === k) || (/\|juntas$/.test(k) ? series(k.split("|")[1]).map(junta).find(z => clave(z) === k) : undefined);      // de quien es una apuesta tuya
+const miCuota = (m, x) => x && x.queda < 1 ? Math.max(1, m.cuota * x.queda) : m.cuota;
 // la pagina la sirve la compu de Alex (servidor/nba.mjs): avisos con un toque y apuestas guardadas ahi. En la copia de GitHub es null
 let SRV = null;
 async function apiS(metodo, ruta, cuerpo) {
@@ -266,14 +273,14 @@ function camiseta(eq, t = 46) {
 const partidoDe = id => D.partidos.find(p => p.id === id);
 function jugadorDe(pid) { for (const p of D.partidos) { const j = p.jugadores.find(j => j.id === pid); if (j) return [p, j]; } return [null, null]; }
 
-function barras(j, t, linea, llega) {
-  const v = j.ult.map(u => val(u, t)), mx = Math.max(linea * 1.25, ...v, 1);
-  const pasa = x => llega ? x >= linea : x > linea;
+function barras(j, t, linea, lado) {
+  const v = j.ult.map(u => val(u, t)), mx = Math.max(linea * 1.25, ...v, 1), llega = lado === "llega";
+  const pasa = x => llega ? x >= linea : lado === "menos" ? x < linea : x > linea;
   const n = v.filter(pasa).length;
-  return `<div class="sub">Últimos ${v.length}: entró en <b class="num" style="color:var(--texto)">${n} de ${v.length}</b>. Ojo: una racha sola dice poco; manda el porcentaje de arriba.</div>
+  return `<div class="sub">En sus últimos ${v.length} ${llega ? `llegó a ${linea}` : lado === "menos" ? `se quedó abajo de ${linea}` : `pasó de ${linea}`} en <b class="num" style="color:var(--texto)">${n}</b>. Ojo: una racha sola dice poco; manda el porcentaje de arriba.</div>
   <div class="barras">${v.map(x => `<div class="${pasa(x) ? "si" : ""}" style="height:${Math.max(3, x / mx * 100)}%"><span>${x}</span></div>`).join("")}<s style="bottom:${linea / mx * 100}%"><em>${llega ? linea + "+" : linea}</em></s></div>`;
 }
-function calc(id, p, etiqueta) {
+function calc(id, p) {
   const v = guarda.get("cuota." + id, "");
   const k = guarda.get("casa." + id, guarda.get("casa", "Caliente"));
   return `<div class="calc"><label for="c_${id}" style="font-size:13px;font-weight:700">¿Cuánto paga</label><select id="k_${id}" data-casa="${id}" aria-label="Tu casa">${CASAS.map(c => `<option${c === k ? " selected" : ""}>${c}</option>`).join("")}</select><span style="font-size:13px;font-weight:700">?</span><input id="c_${id}" inputmode="decimal" placeholder="1.50" value="${esc(v)}" data-calc="${id}" data-p="${p}"><output id="o_${id}">${veredicto(v, p)}</output></div>`;
@@ -289,6 +296,8 @@ function veredicto(v, p) {
 const pAhora = x => x.cierreP != null ? Math.min(x.p, x.p + x.cierreP - x.casa) : x.p;
 const porJugar = x => x.estado === "pendiente" && new Date(x.inicio) > new Date();
 const frio = x => porJugar(x) && x.cierreP != null && x.casa - x.cierreP >= 0.0295;
+const friaTxt = x => frio(x) ? ` · <b style="color:var(--ambar)">se enfrió</b> (${pct(x.casa)} → ${pct(x.cierreP)})` : "";      // para los renglones
+const frioNota = x => frio(x) ? `<div class="nota" style="border-color:var(--ambar)"><b style="color:var(--ambar)">Se enfrió.</b> El mercado le daba ${pct(x.casa)} cuando se anotó y ahora ${pct(x.cierreP)}${x.lineaHoy != null ? `, con la línea en ${movida(x)}` : ""}. El pick no se cambia: queda así en el historial.</div>` : "";
 // "menos de 1.5" se explica con el numero con el que falla
 const fallaCon = x => x.lado === "menos" && x.linea != null ? `Falla con ${Math.floor(x.linea) + 1}` : "";
 const falla = x => fallaCon(x) ? " · " + fallaCon(x).toLowerCase() : "";
@@ -311,15 +320,15 @@ function lectHtml(x, siempre) {
 }
 function tomeNota(x) {
   const m = tomada(x); if (!m) return "";
-  const mo = m.monto || 0;
+  const mo = m.monto || 0, q = miCuota(m, x), menos = q < m.cuota ? ` Se anuló ${plural(x.patas.filter(z => z.estado === "nula").length, "pata", "patas")}: tu cuota baja a cerca de <b class="num">${cu(q)}</b>.` : "";
   let fin;
-  if (x.estado === "gano") fin = ` <b class="pos">Ganaste ${mo ? "$" + Math.round((m.cuota - 1) * mo).toLocaleString("es-MX") : vent(m.cuota - 1) + " de lo apostado"}.</b>`;
+  if (x.estado === "gano") fin = ` <b class="pos">Ganaste ${mo ? "$" + Math.round((q - 1) * mo).toLocaleString("es-MX") : vent(q - 1) + " de lo apostado"}.</b>`;
   else if (x.estado === "perdio") fin = ` <b class="neg">Perdiste ${mo ? "$" + mo.toLocaleString("es-MX") : "lo apostado"}.</b>`;
   else if (x.estado === "nula") fin = " Anulada: te devuelven lo apostado.";
-  else { const e = pAhora(x) * m.cuota - 1; fin = e >= 0.02 ? ` A ese precio <b class="pos">vale la pena: ${vent(e)}</b> a la larga.` : e >= 0 ? ` A ese precio queda justo: ${vent(e)} a la larga, menos del 2% que pide BetMind.` : ` A ese precio <b class="neg">cuesta ${vent(e)}</b> a la larga.`; }
-  return `<div class="nota mia"><b>La tomaste</b> en ${esc(m.casa)} a <b class="num">${cu(m.cuota)}</b>${mo ? " con $" + mo.toLocaleString("es-MX") : ""}.${fin} <button class="enl" data-quita="${esc(clave(x))}">Quitar</button></div>`;
+  else { const e = pAhora(x) * q - 1; fin = e >= 0.02 ? ` A ese precio <b class="pos">vale la pena: ${vent(e)}</b> a la larga.` : e >= 0 ? ` A ese precio queda justo: ${vent(e)} a la larga, menos del 2% que pide BetMind.` : ` A ese precio <b class="neg">cuesta ${vent(e)}</b> a la larga.`; }
+  return `<div class="nota mia"><b>La tomaste</b> en ${esc(m.casa)} a <b class="num">${cu(m.cuota)}</b>${mo ? " con $" + mo.toLocaleString("es-MX") : ""}.${x.estado === "nula" ? "" : menos}${fin} <button class="enl" data-quita="${esc(clave(x))}">Quitar</button></div>`;
 }
-const tomeBoton = x => x.clase === "geminis" || tomada(x) || E.tomando === clave(x) ? "" : `<button class="boton" data-tome="${esc(clave(x))}">La tomé</button>`;
+const tomeBoton = x => (x.clase === "geminis" && !x.patas) || tomada(x) || E.tomando === clave(x) ? "" : `<button class="boton" data-tome="${esc(clave(x))}">La tomé</button>`;
 function tomeForm(x) {
   const k = clave(x); if (tomada(x) || E.tomando !== k) return "";
   const casa = guarda.get("casa", "Caliente");
@@ -327,13 +336,13 @@ function tomeForm(x) {
     <input class="mq" inputmode="decimal" placeholder="Cuota" aria-label="La cuota a la que la tomaste">
     <input class="mm" inputmode="numeric" placeholder="$ monto" aria-label="Cuánto apostaste (opcional)" value="${esc(guarda.get("monto", ""))}">
     <button class="boton lleno" data-guarda="${esc(k)}">Guardar</button><button class="boton" data-tome="">Cancelar</button>
-    <output class="sub" style="flex-basis:100%">Anota tu casa y la cuota a la que entraste. El monto es opcional. ${SRV ? "Se guarda en tu compu." : "Se guarda solo en este celular."}</output></div>`;
+    <output class="sub" style="flex-basis:100%">Anota tu casa y ${x.patas ? "lo que te pagan todas juntas" : "la cuota a la que entraste"}. El monto es opcional. ${SRV ? "Se guarda en tu compu." : "Se guarda solo en este celular."}</output></div>`;
 }
 function saldoMio() {
   let n = 0, g = 0, pend = 0, gan = 0, apo = 0, sc = 0, sinMonto = false;
   for (const [k, m] of Object.entries(MIAS())) {
-    const x = PICKS.find(z => clave(z) === k), e = x ? x.estado : "pendiente", mo = m.monto || 100;
-    if (e === "gano" || e === "perdio") { n++; apo += mo; sc += m.cuota; if (!m.monto) sinMonto = true; if (e === "gano") { g++; gan += (m.cuota - 1) * mo; } else gan -= mo; }
+    const x = laDe(k), e = x ? x.estado : "pendiente", mo = m.monto || 100;
+    if (e === "gano" || e === "perdio") { n++; apo += mo; sc += m.cuota; if (!m.monto) sinMonto = true; if (e === "gano") { g++; gan += (miCuota(m, x) - 1) * mo; } else gan -= mo; }
     else if (e === "pendiente") pend++;
   }
   return { n, g, pend, gan, apo, cm: n ? sc / n : null, sinMonto };
@@ -354,7 +363,7 @@ function estadoPick(x) {
 function marcador(clase) {
   const r = PICKS.filter(x => x.clase === clase), t = r.filter(x => x.estado === "gano" || x.estado === "perdio"), g = t.filter(x => x.estado === "gano");
   const saldo = t.reduce((a, x) => a + (x.estado === "gano" ? (x.cuota - 1) : -1) * (x.monto || 100), 0);
-  return { n: t.length, g: g.length, saldo, pend: r.length - t.length, esp: t.length ? t.reduce((a, x) => a + x.p, 0) / t.length : null };
+  return { n: t.length, g: g.length, saldo, pend: r.filter(x => x.estado === "pendiente").length, nulas: r.filter(x => x.estado === "nula").length, esp: t.length ? t.reduce((a, x) => a + x.p, 0) / t.length : null };
 }
 
 // marcador completo: rendimiento por cada $100, cuota media y peor racha (las estrellas cuentan $100 parejo para poder compararlas)
@@ -397,6 +406,7 @@ function revTxt(x) {
   let t = `Hizo <b class="num">${x.real}</b> (pedía ${pide}).`;
   if (x.minReal != null) t += ` Jugó ${x.minReal} min${x.minE ? `; se esperaban ${Math.round(x.minE)}` : ""}.`;
   if (x.estado === "perdio") t += x.rev === "min" ? " Falló porque jugó bastante menos de lo esperado." : x.lado === "menos" ? " Tuvo sus minutos y se pasó." : " Tuvo sus minutos y no llegó.";
+  if (x.corregido != null) t += ` Al día siguiente la NBA corrigió el dato a <b class="num">${x.corregido}</b>; el resultado se queda como estaba, porque las casas pagan con lo que decía la hoja al terminar.`;
   return t + " El modelo ya cuenta este partido para lo que sigue.";
 }
 // el ultimo precio visto ya no es de ahora: la casa quito la linea (o el jugador esta en duda) y no se ha vuelto a ver
@@ -412,16 +422,16 @@ function cierreTxt(x) {
 }
 // lo mismo en corto, para los renglones
 const precioTxt = x => x.lineaHoy != null ? ` · la línea ${porJugar(x) ? "va" : "cerró"} en ${movida(x)}` : x.cierre == null || x.est || Math.abs(x.cierre - x.cuota) < 0.005 ? "" : (!porJugar(x) ? " · cerró en " : precioViejo(x) ? ` · ${aLas(x.cierreVisto)} pagaba ` : " · ahora paga ") + cu(x.cierre);
+const enVivo = L => L.some(x => x.estado === "pendiente" && fase(x) === "juego") ? `<button class="boton lleno" data-tab="vivo">Ver en vivo</button>` : "";
 function tarjetaPick(x, clase) {
   const p = partidoDe(x.partido), j = p && x.quien ? p.jugadores.find(k => k.id === x.quien) : null;      // su partido, no otro del mismo jugador
-  const llega = x.lado === "llega";
   let extra = "";
   if (E.mas === clase) {
     extra = `<div style="margin-top:14px"><div class="sub">BetMind ${pct(x.p)} · la casa cree ${pct(x.casa)} · el modelo solo ${pct(x.modelo)}</div>
       <div class="barra2"><i style="width:${x.p * 100}%"></i><u style="left:${x.casa * 100}%" title="lo que cree la casa"></u></div>
       <div class="sub">La raya blanca es lo que cree la casa. BetMind se queda cerca de ella porque en el examen la casa predijo mejor que el modelo solo.</div>
       ${x.estado !== "pendiente" && x.lectura ? `<div class="sub" style="margin-top:10px"><b style="color:var(--texto)">Lo que se leía antes del partido</b></div>${lectHtml(x, true)}` : ""}
-      ${j && x.linea != null ? barras(j, x.tipo, x.linea, llega) : ""}${calc(clase + x.fecha, x.p)}</div>`;
+      ${j && x.linea != null ? barras(j, x.tipo, x.linea, x.lado) : ""}${porJugar(x) ? calc(clase + x.fecha, pAhora(x)) : ""}</div>`;
   }
   return `<section class="tarjeta ${clase === "elite" ? "elite" : "dia"}">
     <div class="ceja"><span>${clase === "elite" ? "Élite · cuota alta" : "La del día"}</span>${estadoPick(x)}</div>
@@ -431,7 +441,7 @@ function tarjetaPick(x, clase) {
     ${cierreTxt(x) ? `<div class="sub" style="margin-top:4px">${cierreTxt(x)}</div>` : ""}
     ${revTxt(x) ? `<div class="nota">${revTxt(x)}</div>` : ""}
     ${lectHtml(x)}
-    ${frio(x) ? `<div class="nota" style="border-color:var(--ambar)"><b style="color:var(--ambar)">Se enfrió.</b> El mercado le daba ${pct(x.casa)} cuando se anotó y ahora ${pct(x.cierreP)}${x.lineaHoy != null ? `, con la línea en ${movida(x)}` : ""}. El pick no se cambia: queda así en el historial.</div>` : ""}
+    ${frioNota(x)}
     ${conDinero(x) ? `<div class="nota">${conDinero(x)}</div>` : ""}
     <div class="cifras">
       <div class="cifra"><b class="num">${pct(x.p)}</b><span>acierto</span></div>
@@ -441,7 +451,7 @@ function tarjetaPick(x, clase) {
     </div>
     ${x.nota ? `<div class="nota">${esc(x.nota)}</div>` : ""}
     ${tomeNota(x)}
-    <div class="fila"><button class="boton" data-mas="${clase}">${E.mas === clase ? "Ver menos" : "Ver más"}</button>${p ? `<button class="boton" data-abrir="${p.id}" data-jug="${x.quien || ""}">Abrir el partido</button>` : ""}${tomeBoton(x)}</div>${tomeForm(x)}${extra}
+    <div class="fila"><button class="boton" data-mas="${clase}">${E.mas === clase ? "Ver menos" : "Ver más"}</button>${enVivo([x])}${p ? `<button class="boton" data-abrir="${p.id}" data-jug="${x.quien || ""}">Abrir el partido</button>` : ""}${tomeBoton(x)}</div>${tomeForm(x)}${extra}
   </section>`;
 }
 
@@ -450,11 +460,14 @@ function laAnterior(x) {
   if (!x) return "";
   return `<div class="renglon"><span class="t">La anterior: ${esc(x.txt)}</span>${estadoPick(x)}<span class="d">${dia(x.inicio)} · ${enJuego(x)}cuota ${cu(x.cuota)}${hizo(x)}</span></div>`;
 }
+// ya empezaron todos los partidos de este dia: lo que no salio, ya no sale
+const yaEmpezo = () => D.partidos.length > 0 && !D.partidos.some(p => !p.caido && p.estado === "pre" && new Date(p.inicio) > new Date());
 // ---------- Apertura: su propia seccion ----------
 const RUMBO = { 1: '<b class="pos">a favor</b>', "-1": '<b class="neg">en contra</b>' };
 function filaApertura(x) {
   const fin = !porJugar(x), r = rumbo(x), pp = x.cierreP == null ? "" : r ? ` · el mercado ${fin ? "se movió" : "va"} ${RUMBO[r]} (${pct(x.casa)} → ${pct(x.cierreP)})` : ` · el mercado ${fin ? "no se movió" : "sigue igual"}`;
-  return `<button class="renglon" data-abrir="${x.partido}"><span class="t">${esc(x.txt)}</span><span class="num">${cu(x.cuota)}</span><span class="d">${enJuego(x)}${dia(x.inicio)}, ${hora(x.inicio)}${falla(x)}${precioTxt(x)}${pp}${hizo(x)} ${estadoPick(x)}</span></button>`;
+  const [a, z] = partidoDe(x.partido) ? [`button class="renglon" data-abrir="${x.partido}"`, "button"] : ['div class="renglon"', "div"];      // el de otro dia ya no se puede abrir: aqui solo estan los partidos de este
+  return `<${a}><span class="t">${esc(x.txt)}</span><span class="num">${cu(x.cuota)}</span><span class="d">${enJuego(x)}${dia(x.inicio)}, ${hora(x.inicio)}${falla(x)}${precioTxt(x)}${pp}${hizo(x)} ${estadoPick(x)}</span></${z}>`;
 }
 function cuentaApertura() {
   const L = PICKS.filter(x => x.clase === "apertura"), t = L.filter(x => x.estado === "gano" || x.estado === "perdio"), g = t.filter(x => x.estado === "gano"), c = L.filter(x => !porJugar(x) && x.estado !== "nula" && x.cierreP != null);
@@ -488,12 +501,12 @@ function cuentaGeminis() {
   return { S, n: t.length, g: g.length, din: t.reduce((a, s) => a + dinX2(s), 0), una: t.filter(s => s.L.filter(x => x.estado === "perdio").length === 1 && s.L.some(x => x.estado === "gano")).length, patas: patas.length, pg: patas.filter(x => x.estado === "gano").length };
 }
 function tarjetaGeminis(s, chica) {
-  const p = s.L.reduce((a, x) => a * x.p, 1), c = s.L.reduce((a, x) => a * x.cuota, 1), casa = (s.L[0].casaDe || "DraftKings");
+  const p = s.L.reduce((a, x) => a * x.p, 1), c = s.L.reduce((a, x) => a * x.cuota, 1), casa = (s.L[0].casaDe || "DraftKings"), J = junta(s), bot = enVivo(s.L) + tomeBoton(J) + (chica ? `<button class="boton" data-mj="geminis">Abrir Géminis</button>` : "");
   return `<section class="tarjeta gem"><div class="ceja"><span>Géminis · dos en una</span>${pilX2(s)}</div>
     ${s.L.map((x, i) => `<div class="pk"><div class="pkt"><b>${i + 1}. ${esc(x.txt)}</b>${x.estado === "pendiente" && fase(x) === "antes" ? `<span class="num">${cu(x.cuota)}</span>` : estadoPick(x)}</div><div class="sub">${enJuego(x)}${dia(x.inicio)}, ${hora(x.inicio)} · ${pct(x.p)}${falla(x)}${precioTxt(x)}${hizo(x)}</div>${!chica && revTxt(x) ? `<div class="nota">${revTxt(x)}</div>` : ""}${!chica ? lectHtml(x) : ""}${frio(x) ? `<div class="sub"><b style="color:var(--ambar)">Se enfrió:</b> ${pct(x.casa)} → ${pct(x.cierreP)} según el mercado.</div>` : ""}
       ${!chica && partidoDe(x.partido) ? `<div class="fila"><button class="boton" data-abrir="${x.partido}" data-jug="${x.quien || ""}">Abrir el partido</button></div>` : ""}</div>`).join("")}
     <div class="cifras"><div class="cifra"><b class="num">${pct(p)}</b><span>las dos</span></div><div class="cifra"><b class="num">${cu(c)}</b><span>pagan juntas</span></div><div class="cifra"><b class="num">${cu(empata(p))}</b><span>empatas con</span></div><div class="cifra"><b class="num ${s.e === "pendiente" ? "" : clsV(dinX2(s))}">${s.e === "pendiente" ? "$" + Math.round(MONTO_X2 * s.paga) : dinero(Math.round(dinX2(s)))}</b><span>${s.e === "pendiente" ? `si entran, con $${MONTO_X2}` : "simulados"}</span></div></div>
-    <p class="sub">Tienen que entrar las dos. Dinero simulado, con precios de ${esc(casa)}${/DraftKings/.test(casa) ? " (referencia, no es casa mexicana)" : ""}.</p>${chica ? `<div class="fila"><button class="boton" data-mj="geminis">Abrir Géminis</button></div>` : ""}</section>`;
+    <p class="sub">Tienen que entrar las dos. Dinero simulado, con precios de ${esc(casa)}${/DraftKings/.test(casa) ? " (referencia, no es casa mexicana)" : ""}.</p>${tomeNota(J)}${bot ? `<div class="fila">${bot}</div>` : ""}${tomeForm(J)}</section>`;
 }
 function vistaGeminis() {
   const C = cuentaGeminis(), R = D.reglas.geminis || { junta: 2, pmin: .6, meta: .5 }, hoy = C.S.find(s => s.fecha === D.fecha), antes = C.S.filter(s => s.fecha < D.fecha).reverse(), ver = E.hn.gem || 10, T = TEM && TEM.geminis, W = D.espera || {};
@@ -519,13 +532,13 @@ function vistaHoy() {
   // W: en cuantos partidos ya abrieron las lineas de jugadores. La del dia se escoge entre todos, asi que espera a que abran
   const W = D.espera || { con: 0, de: 0, listo: true }, espera = W.de > 0 && !W.listo, van = `van ${W.con} de ${W.de} partidos`;
   const limite = W.limite ? punto(` Si alguno no abre, sale de todos modos ${dLocal(W.limite) === dLocal(Date.now()) ? "hoy" : "el " + fcorta(W.limite)} ${aLas(W.limite)}`) : "";
-  const sigue = !D.partidos.length ? "No hay partidos próximos." : espera ? `Se escoge entre todos los partidos del ${deQue}, así que espera a que la casa abra las líneas de jugadores: ${van}.${limite}` : `Revisé ${plural(N, "opción", "opciones")}${deQue ? " del " + deQue : ""} y ninguna cumple todavía. Si una cumple antes del partido, se anota sola.`;
+  const acabo = yaEmpezo(), sigue = !D.partidos.length ? "No hay partidos próximos." : acabo ? `Ya empezaron todos los partidos del ${deQue} y ninguna opción cumplió. La siguiente sale cuando terminen.` : espera ? `Se escoge entre todos los partidos del ${deQue}, así que espera a que la casa abra las líneas de jugadores: ${van}.${limite}` : `Revisé ${plural(N, "opción", "opciones")}${deQue ? " del " + deQue : ""} y ninguna cumple todavía. Si una cumple antes del partido, se anota sola.`;
   let h = novedad();
   if (sinGuardar()) h += `<p class="nota" style="border-color:var(--ambar)"><b style="color:var(--ambar)">Falta guardar.</b> ${sinGuardar()}</p>`;
   h += SINP ? `<section class="tarjeta dia"><div class="ceja"><span>La del día</span><span class="pildora gris">Sin conexión</span></div><div class="pick">No pude leer los picks</div><p class="sub">Los partidos sí cargaron. Reintento solo en medio minuto; también puedes recargar la página.</p></section>`
     : ld ? tarjetaPick(ld, "dia") + laAnterior(dias.filter(x => x.fecha < D.fecha).slice(-1)[0])
     : ultDia ? tarjetaPick(ultDia, "dia") + `<p class="nota"><b>La siguiente.</b> ${sigue}</p>`
-    : `<section class="tarjeta dia"><div class="ceja"><span>La del día</span><span class="pildora gris">${espera ? "Esperando líneas" : "Hoy no hay"}</span></div><div class="pick">${espera ? "Todavía no abren todas las líneas" : "Ninguna opción cumple hoy"}</div><p class="sub">${sigue} Para ser la del día tiene que entrar entre 65% y 80%, pagar 1.40 o más y no costar más de 4% a la larga. Abajo está lo más cercano y el precio al que sí valdría.</p></section>`;
+    : `<section class="tarjeta dia"><div class="ceja"><span>La del día</span><span class="pildora gris">${acabo ? "No hubo" : espera ? "Esperando líneas" : "Hoy no hay"}</span></div><div class="pick">${acabo ? "Ninguna opción cumplió" : espera ? "Todavía no abren todas las líneas" : "Ninguna opción cumple hoy"}</div><p class="sub">${sigue} Para ser la del día tiene que entrar entre 65% y 80%, pagar 1.40 o más y no costar más de 4% a la larga.${acabo ? "" : " Abajo está lo más cercano y el precio al que sí valdría."}</p></section>`;
   h += `<div class="mini cuatro">
     <div class="cifra"><b class="num">${md.g} de ${md.n}</b><span>la del día ${md.saldo >= 0 ? "+" : "−"}$${Math.abs(Math.round(md.saldo))}</span></div>
     <div class="cifra"><b class="num">${mp.g} de ${mp.n}</b><span>el plan ${mp.saldo >= 0 ? "+" : "−"}$${Math.abs(Math.round(mp.saldo))}</span></div>
@@ -535,18 +548,20 @@ function vistaHoy() {
   const sm = saldoMio();
   if (sm.n + sm.pend) h += `<p class="nota mia"><b>Tus apuestas:</b> ${sm.n ? `${sm.g} de ${sm.n} · <b class="${clsV(sm.gan)}">${dinero(Math.round(sm.gan))}</b>` : "ninguna terminada"}${sm.pend ? ` · ${plural(sm.pend, "pendiente", "pendientes")}` : ""}. El detalle está en Historial.</p>`;
   // mientras faltan lineas por abrir no se puede decir «hoy no hay»
-  const pil = !N ? "Esperando líneas" : espera ? "Por ahora no hay" : "Hoy no hay", falta = !N ? "Todavía no abren las líneas. Si una opción cumple, se anota sola." : espera ? `Por ahora ninguna: ${van} con líneas de jugadores. Si una cumple, se anota sola.` : "";
-  h += elite ? tarjetaPick(elite, "elite") : `<section class="tarjeta elite"><div class="ceja"><span>Élite · cuota alta</span><span class="pildora gris">${pil}</span></div><p class="sub" style="margin:8px 0 0">${falta ? falta + " Tiene que pagar 1.70 o más y llegar a 58% según el mercado." : "Ninguna opción de cuota 1.70 o más llega a 58% según el mercado."} Cuenta el precio de tu casa cuando lo hay.</p></section>`;
+  const pil = acabo ? "No hubo" : !N ? "Esperando líneas" : espera ? "Por ahora no hay" : "Hoy no hay", falta = acabo ? "" : !N ? "Todavía no abren las líneas. Si una opción cumple, se anota sola." : espera ? `Por ahora ninguna: ${van} con líneas de jugadores. Si una cumple, se anota sola.` : "";
+  h += elite ? tarjetaPick(elite, "elite") : `<section class="tarjeta elite"><div class="ceja"><span>Élite · cuota alta</span><span class="pildora gris">${pil}</span></div><p class="sub" style="margin:8px 0 0">${falta ? falta + " Tiene que pagar 1.70 o más y llegar a 58% según el mercado." : `Ninguna opción de cuota 1.70 o más ${acabo ? "llegó" : "llega"} a 58% según el mercado.`} Cuenta el precio de tu casa cuando lo hay.</p></section>`;
   h += gem ? tarjetaGeminis(gem, true) : "";
   h += vistaValor();
   h += `<h2>El plan · jugadores</h2>`;
-  h += plan.length ? `<div class="lista">${plan.map(x => `<button class="renglon" data-abrir="${x.partido}"><span class="t">${esc(x.txt)}</span><span class="num">${cu(x.cuota)}</span><span class="d">${enJuego(x)}${dia(x.inicio)}, ${hora(x.inicio)} · ${pct(x.p)}${falla(x)} · ventaja ${vent(x.ventaja)} · $${x.monto} simulados ${estadoPick(x)}</span></button>`).join("")}</div>`
-    : `<p class="vacio">${falta ? falta + " El plan solo toma cuotas de 1.40 a 1.70 que paguen 2% o más sobre lo justo." : "Hoy no hay. El plan solo toma cuotas de 1.40 a 1.70 que paguen 2% o más sobre lo justo, y con el precio de la casa de referencia ninguna lo cumple. Puede cumplirlo tu casa: mira la lista de abajo."}</p>`;
+  h += plan.length ? `<div class="lista">${plan.map(x => `<button class="renglon" data-abrir="${x.partido}"><span class="t">${esc(x.txt)}</span><span class="num">${cu(x.cuota)}</span><span class="d">${enJuego(x)}${dia(x.inicio)}, ${hora(x.inicio)} · ${pct(x.p)}${falla(x)} · ventaja ${vent(x.ventaja)} · $${x.monto} simulados${friaTxt(x) || precioTxt(x)} ${estadoPick(x)}</span></button>`).join("")}</div>`
+    : `<p class="vacio">${falta ? falta + " El plan solo toma cuotas de 1.40 a 1.70 que paguen 2% o más sobre lo justo." : acabo ? "No hubo. El plan solo toma cuotas de 1.40 a 1.70 que paguen 2% o más sobre lo justo, y con el precio de la casa de referencia ninguna lo cumplió." : "Hoy no hay. El plan solo toma cuotas de 1.40 a 1.70 que paguen 2% o más sobre lo justo, y con el precio de la casa de referencia ninguna lo cumple. Puede cumplirlo tu casa: mira la lista de abajo."}</p>`;
   const ap = hoy.filter(x => x.clase === "apertura");
   h += `<h2>Apertura · en observación</h2>` + (ap.length ? `<div class="lista">${ap.map(filaApertura).join("")}</div>`
-    : `<p class="vacio">Todavía ninguna. Se anotan solas, sin dinero, cuando una línea acaba de abrir y el modelo ve de 10 a 20 puntos más que la apertura.</p>`) + `<div class="fila" style="margin-top:0"><button class="boton" data-mj="apertura">Abrir Apertura</button></div>`;
+    : acabo ? `<p class="vacio">No hubo ninguna.</p>` : `<p class="vacio">Todavía ninguna. Se anotan solas, sin dinero, cuando una línea acaba de abrir y el modelo ve de 10 a 20 puntos más que la apertura.</p>`) + `<div class="fila" style="margin-top:0"><button class="boton" data-mj="apertura">Abrir Apertura</button></div>`;
   if (plan.length || ap.length) h += `<p class="sub">Toca un pick para ver su lectura y anotar si lo tomaste.</p>`;
-  h += `<h2>Qué buscar en tu casa</h2><p class="sub">Las más probables ${D.partidos.length && dLocal(D.partidos[0].inicio) !== dLocal(Date.now()) ? "del " + deQue : "de hoy"}. Si tu casa paga el precio de la derecha o más, ahí sí hay ventaja. Toca una para abrirla.</p><div class="lista">${D.cerca.map(c => `<button class="renglon" data-abrir="${c.partido}" data-jug="${c.quien || ""}"><span class="t">${esc(c.txt)}</span><span class="num pos">${cu(c.desde)}+</span><span class="d">${enJuego(c)}entra ${pct(c.p)}${falla(c)} · ${/DraftKings/.test(c.casaDe || "DraftKings") ? "la referencia" : esc(c.casaDe)} paga ${cu(c.cuota)} (${vent(c.ventaja)})</span></button>`).join("") || `<p class="vacio">Sin opciones todavía.</p>`}</div>`;
+  // si una de estas ya es un pick de hoy, lleva el mismo porcentaje y el mismo «desde» que su tarjeta
+  const deCasa = D.cerca.filter(c => new Date(c.inicio) > new Date()).map(c => { const x = hoy.filter(x => x.partido === c.partido && x.txt === c.txt).sort((a, b) => Object.keys(CLASE).indexOf(a.clase) - Object.keys(CLASE).indexOf(b.clase))[0], p = x ? pAhora(x) : c.p; return { ...c, p, desde: x ? conviene(p) : c.desde, ventaja: x ? p * c.cuota - 1 : c.ventaja, es: x ? { dia: " · es la del día", elite: " · es la Élite", plan: " · es del plan", geminis: " · es de Géminis", apertura: " · es de Apertura", estrella: " · es estrella" }[x.clase] || "" : "" }; });
+  h += `<h2>Qué buscar en tu casa</h2>` + (acabo ? `<p class="vacio">Ya empezaron todos los partidos. Las opciones del siguiente día salen cuando terminen estos.</p>` : `<p class="sub">De las más probables, las mejor pagadas ${D.partidos.length && dLocal(D.partidos[0].inicio) !== dLocal(Date.now()) ? "del " + deQue : "de hoy"}. Si tu casa paga el precio de la derecha o más, ahí sí hay ventaja. Toca una para abrirla.</p><div class="lista">${deCasa.map(c => `<button class="renglon" data-abrir="${c.partido}" data-jug="${c.quien || ""}"><span class="t">${esc(c.txt)}</span><span class="num pos">${cu(c.desde)}+</span><span class="d">${enJuego(c)}entra ${pct(c.p)}${falla(c)} · ${/DraftKings/.test(c.casaDe || "DraftKings") ? "la referencia" : esc(c.casaDe)} paga ${cu(c.cuota)} (${vent(c.ventaja)})${c.es}</span></button>`).join("") || `<p class="vacio">Sin opciones todavía.</p>`}</div>`);
   return h;
 }
 
@@ -572,18 +587,19 @@ function detES(t) {
   return { postponed: "Aplazado", canceled: "Cancelado", cancelled: "Cancelado", delayed: "Retrasado", suspended: "Suspendido", abandoned: "Suspendido" }[t.toLowerCase()] || t;
 }
 const enQueVa = p => p.caido ? detES(p.detalle) === p.detalle ? "Aplazado" : detES(p.detalle) : p.estado === "pre" ? hora(p.inicio) : detES(p.detalle);
-// el marcador mas avanzado que se conoce: el de la pestaña Vivo si se abrio, o el de los datos. Uno a medias de los datos puede tener 20 minutos: no se enseña
-const VA = { pre: 0, in: 1, post: 2 };
+// el marcador mas avanzado que se conoce: el de la pestaña Vivo si se abrio, o el de los datos. Uno a medias solo se enseña si se acaba de leer: el de
+// los datos puede tener 20 minutos, y el de Vivo se queda quieto en cuanto se sale de esa pestaña
+const VA = { pre: 0, in: 1, post: 2 }, vivoFresco = () => !!V.leido && Date.now() - V.leido < 90000;
 function tanteo(p) {
   const v = V.sb && V.sb[p.id], n = x => x == null || x === "" || isNaN(+x) ? null : +x;
-  const m = v && !v.caido && v.estado !== "pre" && VA[v.estado] >= VA[p.estado] ? { e: v.estado, det: v.detalle, l: v.local, v: v.visita } : { e: p.caido ? "pre" : p.estado, det: detES(p.detalle), l: n(p.local.pts), v: n(p.visita.pts), viejo: true };
+  const m = v && !v.caido && v.estado !== "pre" && VA[v.estado] >= VA[p.estado] ? { e: v.estado, det: v.detalle, l: v.local, v: v.visita, viejo: !vivoFresco() } : { e: p.caido ? "pre" : p.estado, det: detES(p.detalle), l: n(p.local.pts), v: n(p.visita.pts), viejo: true };
   m.hay = m.l != null && m.v != null && m.l + m.v > 0 && (m.e === "post" || (m.e === "in" && !m.viejo)); return m;
 }
 // lo que va en medio de los dos equipos
 function medio(p, abajo) {
   const m = tanteo(p);
   return m.hay ? `<span class="num marca">${m.v} – ${m.l}</span><small>${esc(m.det)}${abajo ? "<br>" + abajo : ""}</small>`
-    : m.e === "in" ? `<span class="num">En juego</span><small>el marcador está en Vivo</small>` : `<span class="num">${esc(enQueVa(p))}</span>${abajo ? `<small>${abajo}</small>` : ""}`;
+    : m.e === "in" ? `<span class="num">En juego</span><small>${V.falla ? "ESPN no contestó" : vivoFresco() ? "sin marcador por ahora" : "leyendo el marcador…"}</small>` : `<span class="num">${esc(enQueVa(p))}</span>${abajo ? `<small>${abajo}</small>` : ""}`;
 }
 // ya terminado: quien cubrio el handicap y si fueron mas o menos puntos que el total de la casa
 function comoQuedo(p) {
@@ -620,7 +636,7 @@ function filaJug(j) {
         ${hs.filter(x => !x.raro).map(x => `<tr><td>${x.l}+ ${NOM[t]}${x.de === "1xBet" ? ' <span class="sub">· 1xBet</span>' : ""}</td><td class="num">${pct(x.p)}</td><td class="num">${cu(x.c)}</td><td class="num">${cu(empata(x.p))}</td><td class="num ${clsV(x.v)}">${vent(x.v)}</td></tr>`).join("")}
         </tbody></table>
         ${l.x1 ? `<div class="sub" style="margin:6px 0"><b style="color:var(--texto)">1xBet</b>${l.x1[0] !== l.l ? ` tiene otra línea (${l.x1[0]})` : ""}: más <b class="num ${l.x1[0] === l.l && l.x1[1] >= 1 / l.p ? "pos" : ""}">${cu(l.x1[1])}</b> · menos <b class="num ${l.x1[0] === l.l && l.x1[2] >= 1 / (1 - l.p) ? "pos" : ""}">${cu(l.x1[2])}</b>${l.x1[0] === l.l ? ". En verde si paga más que “Empatas”." : ". Con otra línea no se puede comparar directo."}</div>` : ""}
-        ${barras(j, t, l.l, false)}${conSin(j, t)}${calc(j.id + t + "|" + D.fecha + "|" + l.l, l.p, "más")}<div class="sub" style="margin-top:6px">La calculadora es para “más de ${l.l}”. Para otra opción, compara lo que paga tu casa con la columna “Empatas”.</div></div>` : ""}
+        ${barras(j, t, l.l, "mas")}${conSin(j, t)}${calc(j.id + t + "|" + D.fecha + "|" + l.l, l.p)}<div class="sub" style="margin-top:6px">La calculadora es para “más de ${l.l}”. Para otra opción, compara lo que paga tu casa con la columna “Empatas”.</div></div>` : ""}
     </div>`;
   }
   return `<div class="jug"><button data-jug="${j.id}" aria-expanded="${ab}"><span class="n">${esc(j.n)}<small>${j.pos} · ${j.min} min${j.duda ? " · " + esc(EST[j.duda] || j.duda) : ""}</small></span><span class="num">${j.mu.pts.toFixed(1)}</span><span class="num">${j.mu.reb.toFixed(1)}</span><span class="num">${j.mu.ast.toFixed(1)}</span><span class="num">${j.mu.tpm.toFixed(1)}</span></button>${dentro}</div>`;
@@ -632,7 +648,7 @@ function picksPartido(p) {
   return `<section class="tarjeta"><div class="ceja"><span>Picks de este partido</span></div>${ps.map(x => `<div class="pk">
     <div class="pkt"><b>${esc(x.txt)}</b>${estadoPick(x)}</div>
     <div class="sub">${CLASE[x.clase] || esc(x.clase)} · ${pct(x.p)} a cuota fija ${cu(x.cuota)}${x.clase === "apertura" ? " · sin dinero" : x.clase === "geminis" ? ` · la ${x.pata === 2 ? "segunda" : "primera"} de dos, con dinero simulado` : ""}${falla(x)}</div>
-    ${cierreTxt(x) && x.lineaHoy != null ? `<div class="sub">${cierreTxt(x)}</div>` : ""}${revTxt(x) ? `<div class="nota">${revTxt(x)}</div>` : ""}${lectHtml(x)}${conDinero(x) ? `<div class="nota">${conDinero(x)}</div>` : ""}
+    ${cierreTxt(x) && x.lineaHoy != null ? `<div class="sub">${cierreTxt(x)}</div>` : ""}${revTxt(x) ? `<div class="nota">${revTxt(x)}</div>` : ""}${lectHtml(x)}${x.clase === "apertura" || x.clase === "estrella" ? "" : frioNota(x)}${conDinero(x) ? `<div class="nota">${conDinero(x)}</div>` : ""}
     ${tomeNota(x)}${tomeBoton(x) ? `<div class="fila">${tomeBoton(x)}</div>` : ""}${tomeForm(x)}</div>`).join("")}</section>`;
 }
 // ¿lo que dice la pagina es lo que pasa? (motor/prueba_temporada.py, cada lunes)
@@ -717,7 +733,7 @@ function vistaPartidos() {
   const ligas = `<div class="tabs">${[["nba", "NBA"], ["ncaa", "Universitario"], ["euro", "Euroliga"]].map(([k, n]) => `<button data-liga="${k}" aria-pressed="${E.liga === k}">${n}</button>`).join("")}</div>`;
   if (E.liga === "ncaa") return ligas + vistaNcaa();
   if (E.liga === "euro") return ligas + vistaEuro();
-  return ligas + ((D.apartados || []).length ? `<p class="nota"><b>${D.apartados.length === 1 ? "Un partido apartado" : D.apartados.length + " partidos apartados"} por un dato raro:</b> ${D.apartados.map(a => esc(a.juego) + " (" + esc(a.motivo) + ")").join("; ")}. Vuelve solo cuando el dato se arregle.</p>` : "") + `<h2>${new Date(D.fecha + "T12:00").toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" })} · ${D.partidos.length === 1 ? "1 partido" : D.partidos.length + " partidos"}</h2>` + (listaJuegos() || `<p class="vacio">Hoy no hay partidos.</p>`);
+  return ligas + (E.partido ? `<p class="nota">Ese partido ya no está en los de este día. Su pick y su resultado siguen en Historial.</p>` : "") + ((D.apartados || []).length ? `<p class="nota"><b>${D.apartados.length === 1 ? "Un partido apartado" : D.apartados.length + " partidos apartados"} por un dato raro:</b> ${D.apartados.map(a => esc(a.juego) + " (" + esc(a.motivo) + ")").join("; ")}. Vuelve solo cuando el dato se arregle.</p>` : "") + `<h2>${new Date(D.fecha + "T12:00").toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" })} · ${D.partidos.length === 1 ? "1 partido" : D.partidos.length + " partidos"}</h2>` + (listaJuegos() || `<p class="vacio">Hoy no hay partidos.</p>`);
 }
 // con partidos empezados: primero los que se juegan, luego los que faltan y al final los terminados
 function listaJuegos() {
@@ -731,13 +747,13 @@ function vistaJugadores() {
   const ver = E.nj || 60, todos = D.partidos.flatMap(p => p.jugadores.map(j => ({ p, j }))).filter(x => !q || nrm(x.j.n).includes(q) || nrm(x.p[x.j.lado].nombre).includes(q) || nrm(x.p[x.j.lado].abr) === q).sort((a, b) => b.j.mu[o] - a.j.mu[o]);
   return `<input class="buscar" id="buscar" type="search" placeholder="Busca jugador o equipo" value="${esc(E.q)}" aria-label="Buscar jugador o equipo">
     <div class="cab"><span></span>${[["pts", "PTS"], ["reb", "REB"], ["ast", "AST"], ["tpm", "3S"]].map(([k, n]) => `<button data-ord="${k}" aria-pressed="${o === k}" aria-label="Ordenar por ${NOM[k]}">${n}${o === k ? "↓" : ""}</button>`).join("")}</div>
-    <div class="lista" id="lj">${todos.slice(0, ver).map(x => `<div class="jug"><button data-abrir="${x.p.id}" data-jug="${x.j.id}"><span class="n">${esc(x.j.n)}<small>${esc(x.p[x.j.lado].abr)} · ${x.j.min} min · ${plural(x.j.lineas.length, "línea", "líneas")}${con.has(x.j.id) ? ' · <b class="pos">con pick</b>' : ""}</small></span><span class="num">${x.j.mu.pts.toFixed(1)}</span><span class="num">${x.j.mu.reb.toFixed(1)}</span><span class="num">${x.j.mu.ast.toFixed(1)}</span><span class="num">${x.j.mu.tpm.toFixed(1)}</span></button></div>`).join("") || `<p class="vacio">Nadie con ese nombre juega ${D.partidos.length ? "ese día" : "hoy"}.</p>`}</div>
+    <div class="lista" id="lj">${todos.slice(0, ver).map(x => `<div class="jug"><button data-abrir="${x.p.id}" data-jug="${x.j.id}"><span class="n">${esc(x.j.n)}<small>${esc(x.p[x.j.lado].abr)} · ${x.j.min} min · ${plural(x.j.lineas.length, "línea", "líneas")}${x.j.duda ? ` · <b class="neg">${esc(EST[x.j.duda] || x.j.duda)}</b>` : ""}${con.has(x.j.id) ? ' · <b class="pos">con pick</b>' : ""}</small></span><span class="num">${x.j.mu.pts.toFixed(1)}</span><span class="num">${x.j.mu.reb.toFixed(1)}</span><span class="num">${x.j.mu.ast.toFixed(1)}</span><span class="num">${x.j.mu.tpm.toFixed(1)}</span></button></div>`).join("") || `<p class="vacio">Nadie con ese nombre juega ${D.partidos.length ? "ese día" : "hoy"}.</p>`}</div>
     ${todos.length > ver ? `<button class="boton" data-masj="1">Ver ${Math.min(60, todos.length - ver)} más (van ${ver} de ${todos.length})</button>` : ""}
     <p class="sub">${todos.length > ver ? `Salen ${ver} de ${todos.length}: usa el buscador para llegar directo a uno. ` : ""}Toca PTS, REB, AST o 3S para ordenar. Los números son lo que el modelo espera.</p>`;
 }
 
 function misApuestas() {
-  const L = Object.entries(MIAS()).map(([k, m]) => ({ k, m, x: PICKS.find(z => clave(z) === k) })).sort((a, b) => (a.m.ts || "") < (b.m.ts || "") ? 1 : -1), s = saldoMio(), ver = E.hn.mias || 10;
+  const L = Object.entries(MIAS()).map(([k, m]) => ({ k, m, x: laDe(k) })).sort((a, b) => (a.m.ts || "") < (b.m.ts || "") ? 1 : -1), s = saldoMio(), ver = E.hn.mias || 10;
   let h = `<h2>Tus apuestas${s.n ? ` · ${s.g} de ${s.n}` : ""}${s.pend ? " · " + plural(s.pend, "pendiente", "pendientes") : ""}</h2>`;
   if (sinGuardar()) h += `<p class="nota" style="border-color:var(--ambar)"><b style="color:var(--ambar)">Falta guardar.</b> ${sinGuardar()}</p>`;
   if (!L.length) return h + `<p class="vacio">Aquí se mide tu dinero de verdad. En un pick toca “La tomé” y anota tu casa y tu cuota. ${SRV ? "Se guarda en tu compu." : "Se guarda solo en este celular."}</p>`;
@@ -746,8 +762,8 @@ function misApuestas() {
       <div class="cifra"><b class="num ${clsV(s.gan)}">${s.apo ? vent(s.gan / s.apo) : "—"}</b><span>rendimiento</span></div>
       <div class="cifra"><b class="num">${s.n ? pct(s.g / s.n) : "—"}</b><span>acierto</span></div>
       <div class="cifra"><b class="num">${s.n ? cu(s.cm) : "—"}</b><span>cuota media</span></div></div>
-    <div class="lista">${L.slice(0, ver).map(({ k, m, x }) => { const e = x ? x.estado : "pendiente", mo = m.monto || 100, g = e === "gano" ? (m.cuota - 1) * mo : e === "perdio" ? -mo : null;
-      return `<div class="renglon"><span class="t">${esc(m.txt || (x && x.txt) || "Apuesta")}</span>${x ? estadoPick(x) : `<span class="pildora gris">Sin dato</span>`}<div class="d">${m.fecha ? fcorta(m.fecha) + " · " : ""}${esc(m.casa)} a ${cu(m.cuota)}${m.monto ? " · $" + m.monto.toLocaleString("es-MX") : ""}${g != null ? ` · <b class="${clsV(g)}">${dinero(Math.round(g))}</b>` : ""} <button class="enl" data-quita="${esc(k)}">Quitar</button></div></div>`; }).join("")}</div>
+    <div class="lista">${L.slice(0, ver).map(({ k, m, x }) => { const e = x ? x.estado : "pendiente", mo = m.monto || 100, g = e === "gano" ? (miCuota(m, x) - 1) * mo : e === "perdio" ? -mo : null;
+      return `<div class="renglon"><span class="t">${esc(m.txt || (x && x.txt) || "Apuesta")}</span>${x ? x.patas ? pilX2(x.s) : estadoPick(x) : `<span class="pildora gris">Sin dato</span>`}<div class="d">${x && x.patas ? CLASE[x.clase] + " · " : ""}${m.fecha ? fcorta(m.fecha) + " · " : ""}${esc(m.casa)} a ${cu(m.cuota)}${m.monto ? " · $" + m.monto.toLocaleString("es-MX") : ""}${g != null ? ` · <b class="${clsV(g)}">${dinero(Math.round(g))}</b>` : ""} <button class="enl" data-quita="${esc(k)}">Quitar</button></div></div>`; }).join("")}</div>
     ${L.length > ver ? `<button class="boton" data-hn="mias">Ver más (quedan ${L.length - ver})</button>` : ""}
     <div class="fila"><button class="boton" data-resp="copia">Copiar respaldo</button><button class="boton" data-resp="pega">Pegar respaldo</button></div>
     <p class="sub" id="resp">${s.sinMonto ? "Donde no pusiste monto se cuentan $100. " : ""}${SRV ? "Tus apuestas se guardan en tu compu: salen igual en todos tus celulares." : "Tus apuestas viven solo en este celular. Con el respaldo las pasas a otro."}</p>`;
@@ -770,6 +786,12 @@ function buenos() {
     <p class="sub">Rinde: lo que deja cada $100 a la cuota anotada. Toca Picks, Acierto o Rinde para ordenar. Con menos de 30 picks en un renglón todavía puede ser suerte.</p>`;
 }
 
+// el repaso de la mañana siguiente (motor/repaso.py): si la NBA corrigio algun dato de la noche
+function repasoTxt() {
+  const r = D.repaso; if (!r) return "";
+  const c = r.cambios || [], uno = x => `${esc(x.n)}, ${x.de} → ${x.a} ${NOM[x.s] || x.s}`;
+  return ` Al día siguiente se repasa la hoja de cada partido, por si la NBA corrigió algo: del ${fcorta(r.dia)}, ${plural(r.partidos, "partido", "partidos")} y ${!c.length ? "ningún dato cambió" : `${plural(c.length, "dato corregido", "datos corregidos")} (${c.slice(0, 3).map(uno).join("; ")}${c.length > 3 ? "…" : ""})`}.`;
+}
 // los minutos de GitHub del mes, que mide la compu (servidor/gasto.mjs)
 let GAS = null;
 function vistaGasto() {
@@ -789,13 +811,13 @@ function vistaHistorial() {
     h += misApuestas() + buenos();
     const cl = [["dia", "La del día"], ["elite", "Élite"], ["plan", "El plan"], ["apertura", "Apertura · en observación"], ["estrella", "⭐ Estrellas"]], F = E.hf;
     h += `<h2>Todos los picks</h2><div class="tabs">${[["todos", "Todos"], ["gano", "Entró"], ["perdio", "Falló"], ["pendiente", "Pendientes"]].map(([k, n]) => `<button data-hf="${k}" aria-pressed="${F === k}">${n}</button>`).join("")}</div>`;
-    const cg = cuentaGeminis();
-    h += `<h2>Géminis · ${cg.g} de ${cg.n}${cg.S.length > cg.n ? " · " + plural(cg.S.filter(s => s.e === "pendiente").length, "pendiente", "pendientes") : ""}</h2><div class="fila" style="margin-top:0"><button class="boton" data-mj="geminis">Abrir Géminis</button><button class="boton" data-mj="apertura">Abrir Apertura</button></div>`;
+    const cg = cuentaGeminis(), cgp = cg.S.filter(s => s.e === "pendiente").length;
+    h += `<h2>Géminis · ${cg.g} de ${cg.n}${cgp ? " · " + plural(cgp, "pendiente", "pendientes") : ""}</h2><div class="fila" style="margin-top:0"><button class="boton" data-mj="geminis">Abrir Géminis</button><button class="boton" data-mj="apertura">Abrir Apertura</button></div>`;
     h += cl.map(([k, n]) => { const m = marcador(k), todos = PICKS.filter(x => x.clase === k).slice().reverse(), r = todos.filter(x => F === "todos" || x.estado === F), ver = E.hn[k] || 10;
-      return `<h2>${n} · ${m.g} de ${m.n}${m.esp ? " · se esperaba " + pct(m.esp) : ""}${m.pend ? " · " + plural(m.pend, "pendiente", "pendientes") : ""}</h2>${F === "todos" ? balance(k) : ""}<div class="lista">${r.slice(0, ver).map(x => `<div class="renglon"><span class="t">${esc(x.txt)}</span>${estadoPick(x)}<span class="d">${fcorta(x.fecha)} · ${enJuego(x)}${pct(x.p)} a cuota ${cu(x.cuota)}${falla(x)}${x.motivo === "aplazado" ? " · no se jugó ese día" : hizo(x)}${precioTxt(x)}${tomada(x) ? " · la tomaste a " + cu(tomada(x).cuota) : ""}</span></div>`).join("") || `<p class="vacio">${todos.length ? "Ninguna con ese filtro." : "Todavía ninguna."}</p>`}</div>${r.length > ver ? `<button class="boton" data-hn="${k}">Ver ${Math.min(20, r.length - ver)} más (quedan ${r.length - ver})</button>` : ""}`; }).join("");
+      return `<h2>${n} · ${m.g} de ${m.n}${m.esp ? " · se esperaba " + pct(m.esp) : ""}${m.pend ? " · " + plural(m.pend, "pendiente", "pendientes") : ""}${m.nulas ? " · " + plural(m.nulas, "anulada", "anuladas") : ""}</h2>${F === "todos" ? balance(k) : ""}<div class="lista">${r.slice(0, ver).map(x => `<div class="renglon"><span class="t">${esc(x.txt)}</span>${estadoPick(x)}<span class="d">${fcorta(x.fecha)} · ${enJuego(x)}${pct(x.p)} a cuota ${cu(x.cuota)}${falla(x)}${x.motivo === "aplazado" ? " · no se jugó ese día" : hizo(x)}${precioTxt(x)}${tomada(x) ? " · la tomaste a " + cu(tomada(x).cuota) : ""}</span></div>`).join("") || `<p class="vacio">${todos.length ? "Ninguna con ese filtro." : "Todavía ninguna."}</p>`}</div>${r.length > ver ? `<button class="boton" data-hn="${k}">Ver ${Math.min(20, r.length - ver)} más (quedan ${r.length - ver})</button>` : ""}`; }).join("");
     const cc = PICKS.filter(x => x.cierre != null && new Date(x.inicio) <= new Date()), mejor = cc.filter(x => x.cuota > x.cierre + 0.004).length, peor = cc.filter(x => x.cuota < x.cierre - 0.004).length;
     const term = PICKS.filter(x => x.quien && (x.estado === "gano" || x.estado === "perdio")), fall = term.filter(x => x.estado === "perdio"), pm = fall.filter(x => x.rev === "min").length;
-    h += `<h2>Lo aprendido</h2><p class="sub">${!term.length ? "Se llena con el primer pick de jugador terminado." : !fall.length ? `Van ${plural(term.length, "pick de jugador terminado", "picks de jugadores terminados")} y no ha fallado ninguno.` : `Han fallado ${fall.length} de ${plural(term.length, "pick", "picks")} de jugadores: ${pm} por jugar bastante menos de lo esperado y ${fall.length - pm} con sus minutos.`} Cada partido que termina entra al modelo en la siguiente actualización; sus ajustes finos se vuelven a entrenar cada lunes.</p>`;
+    h += `<h2>Lo aprendido</h2><p class="sub">${!term.length ? "Se llena con el primer pick de jugador terminado." : !fall.length ? `Van ${plural(term.length, "pick de jugador terminado", "picks de jugadores terminados")} y no ha fallado ninguno.` : `Han fallado ${fall.length} de ${plural(term.length, "pick", "picks")} de jugadores: ${pm} por jugar bastante menos de lo esperado y ${fall.length - pm} con sus minutos.`} Cada partido que termina entra al modelo en la siguiente actualización; sus ajustes finos se vuelven a entrenar cada lunes.${repasoTxt()}</p>`;
     h += `<h2>Contra el cierre</h2><p class="sub">${cc.length ? `De ${cc.length} picks ya jugados, en <b class="pos">${mejor}</b> entramos a mejor precio que el del cierre, en <b class="neg">${peor}</b> a peor y en ${cc.length - mejor - peor} igual. Ganarle al cierre seguido es la mejor señal de que hay ventaja de verdad.` : "Se empieza a medir con los picks de hoy: se compara el precio al que entramos contra el último precio antes de empezar el partido."}</p>`;
     // las corridas las pide la compu (cada 20 minutos y al terminar un partido) o el horario de GitHub: lo que importa es que no haya huecos
     const C = COR.map(c => +new Date(c.t)).sort((a, b) => a - b), d1 = Date.now() - 864e5, C24 = C.filter(t => t > d1), hueco = Math.round(Math.max(0, ...[...C24.slice(1), Date.now()].map((t, i) => t - (C24[i] || t))) / 6e4), git = COR.filter(c => c.por === "schedule" && +new Date(c.t) > d1).length;
@@ -849,7 +871,7 @@ function vistaHistorial() {
       <p>${SIM.apuestas.toLocaleString("es-MX")} pronósticos de jugadores simulados (puntos, rebotes, asistencias, triples, robos, tapones y combinados). De temporadas viejas no existen cuotas de jugadores gratis, así que aquí no se mide dinero: se mide si cuando el modelo dice 70% de verdad pasa 70%.</p>
       <table><thead><tr><th>Temporada</th><th>Pronósticos</th><th>Dijo</th><th>Pasó</th></tr></thead><tbody>${SIM.temporadas.map(t => `<tr><td>${esc(t.temporada)}</td><td class="num">${t.apuestas.toLocaleString("es-MX")}</td><td class="num">${(t.dijo * 100).toFixed(1)}%</td><td class="num">${(t.paso * 100).toFixed(1)}%</td></tr>`).join("")}</tbody></table>
       <table><thead><tr><th>Tipo</th><th>Decía 70%</th><th>Corregido</th><th>Corrección</th></tr></thead><tbody>${SIM.veredictos.map(v => `<tr><td>${esc(v.nombre)}</td><td class="num">70%</td><td class="num">${(v.ejemplo70 * 100).toFixed(1)}%</td><td>${v.aceptada ? '<span class="pildora ok">Aceptada</span>' : '<span class="pildora gris">Descartada</span>'}</td></tr>`).join("")}</tbody></table>
-      <p class="sub">Cada corrección se aprendió con unas temporadas y tuvo que mejorar en las otras, y al revés. Las aceptadas ya se aplican a los picks de hoy. Ojo: esta temporada (${esc(SIM.limpia)}, que no se usó para aprender) el modelo viene confiado de más; cuando dice 74% pasa 70%. Por eso el peso del modelo sigue bajo.</p></section>`;
+      <p class="sub">Cada corrección se aprendió con unas temporadas y tuvo que mejorar en las otras, y al revés. Las aceptadas ya se aplican a los picks de hoy. ${(z => !z ? "" : ` Ojo: esta temporada (${esc(SIM.limpia)}, que no se usó para aprender) ${z.dijo - z.paso >= 0.015 ? "el modelo viene confiado de más" : z.paso - z.dijo >= 0.015 ? "el modelo se queda corto" : "el modelo va parejo"}: cuando dice ${pct(z.dijo)} pasa ${pct(z.paso)}.${z.dijo - z.paso >= 0.015 ? " Por eso su peso sigue bajo." : ""}`)((SIM.limpiaDespues || SIM.limpiaAntes || []).find(t => t.tramo === "70-80%"))}</p></section>`;
     if (EU) h += `<section class="tarjeta rueda"><div class="ceja" style="color:var(--violeta)"><span>Euroliga · ${EU.temporadas.length} temporadas</span></div>
       <table><thead><tr><th>Temporada</th><th>Partidos</th><th>Acierta ganador</th><th>Error (puntos)</th></tr></thead><tbody>${EU.temporadas.map(t => `<tr><td>${esc(t.temporada)}</td><td class="num">${t.partidos}</td><td class="num">${pct(t.acierto)}</td><td class="num">${t.errorPuntos}</td></tr>`).join("")}</tbody></table>
       ${EU.duelo ? `<p>Con dinero solo se puede simular donde hay precios reales guardados: <b>${EU.duelo.n} partidos</b>, del ${esc(EU.duelo.desde)} al ${esc(EU.duelo.hasta)}. De temporadas anteriores no hay cuotas gratis. En esos partidos el mercado acertó al ganador ${pct(EU.duelo.aciertaMercado)} y el modelo ${pct(EU.duelo.aciertaModelo)}.</p>${tablaE(EU.estrategias)}<p class="sub">Precios de Kalshi justo antes de cada partido, $100 por apuesta, sin contar su comisión. Es una muestra chica: sirve de pista, no de prueba.</p>` : `<p class="sub">Todavía no hay precios guardados para simular con dinero.</p>`}</section>`;
@@ -887,7 +909,7 @@ function vistaHistorial() {
 
 // ---------- en vivo: la pagina lee el marcador directo de ESPN cada 30 segundos ----------
 const ESPN = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/";
-const V = { sb: null, caja: {}, falla: false, visto: null, reloj: null };
+const V = { sb: null, caja: {}, falla: false, visto: null, leido: null, reloj: null };      // visto: marcador y estadísticas; leido: solo el marcador
 async function vivoCarga() {
   try {
     const r = await fetch(ESPN + "scoreboard?dates=" + D.fecha.replace(/-/g, "") + "&limit=50", { cache: "no-store" });
@@ -896,6 +918,7 @@ async function vivoCarga() {
       const c = ev.competitions[0], t = Object.fromEntries(c.competitors.map(x => [x.homeAway, x]));
       V.sb[ev.id] = { estado: ev.status.type.state, detalle: detES(ev.status.type.shortDetail), caido: CAIDO.test(ev.status.type.name || ""), local: +t.home.score || 0, visita: +t.away.score || 0 };
     }
+    V.leido = new Date(); if (E.tab !== "vivo") { V.falla = false; return pintaSiPuede(E.tab === "partidos"); }      // en Partidos basta el marcador: las estadísticas de cada jugador solo se bajan en Vivo
     const con = new Set(PICKS.filter(x => x.fecha === D.fecha && x.quien).map(x => x.partido));
     await Promise.all([...con].filter(id => V.sb[id] && V.sb[id].estado !== "pre" && !(V.caja[id] && V.caja[id].fin)).map(async id => {
       const b = await (await fetch(ESPN + "summary?event=" + id, { cache: "no-store" })).json(), m = { fin: V.sb[id].estado === "post" };
@@ -908,9 +931,11 @@ async function vivoCarga() {
     }));
     V.falla = false; V.visto = new Date();
   } catch { V.falla = true; }
-  if (E.tab === "vivo") pinta();
+  if (E.tab === "vivo") pinta(); else pintaSiPuede(E.tab === "partidos");
 }
-function vivoReloj() { clearInterval(V.reloj); if (E.tab === "vivo" && D) { vivoCarga(); V.reloj = setInterval(() => { if (!document.hidden) vivoCarga(); }, 30000); } }
+const enCancha = p => { const v = V.sb && V.sb[p.id], ini = new Date(p.inicio) - Date.now(); return !p.caido && !(v && v.caido) && p.estado !== "post" && !(v && v.estado === "post") && ini <= 0 && ini > -5 * 36e5; };
+const vivoToca = () => E.tab === "vivo" || (E.tab === "partidos" && E.liga === "nba" && (!E.partido || E.sub === "resumen") && D.partidos.some(enCancha));
+function vivoReloj() { clearInterval(V.reloj); if (D && (E.tab === "vivo" || E.tab === "partidos")) { const va = () => { if (!document.hidden && vivoToca()) vivoCarga(); }; va(); V.reloj = setInterval(va, 30000); } }
 function pickVivo(x) {
   const g = V.sb[x.partido]; if (!g) return "";
   let va = null, meta = x.linea, txt = "", bien = null;
@@ -918,6 +943,7 @@ function pickVivo(x) {
   else if (x.quien) {
     const j = (V.caja[x.partido] || {})[x.quien];
     if (g.estado === "pre") txt = "Aún no empieza";
+    else if (!V.caja[x.partido]) txt = V.falla ? "ESPN no contestó" : "Leyendo sus números…";
     else if (!j || !j.jugo) txt = g.estado === "post" ? "No jugó: anulada" : "Todavía no entra a la cancha";
     else { va = val(j, x.tipo); const llego = x.lado === "llega" ? va >= meta : va > meta;
       const enj = g.estado === "in", fin = enj && j.min >= 6 && x.minE ? va / j.min * Math.max(x.minE, j.min) : null;
@@ -978,8 +1004,9 @@ async function respaldo(q) {
   const t = prompt("Pega aquí el respaldo:"); if (!t) return;
   try {
     const n = JSON.parse(t); if (!n || typeof n !== "object" || Array.isArray(n)) throw 0;
-    const M = MIASX(); let k = 0;
-    for (const [a, v] of Object.entries(n)) if (v && +v.cuota > 1 && v.casa) { M[String(a).slice(0, 200)] = { casa: String(v.casa).slice(0, 30), cuota: +v.cuota, monto: Math.max(0, Math.round(+v.monto || 0)), ts: String(v.ts || "").slice(0, 30), txt: String(v.txt || "").slice(0, 140), fecha: String(v.fecha || "").slice(0, 10), clase: String(v.clase || "").slice(0, 12), juego: String(v.juego || "").slice(0, 24) }; k++; }
+    const M = MIASX(), t0 = Date.now(); let k = 0;
+    // llevan la hora de ahora, en el orden que tenian: si no, la marca de «quitada» que guarda la compu es mas nueva y las vuelve a borrar
+    for (const [a, v] of Object.entries(n).sort((a, b) => String((a[1] || {}).ts || "") < String((b[1] || {}).ts || "") ? -1 : 1)) if (v && +v.cuota > 1 && v.casa) { M[String(a).slice(0, 200)] = { casa: String(v.casa).slice(0, 30), cuota: +v.cuota, monto: Math.max(0, Math.round(+v.monto || 0)), ts: new Date(t0 + k).toISOString(), txt: String(v.txt || "").slice(0, 140), fecha: String(v.fecha || "").slice(0, 10), clase: String(v.clase || "").slice(0, 12), juego: String(v.juego || "").slice(0, 24) }; k++; }
     guarda.set("mias", M); subeMias(); pinta(); di(`Listo: ${plural(k, "apuesta", "apuestas")} del respaldo.`);
   } catch { di("Ese texto no es un respaldo de BetMind. No cambié nada."); }
 }
@@ -1008,8 +1035,9 @@ document.addEventListener("click", e => {
   else if (d.stat) E.stat[d.de] = d.stat;
   else if (d.guarda) {
     const f = b.closest(".calc"), o = $("output", f), q = parseFloat(String($(".mq", f).value).replace(",", ".")), mo = Math.max(0, Math.round(parseFloat(String($(".mm", f).value).replace(/[^0-9.]/g, "")) || 0));
-    if (!(q >= 1.01 && q < 100)) { o.innerHTML = `<b class="neg">Escribe la cuota a la que entraste, por ejemplo 1.52.</b>`; return; }
-    const x = PICKS.find(z => clave(z) === d.guarda), M = MIASX(), casa = $(".mc", f).value;
+    const x = laDe(d.guarda);
+    if (!(q >= 1.01 && q < (x && x.patas ? 1000 : 100))) { o.innerHTML = `<b class="neg">Escribe la cuota a la que entraste, por ejemplo ${x && x.patas ? cu(x.patas.reduce((a, z) => a * z.cuota, 1)) : "1.52"}.</b>`; return; }
+    const M = MIASX(), casa = $(".mc", f).value;
     M[d.guarda] = { casa, cuota: q, monto: mo, ts: new Date().toISOString(), txt: x ? x.txt : "", fecha: x ? x.fecha : "", clase: x ? x.clase : "", juego: x ? x.juego : "" };
     guarda.set("mias", M); subeMias(); guarda.set("casa", casa); if (mo) guarda.set("monto", String(mo)); E.tomando = null;
   }
@@ -1031,7 +1059,7 @@ document.addEventListener("click", e => {
   else return;
   pinta(); ruta();
   if (d.tab || d.abrir || d.volver || d.ira || d.mj) scrollTo(0, 0);
-  if (d.tab || d.abrir) vivoReloj();
+  if (d.tab || d.abrir || d.volver || d.liga || d.sub) vivoReloj();
   if ((d.tab === "historial" || d.hist || d.ira) && SRV && Date.now() - ULT > 5000) deHistorial().then(pintaSiPuede);
   if (d.tome) { const el = document.querySelector(".mq"); el && el.focus(); }
   if (d.abrir && d.jug) setTimeout(() => { const el = document.querySelector(`.jug button[data-jug="${d.jug}"]`); el && el.scrollIntoView({ block: "center" }) }, 30);

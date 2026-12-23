@@ -50,10 +50,10 @@ def desde(A, ev, pid, t):
 
 
 def main():
-    from descargar import pedir, BASE
+    from descargar import partidos_de
     from descargar_props import props_de
     fecha, ahora = sys.argv[1], dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
-    evs = [e["id"] for e in pedir(f"{BASE}/scoreboard?dates={fecha.replace('-', '')}&limit=50").get("events", []) if e["status"]["type"]["state"] == "pre"]
+    evs = [e["id"] for e in partidos_de(fecha) if e["status"]["type"]["state"] == "pre"]
 
     def uno(i):
         try:
