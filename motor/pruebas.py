@@ -3,6 +3,8 @@
 - Si lo raro esta en el registro de picks, la corrida falla y la pagina se queda con los datos anteriores.
 """
 import json, os, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import lucky
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 RH, RP = os.path.join(RAIZ, "web", "datos", "hoy.json"), os.path.join(RAIZ, "web", "datos", "picks.json")
@@ -49,8 +51,8 @@ if malos and not fallas:
     if h.get("valor"):
         h["valor"]["lista"] = [c for c in h["valor"].get("lista") or [] if c["partido"] not in malos]
     de_ahora = lambda x: x["partido"] in malos and x["sello"] == h["generado"]                 # lo anotado en esta misma corrida con ese partido no cuenta
-    gem = {x["fecha"] for x in reg if x["clase"] == "geminis" and de_ahora(x)}                 # y Geminis va completa o no va
-    reg = [x for x in reg if not de_ahora(x) and not (x["clase"] == "geminis" and x["fecha"] in gem)]
+    lig = {(x["clase"], x["fecha"]) for x in reg if x["clase"] in ("geminis", "lucky") and de_ahora(x)}      # y Geminis y Lucky van completas o no van
+    reg = [x for x in reg if not de_ahora(x) and (x["clase"], x["fecha"]) not in lig]
     json.dump(h, open(RH, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     json.dump(reg, open(RP, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     print("APARTADOS:", h["apartados"])
@@ -64,6 +66,16 @@ if rotas and not fallas:
     reg = [x for x in reg if not (x["clase"] == "geminis" and x["fecha"] in rotas and x["sello"] == h["generado"])]
     json.dump(reg, open(RP, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     print("Geminis mal armada, no se anota:", sorted(rotas))
+# lo mismo con Lucky: o va completa y bien armada, o no se anota
+L = {}
+for x in reg:
+    if x["clase"] == "lucky" and x["sello"] == h["generado"]:
+        L.setdefault(x["fecha"], []).append(x)
+rotas = {f for f, P in L.items() if not lucky.bien(P, h["reglas"]["lucky"])}
+if rotas and not fallas:
+    reg = [x for x in reg if not (x["clase"] == "lucky" and x["fecha"] in rotas and x["sello"] == h["generado"])]
+    json.dump(reg, open(RP, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    print("Lucky mal armada, no se anota:", sorted(rotas))
 for x in reg:
     revisa(x["cuota"] > 1 and 0 < x["p"] < 1 and x["estado"] in ("pendiente", "gano", "perdio", "nula"), f"pick raro: {x['txt']}")
     revisa(x["sello"][:16] <= x["inicio"][:16], f"pick anotado despues de empezar: {x['txt']}")

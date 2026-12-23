@@ -4,6 +4,7 @@
 //     (datos/avisos/cola.json, que llega con el git pull) y los de en vivo, que arma él mismo.
 //   · En vivo: mientras un partido con picks está en juego mira ESPN cada 30 s. Avisa en cuanto un pick ya entró o ya no puede
 //     entrar, y al terminar el partido le pide a GitHub que actualice ya, para que el resultado quede anotado al momento.
+//     La pestaña Vivo de la página también lee de aquí (/api/vivo): al celular le llegan solo los números de los jugadores con pick.
 //   · «La tomé»: las apuestas que Alex marca se guardan aquí, para que salgan igual en todos sus celulares.
 //   · Cada actualización que sube quien cuida la página se avisa al celular (lo primero de web/novedades.json), ya puesta.
 //   · Una versión nueva del servidor se prueba aparte antes de ponerla («--ensayo»). Si no pasa, sigue la que está y se avisa.
@@ -54,7 +55,8 @@ export function cajaDe(b) {
   for (const t of (b && b.boxscore && b.boxscore.players) || []) for (const g of t.statistics || []) for (const a of g.athletes || []) {
     const s = a.stats || [], o = {}; (g.keys || []).forEach((k, i) => o[k] = s[i]);
     if (!a.athlete || !s.length) continue;
-    m[a.athlete.id] = { min: +o.minutes || 0, pts: +o.points || 0, reb: +o.rebounds || 0, ast: +o.assists || 0, rob: +o.steals || 0, tap: +o.blocks || 0, per: +o.turnovers || 0, tpm: +String(o['threePointFieldGoalsMade-threePointFieldGoalsAttempted'] || '0').split('-')[0] || 0 };
+    m[a.athlete.id] = { min: +o.minutes || 0, pts: +o.points || 0, reb: +o.rebounds || 0, ast: +o.assists || 0, rob: +o.steals || 0, tap: +o.blocks || 0, per: +o.turnovers || 0, tpm: +String(o['threePointFieldGoalsMade-threePointFieldGoalsAttempted'] || '0').split('-')[0] || 0,
+      faltas: +(o.fouls ?? s[(g.labels || g.names || []).indexOf('PF')]) || 0 };
   }
   return m;
 }
@@ -79,6 +81,12 @@ export function avisoVivo(x, j, cuando, entro, otras = []) {
   const pide = x.lado === 'llega' ? `pedía ${num(x.linea)} o más` : x.lado === 'mas' ? `pedía más de ${num(x.linea)}` : `pedía menos de ${num(x.linea)}: fallaba con ${Math.floor(+x.linea) + 1}`;
   return { t: (entro ? '✅ Ya entró ' : '❌ Ya no entra ') + [x.clase, ...otras].map(k => ROT[k]).join(' y '), c: `${String(x.txt).split(':')[0]} lleva ${val(j, x.tipo)} ${NOM[x.tipo] || x.tipo} (${pide})${cuando ? ' · ' + cuando : ''}.\nEl resultado oficial se anota al terminar el partido.`,
     tag: 'vivo-' + corto(clavePick(x)), url: './#vivo', urgente: true, ttl: 3600 };
+}
+
+// Lucky son varias ligadas: solo se avisa cuando se cae, con la primera que ya no puede entrar. L: todas sus patas
+export function avisoLucky(x, j, cuando, L) {
+  const a = avisoVivo(x, j, cuando, false), si = L.filter(y => y.estado === 'gano').length;
+  return { ...a, t: '❌ Lucky se cayó', c: a.c.split('\n')[0] + `\n${si ? `Llevaba ${si} de ${L.length}` : `Era la primera de ${L.length} en decidirse`}. Lo que falta ya no cuenta.`, tag: 'lucky-' + x.fecha, url: './#mejor/lucky', urgente: false };
 }
 
 // ---- «La tomé»: se guarda lo mismo que guarda la página, limpio. Lo borrado deja su marca para que se borre en los demás celulares
@@ -263,6 +271,7 @@ details{margin-top:16px;font-size:14px;color:#9ba7bb}summary{cursor:pointer;padd
       for (const a of L) e.enviados[a.id + '|' + a.tag] = iso();         // se anotan antes de mandar: un fallo a medias no repite avisos
       guardaEstado();
       for (const [i, a] of L.entries()) {
+        if (/^lucky-/.test(a.tag) && /^❌/.test(String(a.t)) && e.vivo['lucky|' + a.tag.slice(6)]) continue;      // que se cayó ya se avisó en vivo
         if (sinMandar || a.solo || ultimo[a.tag] !== i || !(Date.parse(a.hasta) > ahora()) || !P.lee().subs.length) continue;
         await avisa({ ...a, callado: callado() }); n++;
       }
@@ -393,14 +402,20 @@ details{margin-top:16px;font-size:14px;color:#9ba7bb}summary{cursor:pointer;padd
           const mios = picks.filter(x => x.partido === ev.id && x.fecha === f); if (!mios.length) continue;
           const estado = ev.status && ev.status.type && ev.status.type.state;
           if (estado === 'in') {
-            const quedan = mios.filter(x => ROT[x.clase] && x.quien && !e.vivo[clavePick(x)]); if (!quedan.length) continue;
+            const quedan = mios.filter(x => (ROT[x.clase] || x.clase === 'lucky') && x.quien && !e.vivo[clavePick(x)]); if (!quedan.length) continue;
             const caja = cajaDe(await espn('summary?event=' + ev.id));
-            const orden = Object.keys(ROT), dichos = new Set();
+            const orden = [...Object.keys(ROT), 'lucky'], dichos = new Set();
             for (const x of quedan.sort((a, b) => orden.indexOf(a.clase) - orden.indexOf(b.clase))) {
               const j = caja[x.quien], d = decidido(x, j); if (d === null) continue;
               e.vivo[clavePick(x)] = iso(); cambio = true;
+              if (x.clase === 'lucky') {
+                const L = todos.filter(y => y.clase === 'lucky' && y.fecha === x.fecha), k = 'lucky|' + x.fecha;
+                if (d || e.vivo[k] || L.some(y => y.estado === 'perdio')) continue;
+                e.vivo[k] = iso(); if (P.lee().subs.length) await avisa({ ...avisoLucky(x, j, momento(ev.status), L), callado: callado() });
+                continue;
+              }
               if (dichos.has(x.txt)) continue; dichos.add(x.txt);      // la misma apuesta en dos clases: un solo aviso
-              const otras = [...new Set(quedan.filter(y => y !== x && y.txt === x.txt).map(y => y.clase))];
+              const otras = [...new Set(quedan.filter(y => y !== x && y.txt === x.txt && ROT[y.clase]).map(y => y.clase))];
               if (P.lee().subs.length) await avisa({ ...avisoVivo(x, j, momento(ev.status), d, otras), callado: callado() });
             }
           } else if (estado === 'post') {
@@ -414,6 +429,34 @@ details{margin-top:16px;font-size:14px;color:#9ba7bb}summary{cursor:pointer;padd
       V.visto = z; V.error = ''; return 'visto';
     } catch (x) { V.error = String((x && x.name) || 'error').slice(0, 40); return 'falla'; }
     finally { ocupadoVivo = false; }
+  }
+
+  // ---- lo que pide la pestaña Vivo. Esta compu lee ESPN una vez cada 20 segundos para todos los celulares, y a cada uno le manda el marcador y los números
+  // de los jugadores con pick: 2 o 3 KB, en vez de los 48 KB por partido que pesa la hoja completa
+  const PV = { f: '', t: 0, r: null, caja: {}, va: null };
+  async function leeVivo(f) {
+    const sb = await espn('scoreboard?dates=' + f.replace(/-/g, '') + '&limit=50'), todos = leeJson('datos/picks.json'), out = { t: iso(), sb: {}, caja: {} };
+    const picks = (Array.isArray(todos) ? todos : []).filter(x => x && x.fecha === f && x.quien && x.partido);
+    if (PV.f !== f) { PV.f = f; PV.caja = {}; }
+    for (const ev of (sb && sb.events) || []) {
+      const st = (ev.status && ev.status.type) || {}, C = (ev.competitions && ev.competitions[0] && ev.competitions[0].competitors) || [], pts = l => +(C.find(z => z.homeAway === l) || {}).score || 0;
+      out.sb[ev.id] = { estado: String(st.state || ''), detalle: String(st.shortDetail || '').slice(0, 40), nombre: String(st.name || '').slice(0, 40), local: pts('home'), visita: pts('away') };
+    }
+    await Promise.all([...new Set(picks.map(x => x.partido))].filter(i => out.sb[i] && out.sb[i].estado !== 'pre').map(async i => {
+      if (!(PV.caja[i] && PV.caja[i].fin)) {
+        try {
+          const caja = cajaDe(await espn('summary?event=' + i)), mios = new Set(picks.filter(x => x.partido === i).map(x => String(x.quien)));
+          PV.caja[i] = { fin: out.sb[i].estado === 'post', jug: Object.fromEntries(Object.entries(caja).filter(([k]) => mios.has(k))) };
+        } catch { }      // si la hoja de un partido no llega, se queda la que ya se tenía
+      }
+      if (PV.caja[i]) out.caja[i] = PV.caja[i];
+    }));
+    PV.r = out; PV.t = ahora(); return out;
+  }
+  async function paraVivo(f) {
+    if (PV.r && PV.f === f && ahora() - PV.t < 20000) return PV.r;
+    if (!PV.va || PV.va.f !== f) { const p = leeVivo(f); PV.va = { f, p }; p.catch(() => { }).finally(() => { if (PV.va && PV.va.p === p) PV.va = null; }); }      // dos celulares a la vez: una sola lectura
+    return PV.va.p;
   }
 
   // ---- ¿contesta la dirección de afuera? Se le pregunta cada hora desde aquí mismo (pasa por Tailscale). Si contestaba y deja de hacerlo dos
@@ -445,6 +488,11 @@ details{margin-top:16px;font-size:14px;color:#9ba7bb}summary{cursor:pointer;padd
     if (seg[0] === 'yo' && seg.length === 1 && M === 'GET') return json(req, res, 200, estado());
     if (seg[0] === 'gasto' && seg.length === 1 && M === 'GET') return json(req, res, 200, gasto() || {});
     if (seg[0] === 'bitacora' && seg.length === 1 && M === 'GET') return json(req, res, 200, B.resumen(24) || {});
+    if (seg[0] === 'vivo' && seg.length === 1 && M === 'GET') {
+      const f = new URL(req.url, 'http://x').searchParams.get('f') || '', d = Date.parse(f + 'T12:00:00Z');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(f) || !(Math.abs(ahora() - d) < 4 * 864e5)) return json(req, res, 400, { error: 'Falta el día' });
+      try { return json(req, res, 200, await paraVivo(f)); } catch { return json(req, res, 502, { error: 'ESPN no contestó' }); }
+    }
     // al entrar a Windows, el servidor de la sesión le pide su lugar al que arrancó sin sesión (ese no puede pedirle actualizaciones a GitHub)
     if (seg[0] === 'relevo' && seg.length === 1 && M === 'POST') {
       if (yo !== 'compu') return json(req, res, 403, { error: 'Solo desde la compu, con la clave' });

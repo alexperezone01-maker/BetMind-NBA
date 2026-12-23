@@ -16,7 +16,7 @@ import aperturas as aper
 from lectura import lectura
 from calificar import CAIDO
 from seguimiento import calibra, k_escalon, mu_de_casa, sigue
-import geminis, repaso
+import geminis, lucky, repaso
 import statistics, csv
 
 AQUI = os.path.dirname(__file__)
@@ -47,6 +47,8 @@ REGLAS = {"dia": {"pmin": 0.65, "pmax": 0.80, "cuota": 1.40, "ventaja": -0.04},
           "apertura": {"dif": 0.10, "difmax": 0.20, "min": 24, "max": 5, "mas": 2, "ventana": 45},
           # Geminis (simulado): las dos mas probables, de partidos distintos y al precio de la misma casa, que juntas pagan 2.00 o mas. Una al dia.
           "geminis": {"junta": 2.00, "pmin": 0.60, "pmax": 0.85, "cmin": 1.25, "monto": 100, "meta": 0.50},
+          # Lucky (simulado): una combinada por noche que paga 60 o mas, una pata por partido. Como se escogio cada numero esta en motor/lucky.py
+          "lucky": {"junta": 60.0, "cmin": 1.60, "cmax": 2.60, "min": 24, "modelo": [0.05, 0.03, 0.0], "difmax": 0.15, "monto": 20},
           # Tu casa paga de mas: lo que 1xBet, recien leida, paga 2% o mas sobre lo justo.
           "valor": {"ventaja": 0.02, "max": 8},
           # La del dia se escoge entre todos los partidos y la estrella entre todos los jugadores de su partido: las dos esperan a que abran las
@@ -403,6 +405,7 @@ def main():
     listo_dia = bool(porjugar) and (len(abierto) == len(porjugar) or minutos(ahora, primero) <= R["espera"]["dia"])
     listo_est = lambda i: i in abierto or minutos(ahora, por_id[i]["inicio"]) <= R["espera"]["estrella"]
     gem = geminis.elige(candidatos, ["DraftKings", "Caliente"] + (["1xBet"] if x1ok else []), R["geminis"]) if listo_dia else None
+    luc = lucky.elige(candidatos, ["DraftKings"] + (["1xBet"] if x1ok else []), R["lucky"]) if listo_dia else None
     # tu casa paga de mas: solo se mira en la vuelta en que 1xBet se acaba de leer. En las siguientes se ensena esa misma lista, con su hora
     valor = None
     if x1ok:
@@ -423,7 +426,7 @@ def main():
 
     def anotar(clase, c, monto):
         llave = (fecha, clase, c["partido"] if clase == "estrella" else "")
-        if llave in tiene and clase not in ("plan", "apertura", "geminis"):
+        if llave in tiene and clase not in ("plan", "apertura", "geminis", "lucky"):
             return
         if clase == "apertura":
             A = [x for x in reg if x["fecha"] == fecha and x["clase"] == "apertura"]
@@ -437,7 +440,7 @@ def main():
                     "txt": c["txt"], "quien": c["quien"], "tipo": c["tipo"], "lado": c.get("lado") or c.get("clave"), "linea": c.get("linea"),
                     "cuota": c["cuota"], "casaDe": c.get("casaDe", "DraftKings"), "p": c["p"], "modelo": c["modelo"], "casa": c["casa"], "ventaja": c["ventaja"],
                     "monto": monto, "estado": "pendiente", "revisada": False, "forma": 3, **({"k": c["k"]} if c.get("k") else {}), "minE": c.get("minE"), "mu": c.get("mu"),
-                    **({"dif": c["dif"], "abre": c["abre"], "abreP": c["abreP"]} if clase == "apertura" else {"pata": c["pata"], "juntas": c["juntas"]} if clase == "geminis" else {})})      # forma 3: el pick trae la k de su cuenta (la 2 usaba k_forma arriba de la linea y k abajo)
+                    **({"dif": c["dif"], "abre": c["abre"], "abreP": c["abreP"]} if clase == "apertura" else {"pata": c["pata"], "juntas": c["juntas"]} if clase in ("geminis", "lucky") else {})})      # forma 3: el pick trae la k de su cuenta (la 2 usaba k_forma arriba de la linea y k abajo)
         tiene.add(llave)
     # precio de cierre: mientras el partido no empiece se guarda el ultimo precio visto de cada pick; al empezar queda fijo
     actual = {(c["partido"], c.get("txt0") or c["txt"]): c for c in candidatos}
@@ -460,6 +463,9 @@ def main():
     if gem and not any(x["fecha"] == fecha and x["clase"] == "geminis" for x in reg):
         for i, c in enumerate(sorted(gem[3:], key=lambda c: (por_id[c["partido"]]["inicio"], c["txt"]))):      # la primera es la que empieza antes
             anotar("geminis", dict(c, casaDe=gem[2], ventaja=round(c["p"] * c["cuota"] - 1, 3), pata=i + 1, juntas=gem[1]), 0)      # el dinero es de las dos juntas (reglas)
+    if luc and not any(x["fecha"] == fecha and x["clase"] == "lucky" for x in reg):
+        for i, c in enumerate(sorted(luc["patas"], key=lambda c: (por_id[c["partido"]]["inicio"], c["txt"]))):
+            anotar("lucky", dict(c, casaDe=luc["casa"], ventaja=round(c["p"] * c["cuota"] - 1, 3), pata=i + 1, juntas=luc["junta"]), 0)      # el dinero es de todas juntas (reglas)
     # la lectura de cada pick por jugarse (en la del dia y la elite, la ultima antes de empezar se queda guardada en el pick)
     lecturas = {}
     for x in reg:
@@ -491,6 +497,7 @@ def main():
     print("plan:", [(c["txt"], c["p"], c["cuota"], c["ventaja"]) for c in plan])
     print("apertura:", [(c["txt"], c["cuota"], c["abre"], c["dif"]) for c in aperts[:6]])
     print("geminis:", (round(gem[0], 3), gem[1], gem[2], gem[3]["txt"], gem[4]["txt"]) if gem else "no hay" if listo_dia else "espera a que abran las lineas")
+    print("lucky:", (f'{len(luc["patas"])} patas', luc["junta"], f'{100 * luc["p"]:.2f}%', luc["casa"], [c["txt"] for c in luc["patas"]]) if luc else "no hay" if listo_dia else "espera a que abran las lineas")
     if valor and x1ok:
         print("1xBet paga de mas en", len(valor["lista"]), "de", valor["miradas"])
     print("cerca:", [(c["txt"], c["p"], c["cuota"], c["ventaja"]) for c in cerca[:4]])

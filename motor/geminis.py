@@ -39,10 +39,10 @@ def x2(patas):
     return "gano", paga
 
 
-def series(reg):
-    """-> {fecha: [la primera, la segunda]}"""
+def series(reg, clase="geminis"):
+    """-> {fecha: [la primera, la segunda...]} de las apuestas que van ligadas (Geminis; Lucky, con clase="lucky")"""
     S = {}
     for x in reg:
-        if x.get("clase") == "geminis":
+        if x.get("clase") == clase:
             S.setdefault(x["fecha"], []).append(x)
     return {f: sorted(L, key=lambda x: x.get("pata") or 0) for f, L in sorted(S.items())}

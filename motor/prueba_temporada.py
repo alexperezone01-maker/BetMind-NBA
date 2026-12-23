@@ -1,4 +1,4 @@
-"""Las reglas de Apertura y de Geminis puestas a prueba con lo que va de la temporada, cada partido visto solo con lo anterior. Corre cada lunes
+"""Las reglas de Apertura, de Geminis y de Lucky puestas a prueba con lo que va de la temporada, cada partido visto solo con lo anterior. Corre cada lunes
 despues del entrenamiento y deja web/datos/temporada.json, que la pagina ensena en las secciones de cada una.
 
 - Apertura: entrar a la cuota con la que abrio la linea donde el modelo difiere de 10 a 20 puntos. Se mide lo que rindio, cuantas veces el mercado
@@ -6,6 +6,8 @@ despues del entrenamiento y deja web/datos/temporada.json, que la pagina ensena 
   puede ser suerte).
 - Geminis: las dos mas probables de la noche que juntas pagan 2.00 o mas, con los precios de antes de empezar. Hasta el 21-dic-2026 solo hay
   guardados escalones de 1.45 o mas, asi que es una idea, no una copia exacta.
+- Lucky: la combinada de cada noche con la regla de la pagina. Entra una de cada 70 o asi, de modo que una temporada no alcanza para saber si deja
+  dinero; por eso tambien se mide lo que regresaron TODAS las combinadas de 5 patas que se podian armar, con el modelo a favor y con el modelo en contra.
 - Se cumplen los porcentajes: todos los "N o mas" que se pudieron haber escogido, tengan o no precio guardado. Si la pagina dice 70%, cuantas
   veces entro. No dice si dejan dinero: eso depende de lo que cobre la casa, y los precios completos se guardan desde el 22-dic-2026.
 
@@ -17,7 +19,7 @@ sys.path.insert(0, AQUI)
 from modelo import Modelo, cargar, STATS, valor, p_mas, _dia
 from seguimiento import calibra, k_escalon, mu_de_casa
 from hoy import REGLAS
-import geminis
+import geminis, lucky
 
 RAIZ = os.path.join(AQUI, "..")
 TRAMOS = ((0.55, 0.60), (0.60, 0.65), (0.65, 0.70), (0.70, 0.75), (0.75, 0.80), (0.80, 0.85))
@@ -56,8 +58,8 @@ def recorre(juegos, F, P):
                 base[x["a"], x["t"]] = (casa, x["l"])
                 mod = calibra(x["t"], p_mas(q["mu"][x["t"]], k, x["l"]), cal)
                 pp = casa + W * (mod - casa)
-                for lado, pl, c, ok in (("mas", pp, x["mas"], v > x["l"]), ("menos", 1 - pp, x["menos"], v < x["l"])):
-                    G.setdefault(d, []).append({"partido": j["id"], "p": pl, "precios": {"DraftKings": c}, "minE": q["min"], "txt": f'{x["a"]}{x["t"]}{lado}{x["l"]}', "ok": ok, "nula": v == x["l"]})
+                for lado, pl, c, ok, ca, mo in (("mas", pp, x["mas"], v > x["l"], casa, mod), ("menos", 1 - pp, x["menos"], v < x["l"], 1 - casa, 1 - mod)):
+                    G.setdefault(d, []).append({"partido": j["id"], "quien": x["a"], "lado": lado, "p": pl, "casa": ca, "modelo": mo, "precios": {"DraftKings": c}, "minE": q["min"], "txt": f'{x["a"]}{x["t"]}{lado}{x["l"]}', "ok": ok, "nula": v == x["l"]})
                 forma = [(z, mu_de_casa(casa, z, x["l"])) for z in (k_escalon(P, x["t"], x["l"], x["l"]), k_escalon(P, x["t"], x["l"] + 1, x["l"]), k_escalon(dict(P, abajo=1.0), x["t"], x["l"], x["l"]))]      # abajo, arriba y abajo como al principio
                 for n in range(1, int(x["l"]) + 4):       # los escalones de este jugador, con la misma cuenta de la pagina
                     ke, mc = forma[n > x["l"]]; ce = p_mas(mc, ke, n)
@@ -82,7 +84,7 @@ def recorre(juegos, F, P):
                 if 1 / x["c"] < casa - 0.10:
                     continue
                 pp = casa + W * (calibra(x["t"], p_mas(q["mu"][x["t"]], k, x["l"]), cal) - casa)
-                G.setdefault(d, []).append({"partido": j["id"], "p": pp, "precios": {"DraftKings": x["c"]}, "minE": q["min"], "txt": f'{x["a"]}{x["t"]}{x["l"]}+', "ok": valor(p, x["t"]) >= x["l"], "nula": False})
+                G.setdefault(d, []).append({"partido": j["id"], "quien": x["a"], "lado": "llega", "p": pp, "precios": {"DraftKings": x["c"]}, "minE": q["min"], "txt": f'{x["a"]}{x["t"]}{x["l"]}+', "ok": valor(p, x["t"]) >= x["l"], "nula": False})
         m.aprender(j)
     return A, G, N
 
@@ -128,6 +130,27 @@ def del_dia(A, R):
     return out
 
 
+def prueba_lucky(G, R):
+    """la Lucky de cada noche, y lo que regresaron todas las combinadas de 5 patas con el modelo a favor (como pide la regla) y en contra"""
+    q = [z for z in (lucky.elige([x for x in G[d] if not x["nula"]], ["DraftKings"], R) for d in sorted(G)) if z]
+    n, ent = len(q), [[x["ok"] for x in z["patas"]] for z in q]
+
+    def noches(si):
+        out = []
+        for d in sorted(G):
+            P = {}
+            for x in G[d]:
+                c = x["precios"]["DraftKings"]
+                if x["lado"] in ("mas", "menos") and not x["nula"] and x["minE"] >= R["min"] and R["cmin"] <= c <= R["cmax"] and si(x["modelo"] - x["casa"]):
+                    P.setdefault(x["partido"], []).append(c if x["ok"] else 0.0)
+            out.append(list(P.values()))
+        return out
+    (fa, nf), (co, nc) = lucky.regresa(noches(lambda v: R["modelo"][0] <= v <= R["difmax"])), lucky.regresa(noches(lambda v: v < 0))
+    r3 = lambda v: None if v is None else round(v, 3)
+    return {"noches": n, "g": sum(all(e) for e in ent), "dice": round(sum(z["p"] for z in q) / n, 4) if n else None, "cuota": round(sum(z["junta"] for z in q) / n, 1) if n else None,
+            "patas": sum(map(len, ent)), "pg": sum(map(sum, ent)), "una": sum(len(e) - sum(e) == 1 for e in ent), "favor": r3(fa), "favorN": nf, "contra": r3(co), "contraN": nc}
+
+
 def main():
     juegos = cargar(os.path.join(RAIZ, "datos", "juegos"))
     P = json.load(open(os.path.join(AQUI, "params.json")))
@@ -144,7 +167,7 @@ def main():
     n = len(q)
     ge = {"dias": n, "g": sum(a and b for _, _, a, b in q), "dice": round(sum(p for p, *_ in q) / n, 3) if n else None, "cuota": round(sum(c for _, c, *_ in q) / n, 2) if n else None,
           "rinde": round(sum((c - 1) if a and b else -1 for _, c, a, b in q) / n, 3) if n else None, "una": sum(a != b for _, _, a, b in q)}
-    out = {"hecho": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "desde": min(G) if G else None, "hasta": max(G) if G else None, "partidos": sum(1 for f in F.values() if f["props"]), "apertura": ap, "geminis": ge, "cumple": cumple(N), "corrige": corrige(N, P.get("abajo", 1.0))}
+    out = {"hecho": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "desde": min(G) if G else None, "hasta": max(G) if G else None, "partidos": sum(1 for f in F.values() if f["props"]), "apertura": ap, "geminis": ge, "lucky": prueba_lucky(G, REGLAS["lucky"]), "cumple": cumple(N), "corrige": corrige(N, P.get("abajo", 1.0))}
     json.dump(out, open(os.path.join(RAIZ, "web", "datos", "temporada.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     print(json.dumps(out, ensure_ascii=False))
 

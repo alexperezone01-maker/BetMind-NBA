@@ -13,7 +13,7 @@ NOM = {"pts": "puntos", "reb": "rebotes", "ast": "asistencias", "tpm": "triples"
 MER = {"ml_local": "ganador", "ml_visita": "ganador", "sp_local": "hándicap", "sp_visita": "hándicap", "mas": "total", "menos": "total"}
 LADO = {"mas": "más de", "menos": "menos de", "llega": "N o más"}
 MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
-MONTO_X2 = 100
+MONTO_X2, MONTO_LUCKY = 100, 20
 
 
 def dinero(v):
@@ -44,9 +44,10 @@ def cuenta(L):
 def resume(reg, desde, hasta, ent, entreno):
     S = [x for x in reg if desde <= x["fecha"] <= hasta]
     C = {k: cuenta([x for x in S if x["clase"] == k]) for k in ("dia", "elite", "plan", "estrella", "apertura")}
-    q = [x2(p) for p in series(S).values()]
-    q = [z for z in q if z[0] in ("gano", "perdio")]
-    C["geminis"] = {"g": sum(z[0] == "gano" for z in q), "n": len(q), "gan": round(sum(MONTO_X2 * (z[1] - 1) for z in q), 2)}
+    for k, monto in (("geminis", MONTO_X2), ("lucky", MONTO_LUCKY)):
+        q = [x2(p) for p in series(S, k).values()]
+        q = [z for z in q if z[0] in ("gano", "perdio")]
+        C[k] = {"g": sum(z[0] == "gano" for z in q), "n": len(q), "gan": round(sum(monto * (z[1] - 1) for z in q), 2)}
     con = [x for x in S if x["clase"] == "apertura" and x["estado"] in ("gano", "perdio") and x.get("cierreP") is not None]
     favor, contra = sum(x["cierreP"] - x["casa"] >= 0.005 for x in con), sum(x["cierreP"] - x["casa"] <= -0.005 for x in con)
     # en que acerto mas y en que menos (cada opcion cuenta una vez, aunque salga en dos listas)
@@ -58,7 +59,7 @@ def resume(reg, desde, hasta, ent, entreno):
         k = NOM.get(x["tipo"], x["tipo"]) + " · " + LADO.get(x["lado"], x["lado"]) if x.get("quien") else MER.get(x["lado"], x["lado"])
         f = M.setdefault(k, [0, 0]); f[1] += 1; f[0] += x["estado"] == "gano"
     M = sorted(([k, g, n] for k, (g, n) in M.items() if n >= 4), key=lambda z: (-z[1] / z[2], -z[2]))
-    tot = sum(C[k]["gan"] for k in ("dia", "elite", "plan", "geminis"))
+    tot = sum(C[k]["gan"] for k in ("dia", "elite", "plan", "geminis", "lucky"))
     de = lambda k, n: f'{n}: {C[k]["g"]} de {C[k]["n"]}'
     d = C["dia"]
     txt = []
@@ -66,10 +67,10 @@ def resume(reg, desde, hasta, ent, entreno):
         txt.append(f'{de("dia", "La del día")} ({dinero(d["gan"])}).' + (f' {de("estrella", "Estrellas")} ({round(100 * C["estrella"]["g"] / C["estrella"]["n"])}%).' if C["estrella"]["n"] else ""))
     elif C["estrella"]["n"]:
         txt.append(f'{de("estrella", "Estrellas")} ({round(100 * C["estrella"]["g"] / C["estrella"]["n"])}%).')
-    otros = [de(k, n) for k, n in (("plan", "El plan"), ("elite", "Élite"), ("geminis", "Géminis")) if C[k]["n"]]
+    otros = [de(k, n) for k, n in (("plan", "El plan"), ("elite", "Élite"), ("geminis", "Géminis"), ("lucky", "Lucky")) if C[k]["n"]]
     if otros:
         txt.append(" · ".join(otros) + ".")
-    if any(C[k]["n"] for k in ("dia", "elite", "plan", "geminis")):
+    if any(C[k]["n"] for k in ("dia", "elite", "plan", "geminis", "lucky")):
         txt.append(f"Dinero simulado de la semana: {dinero(tot)}.")
     if C["apertura"]["n"]:
         txt.append(f'{de("apertura", "Apertura")}' + (f"; el mercado se movió a nuestro favor en {favor} de {favor + contra}." if favor + contra else "."))
