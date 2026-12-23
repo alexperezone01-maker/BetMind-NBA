@@ -611,7 +611,7 @@ function vistaHistorial() {
       <li><b>Apertura (en observación).</b> Sin dinero. Línea recién abierta donde el modelo ve de ${Math.round(R.apertura.dif * 100)} a ${Math.round(R.apertura.difmax * 100)} puntos más que la apertura, jugadores de ${R.apertura.min}+ minutos, máximo ${R.apertura.max} al día. En 7,679 líneas de esta temporada el mercado se movió hacia el modelo 7 de cada 10 veces; falta ver si eso deja dinero.</li>
       <li><b>El ciclo.</b> Termina el partido, se califica el pick, el modelo suma ese partido y, cuando ya no queda nada del día, empieza a sacar los picks del día siguiente en cuanto abren las líneas. Todo solo.</li>
       <li><b>⭐ Estrellas.</b> La opción más probable de cada partido. Son para aprender y llevan su marcador aparte.</li>
-      <li><b>Avisos.</b> Desde tu compu se activan con un toque y avisan también en vivo; necesitan que esté prendida. En la copia de GitHub salen al terminar cada actualización, con la llave de cada celular guardada como secreto.</li>
+      <li><b>Avisos.</b> Se activan con un toque y salen de tu compu: pick nuevo, en vivo, resultado y alertas. Necesitan que esté prendida.</li>
       <li><b>Tus apuestas.</b> Con “La tomé” anotas tu casa y tu cuota real, y el Historial mide tu dinero aparte. Eso se guarda solo en tu celular: la página no lo manda a ningún lado.</li>
       <li><b>La lectura.</b> Cada pick trae lo que hay que saber: sus últimos partidos, minutos, quién falta y el riesgo principal. Sale de los datos; no cambia el porcentaje.</li>
       <li><b>1xBet.</b> Su precio se lee dos veces al día y solo en ese momento puede decidir un pick. El resto del día se enseña con la hora en que se leyó: compruébalo en tu app antes de apostar.</li>
@@ -681,7 +681,7 @@ function pickVivo(x) {
     <div class="sub ${bien === true ? "pos" : bien === false ? "neg" : ""}">${txt}</div></div>`;
 }
 function vistaVivo() {
-  if (!V.sb) return V.falla ? `<p class="vacio">No pude leer el marcador en vivo desde aquí. En vivo funciona en la página de GitHub, no dentro de Claude.</p>` : `<p class="vacio">Leyendo el marcador…</p>`;
+  if (!V.sb) return V.falla ? `<p class="vacio">No pude leer el marcador en vivo: ESPN no contestó. Revisa tu conexión y vuelve a entrar a esta pestaña.</p>` : `<p class="vacio">Leyendo el marcador…</p>`;
   const hoy = PICKS.filter(x => x.fecha === D.fecha), orden = { in: 0, pre: 1, post: 2 };
   const js = D.partidos.filter(p => V.sb[p.id]).sort((a, b) => orden[V.sb[a.id].estado] - orden[V.sb[b.id].estado]);
   return `<h2>En vivo · se actualiza cada 30 segundos</h2>` + (js.map(p => { const g = V.sb[p.id];

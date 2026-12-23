@@ -1,0 +1,26 @@
+name: Cerrar la pagina publica
+# Pone en la direccion publica de GitHub una pagina vacia ("no disponible") en lugar de BetMind NBA. Se corre a mano, una vez.
+# La actualizacion (actualizar.yml) ya no publica la pagina, salvo que exista la variable del repo PAGINA_PUBLICA con el valor "si".
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pagina-publica
+  cancel-in-progress: false
+jobs:
+  cerrar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: cerrada
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: cerrada
+      - uses: actions/deploy-pages@v4

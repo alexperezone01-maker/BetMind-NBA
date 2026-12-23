@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#070a11">
+<title>No disponible</title>
+<style>
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;background:#070a11;color:#f2f6fc;font:17px/1.5 system-ui,sans-serif;padding:24px;box-sizing:border-box}
+main{max-width:420px;text-align:center}h1{font-size:22px;margin:0 0 8px}p{color:#9ba7bb;margin:8px 0}
+#mias{margin-top:28px;padding:18px;border:1px solid #263043;border-radius:16px;background:#0f1522}
+button{font:inherit;font-weight:700;min-height:48px;padding:0 22px;border-radius:99px;border:0;background:#3df0b0;color:#04150e;cursor:pointer;margin-top:8px}
+textarea{width:100%;min-height:120px;margin-top:12px;box-sizing:border-box;background:#181e2a;color:#f2f6fc;border:1px solid #263043;border-radius:12px;padding:10px;font:13px/1.4 ui-monospace,Consolas,monospace}
+</style>
+</head>
+<body>
+<main>
+<h1>Esta página ya no está disponible</h1>
+<p>Dejó de ser pública.</p>
+<div id="mias" hidden>
+<p id="cuantas"></p>
+<button id="copiar">Copiar respaldo</button>
+<p id="dicho" role="status"></p>
+<textarea id="texto" readonly hidden aria-label="Respaldo de tus apuestas"></textarea>
+</div>
+</main>
+<script>
+// Lo único que hace esta página: quitar de este navegador lo que dejó la anterior (su trabajador de avisos) y, si aquí quedaron
+// apuestas anotadas, dar su respaldo para pegarlo en la página nueva. No manda nada a ningún lado.
+(async () => {
+  try {
+    if ("serviceWorker" in navigator) {
+      const aqui = new URL("./", location.href).href;
+      for (const r of await navigator.serviceWorker.getRegistrations()) if (r.scope === aqui) {
+        try { const s = await r.pushManager.getSubscription(); if (s) await s.unsubscribe(); } catch { }
+        await r.unregister();
+      }
+    }
+  } catch { }
+  let m = null; try { m = JSON.parse(localStorage.getItem("bmnba.mias")); } catch { }
+  const vivas = Object.fromEntries(Object.entries(m && typeof m === "object" && !Array.isArray(m) ? m : {}).filter(([, v]) => v && typeof v === "object" && !v.borrada && +v.cuota > 1 && v.casa));
+  const n = Object.keys(vivas).length; if (!n) return;
+  const $ = id => document.getElementById(id), t = JSON.stringify(vivas);
+  $("cuantas").textContent = "En este navegador " + (n === 1 ? "quedó 1 apuesta anotada" : "quedaron " + n + " apuestas anotadas") + ". Copia el respaldo y pégalo en la página nueva: Historial, Tus apuestas, Pegar respaldo.";
+  $("mias").hidden = false;
+  $("copiar").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(t); $("dicho").textContent = "Respaldo copiado."; }
+    catch { const a = $("texto"); a.value = t; a.hidden = false; a.focus(); a.select(); $("dicho").textContent = "Copia este texto completo."; }
+  });
+})();
+</script>
+</body>
+</html>

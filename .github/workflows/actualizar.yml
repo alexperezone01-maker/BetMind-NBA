@@ -61,14 +61,16 @@ jobs:
           git add -A datos web/datos
           git diff --cached --quiet || git commit -m "Datos $(date -u +%Y-%m-%dT%H:%MZ)"
           git push
-      - name: Preparar pagina
-        if: ${{ !github.event.repository.private }}
+      # La pagina publica esta cerrada: la pagina vive en la compu (servidor/nba.mjs), que baja web/ con su git pull.
+      # Para volver a publicarla en GitHub: variable del repo PAGINA_PUBLICA = si (Settings, Secrets and variables, Actions, Variables).
+      - name: Preparar pagina publica (solo si esta abierta)
+        if: ${{ !github.event.repository.private && vars.PAGINA_PUBLICA == 'si' }}
         uses: actions/upload-pages-artifact@v3
         with:
           path: web
   pagina:
     needs: actualizar
-    if: ${{ !github.event.repository.private }}
+    if: ${{ !github.event.repository.private && vars.PAGINA_PUBLICA == 'si' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
