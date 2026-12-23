@@ -2,9 +2,13 @@
    · pick nuevo de la del dia, elite, plan o apertura;
    · resultado en cuanto se califica, y el cierre del dia cuando ya no queda nada por jugarse (las estrellas van en el cierre);
    · alertas de un pick con dinero antes de su partido: su jugador pasa a duda o a fuera, o el mercado se enfria.
-No manda nada: deja la cola para motor/avisos_envia.mjs, que corre al final, con la pagina ya publicada. Si algo falla aqui,
-la actualizacion sigue igual. Los celulares estan en los secretos AVISOS, AVISOS_2 y AVISOS_3: aqui solo se saca la huella de
-cada uno para que la pagina sepa cuales tiene GitHub (web/datos/avisos.json). La llave nunca se imprime ni se guarda."""
+No manda nada. Deja la cola en dos lados:
+   · datos/avisos/cola.json, que el servidor de la compu de Alex (servidor/nba.mjs) recoge con su git pull y manda a los celulares
+     dados de alta ahi. Guarda los avisos que todavia sirven ("hasta"), para que no se pierdan si la compu estuvo apagada un rato;
+   · la salida "cola" de este paso, para motor/avisos_envia.mjs, que corre al final y les manda a los celulares dados de alta en
+     GitHub (secretos AVISOS, AVISOS_2 y AVISOS_3). Aqui solo se saca la huella de cada uno, para que la pagina sepa cuales tiene
+     GitHub (web/datos/avisos.json). La llave nunca se imprime ni se guarda.
+Si algo falla aqui, la actualizacion sigue igual."""
 import base64, datetime as dt, hashlib, json, math, os, re, subprocess, sys, urllib.parse
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -134,7 +138,7 @@ def avisos_nuevos(nuevos, lecturas, ahora):
         r = (lecturas.get(x["partido"] + "|" + x["txt"]) or {}).get("r")
         if r:
             c.append(r)
-        out.append({"t": f'{ROTULO[x["clase"]]} · {x["txt"]}', "c": "\n".join(c), "tag": f'nuevo-{x["fecha"]}-{x["clase"]}', "url": "./#mejor", "urgente": True, "ttl": ttl_hasta(x["inicio"], ahora)})
+        out.append({"t": f'{ROTULO[x["clase"]]} · {x["txt"]}', "c": "\n".join(c), "tag": f'nuevo-{x["fecha"]}-{x["clase"]}', "url": "./#mejor", "urgente": True, "ttl": ttl_hasta(x["inicio"], ahora), "hasta": x["inicio"]})
     otros = sorted((x for x in nuevos if x["clase"] in ("plan", "apertura")), key=lambda x: ORDEN[x["clase"]])
     if otros:
         clases = sorted({x["clase"] for x in otros}, key=ORDEN.get)
@@ -151,7 +155,7 @@ def avisos_nuevos(nuevos, lecturas, ahora):
             c = [(ROTULO[x["clase"]] + ": " if len(clases) > 1 else "") + x["txt"] + " · " + detalle(x) for x in otros]
         if "apertura" in clases:
             c.append("Apertura va sin dinero: es de observación.")
-        out.append({"t": t, "c": "\n".join(c), "tag": f'nuevo-{otros[0]["fecha"]}-otros-{otros[0]["sello"]}', "url": "./#mejor", "urgente": True, "ttl": ttl_hasta(min(x["inicio"] for x in otros), ahora)})
+        out.append({"t": t, "c": "\n".join(c), "tag": f'nuevo-{otros[0]["fecha"]}-otros-{otros[0]["sello"]}', "url": "./#mejor", "urgente": True, "ttl": ttl_hasta(min(x["inicio"] for x in otros), ahora), "hasta": max(x["inicio"] for x in otros)})
     return out
 
 
@@ -165,8 +169,8 @@ def linea_res(x):
     return f'{marca(x)} {x["txt"]}' + (" · " + s if s else "")
 
 
-def avisos_resultados(cal, reg):
-    out = []
+def avisos_resultados(cal, reg, ahora):
+    out, hasta = [], (ahora + dt.timedelta(hours=12)).strftime("%Y-%m-%dT%H:%MZ")
     for f in sorted({x["fecha"] for x in cal}):
         hoy_cal = [x for x in cal if x["fecha"] == f]
         delf = [x for x in reg if x["fecha"] == f]
@@ -205,7 +209,7 @@ def avisos_resultados(cal, reg):
             con = [x for x in res if x.get("monto")]
             if con:
                 c.append("Dinero simulado del día: " + dinero(sum((x["cuota"] - 1) * x["monto"] if x["estado"] == "gano" else -x["monto"] for x in con)) + ".")
-        out.append({"t": t, "c": "\n".join(c[:9]), "tag": f"res-{f}", "url": "./#mejor" if d or cierre else "./#historial", "urgente": False, "ttl": 12 * 3600})
+        out.append({"t": t, "c": "\n".join(c[:9]), "tag": f"res-{f}", "url": "./#mejor" if d or cierre else "./#historial", "urgente": False, "ttl": 12 * 3600, "hasta": hasta})
     return out
 
 
@@ -241,12 +245,12 @@ def avisos_alertas(reg, viejo_reg, hoy, viejo_hoy, ahora):
             elif n == 0 and n0 > 0:
                 a = (f"{nom} ya no aparece en las bajas", f"{Rot} sigue en pie: {x['txt']}. {cuando}")
             if a:
-                out.append({"t": a[0], "c": a[1], "tag": f'baja-{x["partido"]}-{x["quien"]}', "url": f'./#partidos/{x["partido"]}', "urgente": True, "ttl": ttl})
+                out.append({"t": a[0], "c": a[1], "tag": f'baja-{x["partido"]}-{x["quien"]}', "url": f'./#partidos/{x["partido"]}', "urgente": True, "ttl": ttl, "hasta": x["inicio"]})
         if frio(x, ahora) and not frio(antes[clave(x)], ahora):
             c = f'El mercado le daba {pct(x["casa"])} y ahora {pct(x["cierreP"])}.'
             if x.get("cierre"):
                 c += f' Ya paga {cu(x["cierre"])}; se anotó a {cu(x["cuota"])}.'
-            out.append({"t": f'{Rot} se enfrió · {x["txt"]}', "c": c + f" {cuando}", "tag": "frio-" + hashlib.sha256(clave(x).encode()).hexdigest()[:12], "url": "./#mejor", "urgente": True, "ttl": ttl})
+            out.append({"t": f'{Rot} se enfrió · {x["txt"]}', "c": c + f" {cuando}", "tag": "frio-" + hashlib.sha256(clave(x).encode()).hexdigest()[:12], "url": "./#mejor", "urgente": True, "ttl": ttl, "hasta": x["inicio"]})
     return out
 
 
@@ -258,15 +262,36 @@ def cola(reg, viejo_reg, hoy, viejo_hoy, ahora):
     nuevos = [x for x in reg if clave(x) not in antes and x["estado"] == "pendiente" and x.get("sello") == hoy.get("generado") and t_iso(x["inicio"]) > ahora]
     cal = [x for x in reg if x["estado"] in ("gano", "perdio", "nula") and antes.get(clave(x), {}).get("estado") == "pendiente" and x["fecha"] >= limite]
     A = []
-    for parte in (lambda: avisos_nuevos(nuevos, hoy.get("lecturas") or {}, ahora), lambda: avisos_alertas(reg, viejo_reg, hoy, viejo_hoy, ahora), lambda: avisos_resultados(cal, reg)):
+    for parte in (lambda: avisos_nuevos(nuevos, hoy.get("lecturas") or {}, ahora), lambda: avisos_alertas(reg, viejo_reg, hoy, viejo_hoy, ahora), lambda: avisos_resultados(cal, reg, ahora)):
         try:
             A += parte()
         except Exception as e:                       # si una parte falla, las otras salen igual
             print("avisos: una parte fallo:", type(e).__name__)
     h = ahora.astimezone(MX).hour
     for a in A:
+        a["id"] = hoy.get("generado") or ahora.strftime("%Y-%m-%dT%H:%MZ")     # de que actualizacion salio: el servidor de la compu no repite (id + tag)
         a["callado"] = h >= 23 or h < 8              # de 11 p.m. a 8 a.m. llegan sin sonido
     return A
+
+
+def cola_compu(nuevos, ahora, maximo=40):
+    """deja en datos/avisos/cola.json los avisos nuevos junto con los de antes que todavia sirven. Solo escribe si hay nuevos."""
+    if not nuevos:
+        return 0
+    ruta = "datos/avisos/cola.json"
+    ya = lambda a: t_iso(a["hasta"]) > ahora
+    viejos = []
+    try:
+        viejos = [a for a in (_lee(ruta) or {}).get("avisos") or [] if a.get("id") and a.get("tag") and a.get("hasta") and ya(a)]
+    except Exception:
+        viejos = []
+    claves = {(a["id"], a["tag"]) for a in nuevos}
+    L = ([a for a in viejos if (a["id"], a["tag"]) not in claves] + nuevos)[-maximo:]
+    os.makedirs(os.path.join(RAIZ, "datos", "avisos"), exist_ok=True)
+    tmp = os.path.join(RAIZ, ruta + ".tmp")
+    json.dump({"v": 1, "avisos": L}, open(tmp, "w", encoding="utf-8"), ensure_ascii=False)
+    os.replace(tmp, os.path.join(RAIZ, ruta))
+    return len(L)
 
 
 def _git(ruta):
@@ -298,26 +323,35 @@ def main(env=os.environ, ahora=None):
     buenos = [c for c in cel if not c.get("error")]
     if len(buenos) < len(cel):
         print("avisos: hay", len(cel) - len(buenos), "llave(s) que no se pudieron leer")
+    # lo de esta actualizacion: sirve para la compu de Alex (siempre) y para los celulares dados de alta en GitHub (si hay)
+    C = []
+    reg, hoy, viejo_reg = _lee("web/datos/picks.json"), _lee("web/datos/hoy.json"), _git("web/datos/picks.json")
+    if reg is None or hoy is None or viejo_reg is None:
+        print("avisos: no hay con que comparar")
+    else:
+        C = cola(reg, viejo_reg, hoy, _git("web/datos/hoy.json"), ahora)[:12]
+    for a in C:
+        print("aviso:", a["tag"], "|", a["t"])
+    try:
+        n = cola_compu(C, ahora)
+        if n:
+            print("avisos: la cola para la compu queda con", n)
+    except Exception as e:
+        print("avisos: no se pudo dejar la cola para la compu:", type(e).__name__)
     prueba = str(env.get("PRUEBA") or "").lower() == "true"     # lo pide quien corre la actualizacion a mano en GitHub y marca la casilla
     A = [{"t": "BetMind NBA · aviso de prueba", "c": "Si lees esto, los avisos funcionan en este celular.", "tag": "prueba", "url": "./#historial/avisos", "urgente": True, "ttl": 600, "callado": False}] if prueba else []
     if not buenos:
-        print("avisos: ningun celular dado de alta")
+        print("avisos: ningun celular dado de alta en GitHub")
     else:
         ya = {c.get("id") for c in ((viejo or {}).get("celulares") or [])}
         A += [{"solo": c["id"], "t": "BetMind NBA · avisos activados", "c": "Este celular ya recibe los avisos: pick nuevo, resultado y alertas de la del día.", "tag": "hola-" + c["id"], "url": "./#historial/avisos", "urgente": True, "ttl": 3600, "callado": False}
               for c in buenos if c["id"] not in ya]
-        reg, hoy, viejo_reg = _lee("web/datos/picks.json"), _lee("web/datos/hoy.json"), _git("web/datos/picks.json")
-        if reg is None or hoy is None or viejo_reg is None:
-            print("avisos: no hay con que comparar")
-        else:
-            A += cola(reg, viejo_reg, hoy, _git("web/datos/hoy.json"), ahora)
+        A += C
     A = A[:12]
-    for a in A:
-        print("aviso en cola:", a["tag"], "|", a["t"])
     if A and env.get("GITHUB_OUTPUT"):
         with open(env["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
             f.write("cola=" + base64.b64encode(json.dumps({"t": ahora.strftime("%Y-%m-%dT%H:%M:%SZ"), "avisos": A}, ensure_ascii=False).encode("utf-8")).decode() + "\n")
-    print(f"avisos: {len(A)} en cola para {len(buenos)} celular(es)")
+    print(f"avisos: {len(A)} para {len(buenos)} celular(es) de GitHub")
     return A
 
 

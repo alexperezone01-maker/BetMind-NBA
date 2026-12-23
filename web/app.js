@@ -19,8 +19,20 @@ const nrm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, ""
 const clave = x => x.fecha + "|" + x.clase + "|" + x.txt;
 const CLASE = { dia: "La del día", elite: "Élite", plan: "El plan", apertura: "Apertura", estrella: "⭐ Estrella" };
 // tus apuestas: lo que de verdad tomaste, con tu casa y tu cuota. Viven solo en este celular.
-const MIAS = () => guarda.get("mias", {});
+const MIASX = () => guarda.get("mias", {});      // con las marcas de lo borrado
+const MIAS = () => Object.fromEntries(Object.entries(MIASX()).filter(([, v]) => v && !v.borrada));
 const tomada = x => MIAS()[clave(x)];
+// la pagina la sirve la compu de Alex (servidor/nba.mjs): avisos con un toque y apuestas guardadas ahi. En la copia de GitHub es null
+let SRV = null;
+async function apiS(metodo, ruta, cuerpo) {
+  const r = await fetch("api/" + ruta, { method: metodo, cache: "no-store", headers: cuerpo === undefined ? {} : { "content-type": "application/json" }, body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo) });
+  if (r.status === 401) { location.href = "entrar"; throw new Error("sin sesión"); }
+  const j = await r.json().catch(() => null);
+  if (!r.ok) throw new Error((j && j.error) || "error " + r.status);
+  return j;
+}
+// manda las apuestas de este celular a la compu y se queda con la mezcla (de cada una, la version mas nueva)
+function subeMias() { if (!SRV) return Promise.resolve(); return apiS("PUT", "mias", { mias: MIASX() }).then(r => { if (r && r.mias) { const antes = JSON.stringify(MIASX()); guarda.set("mias", r.mias); if (JSON.stringify(r.mias) !== antes && D) pinta(); } }).catch(() => { }); }
 
 const CASAS = ["Caliente", "1xBet", "Winpot", "bwin", "Betway", "Betsson", "Codere", "TeamMéxico", "Strendus", "Playdoit", "Otra"];
 let FALLA = false, SINP = false, ULT = 0;
@@ -38,8 +50,9 @@ async function avisosMira() {
   try {
     const reg = await navigator.serviceWorker.getRegistration(), sub = reg ? await reg.pushManager.getSubscription() : null;
     AV.id = sub ? await huella(sub.endpoint) : null;
-    if (reg && guarda.get("avisos", null)) reg.update().catch(() => { });
+    if (reg && (SRV || guarda.get("avisos", null))) reg.update().catch(() => { });
   } catch { AV.id = null; }
+  if (SRV) compuOtraVez();
   if (D && (E.tab === "mejor" || E.hist === "avisos")) pinta();
 }
 async function avisosActiva() {
@@ -62,8 +75,70 @@ async function avisosQuita() {
   const a = guarda.get("avisos", null); if (a) guarda.set("avisos.antes", [...guarda.get("avisos.antes", []), a.id].slice(-5));
   guarda.set("avisos", null); AV.id = null; AV.error = ""; pinta();
 }
+const deB64 = s => Uint8Array.from(atob(String(s).replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+const llaveDe = sub => { try { return sub.options && sub.options.applicationServerKey ? b64u(sub.options.applicationServerKey) : null; } catch { return null; } };
+const mioCompu = () => SRV && AV.id ? SRV.push.celulares.find(c => c.id === AV.id) : null;
+async function compuActiva() {
+  AV.ocupado = true; AV.error = ""; AV.nota = ""; pinta();
+  try {
+    if (await Notification.requestPermission() !== "granted") throw 0;
+    const reg = await navigator.serviceWorker.register("sw.js"); await navigator.serviceWorker.ready;
+    const vieja = await reg.pushManager.getSubscription(); if (vieja) await vieja.unsubscribe();       // si era de la otra forma (la llave de GitHub), se cambia por la de la compu
+    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: deB64(SRV.push.llave) });
+    const r = await apiS("POST", "push/alta", { sub: sub.toJSON() });
+    SRV.push.celulares = r.celulares; AV.id = r.id; guarda.set("avisos", null);
+    AV.nota = r.llego ? "Listo. Te acaba de llegar un aviso de bienvenida." : "Quedó dado de alta, pero el aviso de bienvenida no salió. Prueba con el botón de abajo.";
+  } catch (e) { AV.error = Notification.permission === "denied" ? "bloqueado" : "fallo"; AV.nota = e && e.message && e !== 0 ? String(e.message) : ""; }
+  AV.ocupado = false; pinta();
+}
+async function compuQuita() {
+  const id = AV.id;
+  try { const reg = await navigator.serviceWorker.getRegistration(), s = reg && await reg.pushManager.getSubscription(); if (s) await s.unsubscribe(); } catch { }
+  try { const r = await apiS("POST", "push/baja", { id }); SRV.push.celulares = r.celulares; } catch { }
+  AV.id = null; AV.error = ""; AV.nota = ""; pinta();
+}
+async function compuPrueba() {
+  AV.ocupado = true; AV.nota = ""; pinta();
+  try { const r = await apiS("POST", "push/prueba", { id: AV.id }); SRV.push.celulares = r.celulares; AV.nota = r.ok ? "Enviado: debe llegarte en unos segundos." : "No salió. Si se repite, desactívalos y vuelve a activarlos."; }
+  catch (e) { AV.nota = String(e.message || "No se pudo."); }
+  AV.ocupado = false; pinta();
+}
+// la compu perdio este celular (se borro su archivo) pero el navegador sigue suscrito con su llave: se vuelve a dar de alta solo, sin saludo
+async function compuOtraVez() {
+  try {
+    const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription();
+    if (!sub || mioCompu() || llaveDe(sub) !== SRV.push.llave) return;
+    const r = await apiS("POST", "push/alta", { sub: sub.toJSON(), otraVez: 1 }); SRV.push.celulares = r.celulares; if (D) pinta();
+  } catch { }
+}
+function vistaAvisosCompu() {
+  const mio = mioCompu(), L = SRV.push.celulares, otros = L.filter(c => !mio || c.id !== mio.id), R = SRV.repo || {}, VV = SRV.vivo || {};
+  let h = `<h2>Avisos al celular</h2>`;
+  if (!AV.soporta) h += `<section class="tarjeta"><b>Este navegador no puede recibir avisos de la página.</b>
+      <p class="sub">En iPhone hay que instalarla primero: ábrela en Safari, toca Compartir y luego “Agregar a inicio”. Después ábrela desde el icono nuevo y vuelve a esta pestaña.</p>
+      <p class="sub">En Android funciona en Chrome sin instalar nada.</p></section>`;
+  else if (Notification.permission === "denied" || AV.error === "bloqueado") h += `<section class="tarjeta"><b class="neg">Los avisos de esta página están bloqueados en este celular.</b>
+      <p class="sub">Permítelos en los ajustes del navegador (el candado junto a la dirección, y luego Notificaciones) y vuelve a esta pestaña.</p></section>`;
+  else if (AV.id === undefined) h += `<p class="vacio">Revisando este celular…</p>`;
+  else if (!mio) h += `<section class="tarjeta"><b>Entérate sin abrir la página.</b><p class="sub">Un toque y listo: los avisos salen de tu compu, sin llaves ni pasos en GitHub.</p>
+      ${AV.error === "fallo" ? `<p class="neg">No se pudo activar${AV.nota ? ": " + esc(AV.nota) : ""}. Inténtalo otra vez.</p>` : ""}
+      <div class="fila"><button class="boton lleno" data-compu="activa" ${AV.ocupado ? "disabled" : ""}>${AV.ocupado ? "Activando…" : "Activar avisos en este celular"}</button></div></section>`;
+  else h += `<section class="tarjeta dia"><div class="ceja"><span>Este celular</span><span class="pildora ok">Conectado</span></div>
+      <p>Recibe avisos desde tu compu.${mio.ok ? " El último salió " + cuando(mio.ok) : ""}${mio.fallos ? `${mio.ok ? ";" : ""} los últimos ${mio.fallos} no salieron.` : ""}</p>
+      ${AV.nota ? `<p class="sub" role="status">${esc(AV.nota)}</p>` : ""}
+      <div class="fila"><button class="boton" data-compu="prueba" ${AV.ocupado ? "disabled" : ""}>${AV.ocupado ? "Enviando…" : "Mandar aviso de prueba"}</button><button class="enl" data-compu="quita">Desactivar en este celular</button></div></section>`;
+  if (otros.length) h += `<p class="sub">Tu compu ${mio ? "también " : ""}le avisa a: ${otros.map(c => `${esc(c.n || "otro celular")} (desde ${fcorta(c.desde)})`).join(", ")}.</p>`;
+  return h + `<h2>Qué avisa</h2><ul class="lect"><li><b>Pick nuevo:</b> la del día, Élite, el plan y Apertura, en cuanto se anotan.</li>
+      <li><b>En vivo:</b> en cuanto un pick ya entró o ya no puede entrar, sin esperar al final del partido.</li>
+      <li><b>Resultado:</b> al terminar el partido tu compu pide la actualización y llega el resultado; al final, el cierre del día con las estrellas.</li>
+      <li><b>Alertas</b> de un pick con dinero antes de su partido: si su jugador pasa a duda o a fuera, o si el mercado se enfría.</li></ul>
+    <p class="sub">De 11 p.m. a 8 a.m. llegan sin sonido. Tocar el aviso abre la página. Si tu compu está apagada o dormida, no hay avisos hasta que vuelva.</p>
+    <h2>Tu compu</h2><p class="sub">${R.error ? `<b class="neg">No pudo revisar GitHub (${esc(R.error)}).</b> ` : R.visto ? `Revisó GitHub ${cuando(R.visto)}${R.bajo ? " y bajó datos " + cuando(R.bajo) : ""} ` : "Todavía no revisa GitHub. "}${VV.partidos ? `Vigila en vivo ${plural(VV.partidos, "partido", "partidos")}${VV.error ? " (ESPN no contestó la última vez)" : ""}. ` : "Sin partidos en juego con picks. "}${VV.github ? "Al terminar cada partido pide sola la actualización." : "No puede pedirle actualizaciones a GitHub (falta gh)."}</p>`
+    + (matchMedia("(display-mode: standalone)").matches || navigator.standalone ? "" : `<h2>Como app</h2><p class="sub">Ponla en tu pantalla de inicio y se abre como una app, con su icono${INST ? "." : ": en Android, en el menú del navegador elige “Agregar a pantalla principal”; en iPhone, en Safari toca Compartir y “Agregar a inicio”."}</p>${INST ? `<div class="fila"><button class="boton" data-instala="1">Instalar BetMind NBA</button></div>` : ""}`);
+}
 const cuando = t => { const d = new Date(t), hoy = dLocal(d) === dLocal(Date.now()); return (hoy ? "hoy" : "el " + fcorta(d)) + " a las " + hora(d); };
 function vistaAvisos() {
+  if (SRV) return vistaAvisosCompu();
   const a = guarda.get("avisos", null), L = (AVS && AVS.celulares) || [], mio = a && L.find(c => c.id === a.id), viva = a && AV.id === a.id;
   const rota = L.find(c => c.error), antes = guarda.get("avisos.antes", []), previo = L.find(c => c.id && antes.includes(c.id)), usados = L.filter(c => c.id).map(c => c.llave);
   const nombre = rota ? rota.llave : previo ? previo.llave : ["AVISOS", "AVISOS_2", "AVISOS_3"].find(n => !usados.includes(n)) || "AVISOS_3", cambia = !!(rota || previo);
@@ -176,7 +251,7 @@ function tomeForm(x) {
     <input class="mq" inputmode="decimal" placeholder="Cuota" aria-label="La cuota a la que la tomaste">
     <input class="mm" inputmode="numeric" placeholder="$ monto" aria-label="Cuánto apostaste (opcional)" value="${esc(guarda.get("monto", ""))}">
     <button class="boton lleno" data-guarda="${esc(k)}">Guardar</button><button class="boton" data-tome="">Cancelar</button>
-    <output class="sub" style="flex-basis:100%">Anota tu casa y la cuota a la que entraste. El monto es opcional. Se guarda solo en este celular.</output></div>`;
+    <output class="sub" style="flex-basis:100%">Anota tu casa y la cuota a la que entraste. El monto es opcional. ${SRV ? "Se guarda en tu compu." : "Se guarda solo en este celular."}</output></div>`;
 }
 function saldoMio() {
   let n = 0, g = 0, pend = 0, gan = 0, apo = 0, sc = 0, sinMonto = false;
@@ -293,7 +368,7 @@ function vistaMejor() {
     <div class="cifra"><b class="num">${md.g} de ${md.n}</b><span>la del día · ${md.saldo >= 0 ? "+" : "−"}$${Math.abs(Math.round(md.saldo))}</span></div>
     <div class="cifra"><b class="num">${mp.g} de ${mp.n}</b><span>el plan · ${mp.saldo >= 0 ? "+" : "−"}$${Math.abs(Math.round(mp.saldo))}</span></div>
     <div class="cifra"><b class="num">${me.g} de ${me.n}</b><span>⭐ estrellas</span></div></div>`;
-  if (!guarda.get("avisos", null) && !guarda.get("avisos.no", false)) h += `<div class="nota">🔔 Recibe un aviso en tu celular cuando salga la del día.<div class="fila" style="margin-top:6px"><button class="boton" data-ira="historial/avisos">Activar avisos</button><button class="enl" data-avisos="no">Ahora no</button></div></div>`;
+  if ((SRV ? !mioCompu() && AV.id !== undefined : !guarda.get("avisos", null)) && !guarda.get("avisos.no", false)) h += `<div class="nota">🔔 Recibe un aviso en tu celular cuando salga la del día.<div class="fila" style="margin-top:6px"><button class="boton" data-ira="historial/avisos">Activar avisos</button><button class="enl" data-avisos="no">Ahora no</button></div></div>`;
   const sm = saldoMio();
   if (sm.n + sm.pend) h += `<p class="nota mia"><b>Tus apuestas:</b> ${sm.n ? `${sm.g} de ${sm.n} · <b class="${clsV(sm.gan)}">${dinero(Math.round(sm.gan))}</b>` : "ninguna terminada"}${sm.pend ? ` · ${sm.pend} por jugarse` : ""}. El detalle está en Historial.</p>`;
   h += elite ? tarjetaPick(elite, "elite") : `<section class="tarjeta elite"><div class="ceja"><span>Élite · cuota alta</span><span class="pildora gris">Hoy no hay</span></div><p class="sub" style="margin:8px 0 0">Ninguna opción de cuota 1.70 o más llega a 58% según el mercado. Cuenta el precio de tu casa cuando lo hay.</p></section>`;
@@ -432,7 +507,7 @@ function vistaJugadores() {
 function misApuestas() {
   const L = Object.entries(MIAS()).map(([k, m]) => ({ k, m, x: PICKS.find(z => clave(z) === k) })).sort((a, b) => (a.m.ts || "") < (b.m.ts || "") ? 1 : -1), s = saldoMio(), ver = E.hn.mias || 10;
   let h = `<h2>Tus apuestas${s.n ? ` · ${s.g} de ${s.n}` : ""}${s.pend ? " · " + s.pend + " por jugarse" : ""}</h2>`;
-  if (!L.length) return h + `<p class="vacio">Aquí se mide tu dinero de verdad. En un pick toca “La tomé” y anota tu casa y tu cuota. Se guarda solo en este celular.</p>`;
+  if (!L.length) return h + `<p class="vacio">Aquí se mide tu dinero de verdad. En un pick toca “La tomé” y anota tu casa y tu cuota. ${SRV ? "Se guarda en tu compu." : "Se guarda solo en este celular."}</p>`;
   return h + `<div class="cifras">
       <div class="cifra"><b class="num ${clsV(s.gan)}">${s.n ? dinero(Math.round(s.gan)) : "—"}</b><span>ganancia</span></div>
       <div class="cifra"><b class="num ${clsV(s.gan)}">${s.apo ? vent(s.gan / s.apo) : "—"}</b><span>rendimiento</span></div>
@@ -442,7 +517,7 @@ function misApuestas() {
       return `<div class="renglon"><span class="t">${esc(m.txt || (x && x.txt) || "Apuesta")}</span>${x ? estadoPick(x) : `<span class="pildora gris">Sin dato</span>`}<div class="d">${m.fecha ? fcorta(m.fecha) + " · " : ""}${esc(m.casa)} a ${cu(m.cuota)}${m.monto ? " · $" + m.monto.toLocaleString("es-MX") : ""}${g != null ? ` · <b class="${clsV(g)}">${dinero(Math.round(g))}</b>` : ""} <button class="enl" data-quita="${esc(k)}">Quitar</button></div></div>`; }).join("")}</div>
     ${L.length > ver ? `<button class="boton" data-hn="mias">Ver más (quedan ${L.length - ver})</button>` : ""}
     <div class="fila"><button class="boton" data-resp="copia">Copiar respaldo</button><button class="boton" data-resp="pega">Pegar respaldo</button></div>
-    <p class="sub" id="resp">${s.sinMonto ? "Donde no pusiste monto se cuentan $100. " : ""}Tus apuestas viven solo en este celular. Con el respaldo las pasas a otro.</p>`;
+    <p class="sub" id="resp">${s.sinMonto ? "Donde no pusiste monto se cuentan $100. " : ""}${SRV ? "Tus apuestas se guardan en tu compu: salen igual en todos tus celulares." : "Tus apuestas viven solo en este celular. Con el respaldo las pasas a otro."}</p>`;
 }
 function buenos() {
   const bc = E.bc, ord = E.orden, g = {};
@@ -536,7 +611,7 @@ function vistaHistorial() {
       <li><b>Apertura (en observación).</b> Sin dinero. Línea recién abierta donde el modelo ve de ${Math.round(R.apertura.dif * 100)} a ${Math.round(R.apertura.difmax * 100)} puntos más que la apertura, jugadores de ${R.apertura.min}+ minutos, máximo ${R.apertura.max} al día. En 7,679 líneas de esta temporada el mercado se movió hacia el modelo 7 de cada 10 veces; falta ver si eso deja dinero.</li>
       <li><b>El ciclo.</b> Termina el partido, se califica el pick, el modelo suma ese partido y, cuando ya no queda nada del día, empieza a sacar los picks del día siguiente en cuanto abren las líneas. Todo solo.</li>
       <li><b>⭐ Estrellas.</b> La opción más probable de cada partido. Son para aprender y llevan su marcador aparte.</li>
-      <li><b>Avisos.</b> Salen de GitHub al terminar cada actualización, no de un servidor: llegan aunque tu compu esté apagada. La llave de cada celular se guarda como secreto y no está en la página.</li>
+      <li><b>Avisos.</b> Desde tu compu se activan con un toque y avisan también en vivo; necesitan que esté prendida. En la copia de GitHub salen al terminar cada actualización, con la llave de cada celular guardada como secreto.</li>
       <li><b>Tus apuestas.</b> Con “La tomé” anotas tu casa y tu cuota real, y el Historial mide tu dinero aparte. Eso se guarda solo en tu celular: la página no lo manda a ningún lado.</li>
       <li><b>La lectura.</b> Cada pick trae lo que hay que saber: sus últimos partidos, minutos, quién falta y el riesgo principal. Sale de los datos; no cambia el porcentaje.</li>
       <li><b>1xBet.</b> Su precio se lee dos veces al día y solo en ese momento puede decidir un pick. El resto del día se enseña con la hora en que se leyó: compruébalo en tu app antes de apostar.</li>
@@ -622,7 +697,7 @@ function pinta() {
   $("#menu").innerHTML = TABS.map(([k, n, d]) => `<button data-tab="${k}" ${E.tab === k ? 'aria-current="page"' : ""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>${n}</button>`).join("");
   if (!D) return;
   const viejo = (Date.now() - new Date(D.generado)) / 60000, otroDia = dLocal(D.generado) !== dLocal(Date.now());
-  $("#sello").innerHTML = `${viejo > 75 ? `<b class="neg">Datos en pausa desde ${otroDia ? fcorta(D.generado) + ", " : ""}${hora(D.generado)}</b>` : "Actualizado " + hora(D.generado)}${FALLA ? ` · <b class="neg">sin conexión</b>` : ""}<br>${plural(D.partidos.length, "partido", "partidos")} · ${plural(D.conteo.opciones, "opción", "opciones")}`;
+  $("#sello").innerHTML = `${viejo > 75 ? `<b class="neg">Datos en pausa desde ${otroDia ? fcorta(D.generado) + ", " : ""}${hora(D.generado)}</b>` : "Actualizado " + hora(D.generado)}${FALLA ? ` · <b class="neg">sin conexión</b>` : ""}${SRV ? " · tu compu" : ""}<br>${plural(D.partidos.length, "partido", "partidos")} · ${plural(D.conteo.opciones, "opción", "opciones")}`;
   $("#vista").innerHTML = { mejor: vistaMejor, partidos: vistaPartidos, jugadores: vistaJugadores, vivo: vistaVivo, historial: vistaHistorial }[E.tab]();
   for (const c of document.querySelectorAll(".tabs")) { const a = c.querySelector("[aria-pressed=true]"); if (a) c.scrollLeft = a.offsetLeft - c.offsetLeft - (c.clientWidth - a.offsetWidth) / 2; }
 }
@@ -640,9 +715,9 @@ async function respaldo(q) {
   const t = prompt("Pega aquí el respaldo:"); if (!t) return;
   try {
     const n = JSON.parse(t); if (!n || typeof n !== "object" || Array.isArray(n)) throw 0;
-    const M = MIAS(); let k = 0;
+    const M = MIASX(); let k = 0;
     for (const [a, v] of Object.entries(n)) if (v && +v.cuota > 1 && v.casa) { M[String(a).slice(0, 200)] = { casa: String(v.casa).slice(0, 30), cuota: +v.cuota, monto: Math.max(0, Math.round(+v.monto || 0)), ts: String(v.ts || "").slice(0, 30), txt: String(v.txt || "").slice(0, 140), fecha: String(v.fecha || "").slice(0, 10), clase: String(v.clase || "").slice(0, 12), juego: String(v.juego || "").slice(0, 24) }; k++; }
-    guarda.set("mias", M); pinta(); di(`Listo: ${plural(k, "apuesta", "apuestas")} del respaldo.`);
+    guarda.set("mias", M); subeMias(); pinta(); di(`Listo: ${plural(k, "apuesta", "apuestas")} del respaldo.`);
   } catch { di("Ese texto no es un respaldo de BetMind. No cambié nada."); }
 }
 
@@ -655,6 +730,9 @@ document.addEventListener("click", e => {
   else if (d.avisos === "quita") { if (confirm("¿Dejar de recibir avisos en este celular?")) avisosQuita(); return; }
   else if (d.avisos === "copia") { const a = guarda.get("avisos", null); if (!a) return; const no = () => { AV.ver = true; pinta(); }; try { navigator.clipboard.writeText(a.llave).then(() => { AV.copiada = true; pinta(); }, no); } catch { no(); } return; }
   else if (d.avisos === "no") guarda.set("avisos.no", true);
+  else if (d.compu === "activa") { compuActiva(); return; }
+  else if (d.compu === "prueba") { compuPrueba(); return; }
+  else if (d.compu === "quita") { if (confirm("¿Dejar de recibir avisos en este celular?")) compuQuita(); return; }
   else if (d.instala) { const i = INST; INST = null; try { i && i.prompt(); } catch { } }
   else if (d.abrir) { E.tab = "partidos"; E.partido = d.abrir; if (d.jug) { const [p, j] = jugadorDe(d.jug); if (j) { E.sub = "jugadores"; E.lado = j.lado; E.jug = j.id; } } else if (!b.classList.contains("boton")) E.sub = "resumen"; }
   else if (d.volver) E.partido = null;
@@ -665,12 +743,12 @@ document.addEventListener("click", e => {
   else if (d.guarda) {
     const f = b.closest(".calc"), o = $("output", f), q = parseFloat(String($(".mq", f).value).replace(",", ".")), mo = Math.max(0, Math.round(parseFloat(String($(".mm", f).value).replace(/[^0-9.]/g, "")) || 0));
     if (!(q >= 1.01 && q < 100)) { o.innerHTML = `<b class="neg">Escribe la cuota a la que entraste, por ejemplo 1.52.</b>`; return; }
-    const x = PICKS.find(z => clave(z) === d.guarda), M = MIAS(), casa = $(".mc", f).value;
+    const x = PICKS.find(z => clave(z) === d.guarda), M = MIASX(), casa = $(".mc", f).value;
     M[d.guarda] = { casa, cuota: q, monto: mo, ts: new Date().toISOString(), txt: x ? x.txt : "", fecha: x ? x.fecha : "", clase: x ? x.clase : "", juego: x ? x.juego : "" };
-    guarda.set("mias", M); guarda.set("casa", casa); if (mo) guarda.set("monto", String(mo)); E.tomando = null;
+    guarda.set("mias", M); subeMias(); guarda.set("casa", casa); if (mo) guarda.set("monto", String(mo)); E.tomando = null;
   }
   else if (d.tome != null) E.tomando = d.tome || null;
-  else if (d.quita) { if (!confirm("¿Quitar esta apuesta de tus registros?")) return; const M = MIAS(); delete M[d.quita]; guarda.set("mias", M); }
+  else if (d.quita) { if (!confirm("¿Quitar esta apuesta de tus registros?")) return; const M = MIASX(); M[d.quita] = { borrada: true, ts: new Date().toISOString() }; guarda.set("mias", M); subeMias(); }
   else if (d.resp) { respaldo(d.resp); return; }
   else if (d.jug) E.jug = E.jug === d.jug ? null : d.jug;
   else if (d.nov) guarda.set("nov", d.nov);
@@ -701,7 +779,9 @@ function limpia() {      // los precios que escribiste en la calculadora otro di
   try { for (const k of Object.keys(localStorage)) if ((k.startsWith("bmnba.cuota.") || k.startsWith("bmnba.casa.")) && !k.includes(D.fecha)) localStorage.removeItem(k); } catch { }
 }
 async function carga() {
-  const t = "?t=" + Date.now(), j = async f => { try { const r = await fetch(f.includes("/") ? f + t : "datos/" + f + t); return r.ok ? await r.json() : null } catch { return null } };
+  const t = "?t=" + Date.now(), j = async f => { try { const r = await fetch(f.includes("/") ? f + t : "datos/" + f + t); if (r.status === 401 && document.body.dataset.compu) location.href = "entrar"; return r.ok ? await r.json() : null } catch { return null } };
+  let srvCambio = false;
+  if (document.body.dataset.compu) { try { const y = await apiS("GET", "yo"); if (y && y.servidor) { const antes = !SRV; srvCambio = antes || JSON.stringify(y.push) !== JSON.stringify(SRV.push); SRV = y; if (antes) { subeMias(); if (AV.id !== undefined) compuOtraVez(); } } } catch { } }
   const [h, p, x, en, co] = await Promise.all([j("hoy.json"), j("picks.json"), j("examen.json"), j("entrenamiento.json"), j("corridas.json")]);
   const [nc, eu, sim, as, nov, av] = await Promise.all([j("ncaa.json"), j("euroliga.json"), j("simulacion.json"), j("apuestas_sim.json"), j("./novedades.json"), j("avisos.json")]);
   ULT = Date.now();
@@ -712,7 +792,7 @@ async function carga() {
     return otra();
   }
   const primera = !D, antes = FALLA;
-  const nuevo = primera || D.generado !== h.generado || (p && JSON.stringify(PICKS) !== JSON.stringify(p)) || antes !== !p || (av && JSON.stringify(av) !== JSON.stringify(AVS));
+  const nuevo = primera || srvCambio || D.generado !== h.generado || (p && JSON.stringify(PICKS) !== JSON.stringify(p)) || antes !== !p || (av && JSON.stringify(av) !== JSON.stringify(AVS));
   D = h;
   if (p) { PICKS = p; SINP = false; } else if (primera) SINP = true;      // si los picks no llegan, se quedan los que ya estaban
   FALLA = !p;
