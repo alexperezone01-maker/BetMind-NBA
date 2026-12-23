@@ -27,6 +27,9 @@ let FALLA = false, SINP = false, ULT = 0;
 // avisos al celular. La pagina crea aqui la suscripcion de este celular y su par de llaves de firma: juntas son «la llave», que Alex
 // guarda en GitHub como secreto. Desde ahi salen los avisos al terminar cada actualizacion. La pagina no manda la llave a ningun lado.
 const AV = { soporta: "serviceWorker" in navigator && "PushManager" in window && "Notification" in window, id: undefined, ocupado: false, error: "", copiada: false, ver: false };
+let INST = null;     // el navegador ofrece instalarla como app (Android): se guarda su invitacion para el boton de la pestaña Avisos
+addEventListener("beforeinstallprompt", e => { INST = e; if (D && E.tab === "historial" && E.hist === "avisos") pinta(); });
+addEventListener("appinstalled", () => { INST = null; if (D) pinta(); });
 let AVS = null;      // lo que GitHub dice tener (datos/avisos.json): la huella de cada celular y como le fue a su ultimo aviso
 const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const huella = async e => b64u(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(e))).slice(0, 10);
@@ -99,7 +102,8 @@ function vistaAvisos() {
   return h + `<h2>Qué avisa</h2><ul class="lect"><li><b>Pick nuevo:</b> la del día, Élite, el plan y Apertura, en cuanto se anotan.</li>
       <li><b>Resultado:</b> en cuanto termina el partido, y el cierre del día con las estrellas.</li>
       <li><b>Alertas</b> de un pick con dinero antes de su partido: si su jugador pasa a duda o a fuera, o si el mercado se enfría.</li></ul>
-    <p class="sub">Salen al terminar cada actualización, cada 20 minutos. De 11 p.m. a 8 a.m. llegan sin sonido. Tocar el aviso abre la página.</p>`;
+    <p class="sub">Salen al terminar cada actualización, cada 20 minutos. De 11 p.m. a 8 a.m. llegan sin sonido. Tocar el aviso abre la página.</p>`
+    + (matchMedia("(display-mode: standalone)").matches || navigator.standalone ? "" : `<h2>Como app</h2><p class="sub">Ponla en tu pantalla de inicio y se abre como una app, con su icono${INST ? "." : ": en Android, en el menú del navegador elige “Agregar a pantalla principal”; en iPhone, en Safari toca Compartir y “Agregar a inicio”."}</p>${INST ? `<div class="fila"><button class="boton" data-instala="1">Instalar BetMind NBA</button></div>` : ""}`);
 }
 
 let NOV = [], D = null, PICKS = [], EX = null, ENT = [], COR = [], NC = null, EU = null, SIM = null, AS = null;
@@ -566,7 +570,7 @@ async function vivoCarga() {
       const b = await (await fetch(ESPN + "summary?event=" + id, { cache: "no-store" })).json(), m = { fin: V.sb[id].estado === "post" };
       for (const t of (b.boxscore || {}).players || []) for (const g of t.statistics || []) for (const a of g.athletes || []) {
         const o = {}; (g.keys || []).forEach((k, i) => o[k] = (a.stats || [])[i]);
-        m[a.athlete.id] = { min: +o.minutes || 0, pts: +o.points || 0, reb: +o.rebounds || 0, ast: +o.assists || 0, rob: +o.steals || 0, tap: +o.blocks || 0, per: +o.turnovers || 0, faltas: +o.fouls || 0,
+        m[a.athlete.id] = { min: +o.minutes || 0, pts: +o.points || 0, reb: +o.rebounds || 0, ast: +o.assists || 0, rob: +o.steals || 0, tap: +o.blocks || 0, per: +o.turnovers || 0, faltas: +(o.fouls ?? (a.stats || [])[(g.labels || g.names || []).indexOf("PF")]) || 0,
           tpm: +String(o["threePointFieldGoalsMade-threePointFieldGoalsAttempted"] || "0").split("-")[0] || 0, jugo: (a.stats || []).length > 0 };
       }
       V.caja[id] = m;
@@ -611,7 +615,7 @@ function vistaVivo() {
       <div class="medio"><span class="num" style="font-size:24px">${g.estado === "pre" ? hora(p.inicio) : g.visita + " – " + g.local}</span><small>${g.estado === "in" ? `<span class="pildora mal">EN VIVO</span> ` : ""}${g.estado === "pre" ? "por empezar" : esc(g.detalle)}</small></div>
       <div class="eq">${camiseta(p.local)}<b>${esc(p.local.corto)}</b></div></div>
       ${hoy.filter(x => x.partido === p.id).map(pickVivo).join("") || `<div class="estrella sub">Sin picks en este partido.</div>`}</section>`; }).join("") || `<p class="vacio">Hoy no hay partidos.</p>`)
-    + `<p class="sub">${V.falla ? "Se perdió la conexión con el marcador; reintento solo. " : ""}Último dato ${V.visto ? V.visto.toLocaleTimeString("es-MX") : "—"}. El resultado oficial del pick se anota cuando termina el partido.</p>`;
+    + `<p class="sub">${V.falla ? "Se perdió la conexión con el marcador; reintento solo. " : ""}Último dato: ${V.visto ? V.visto.toLocaleTimeString("es-MX").replace(/\.$/, "") : "—"}. El resultado oficial del pick se anota cuando termina el partido.</p>`;
 }
 
 function pinta() {
@@ -651,6 +655,7 @@ document.addEventListener("click", e => {
   else if (d.avisos === "quita") { if (confirm("¿Dejar de recibir avisos en este celular?")) avisosQuita(); return; }
   else if (d.avisos === "copia") { const a = guarda.get("avisos", null); if (!a) return; const no = () => { AV.ver = true; pinta(); }; try { navigator.clipboard.writeText(a.llave).then(() => { AV.copiada = true; pinta(); }, no); } catch { no(); } return; }
   else if (d.avisos === "no") guarda.set("avisos.no", true);
+  else if (d.instala) { const i = INST; INST = null; try { i && i.prompt(); } catch { } }
   else if (d.abrir) { E.tab = "partidos"; E.partido = d.abrir; if (d.jug) { const [p, j] = jugadorDe(d.jug); if (j) { E.sub = "jugadores"; E.lado = j.lado; E.jug = j.id; } } else if (!b.classList.contains("boton")) E.sub = "resumen"; }
   else if (d.volver) E.partido = null;
   else if (d.sub) E.sub = d.sub;
