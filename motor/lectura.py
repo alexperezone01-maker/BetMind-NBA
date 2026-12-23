@@ -92,4 +92,5 @@ def lectura(x, P, J=None):
         rz = "el cansancio: segundo partido en dos noches"
     else:
         rz = ("una mala noche de tiro" if t in ("pts", "tpm", "pra", "pr", "pa") else "una noche floja") + "; no hay una señal en contra"
-    return {"f": f[:6], "r": "El riesgo: " + rz + "."}
+    # un apellido que ya trae punto (Smith Jr.) no lleva otro al final de la frase
+    return {"f": [y.replace("r..", "r.") for y in f[:6]], "r": "El riesgo: " + rz + "."}
