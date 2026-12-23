@@ -15,7 +15,7 @@ import datetime as dt, json, glob, os, sys
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
 from modelo import Modelo, cargar, STATS, valor, p_mas, _dia
-from seguimiento import calibra, mu_de_casa
+from seguimiento import calibra, k_escalon, mu_de_casa
 from hoy import REGLAS
 import geminis
 
@@ -40,9 +40,8 @@ def fotos(juegos):
 
 
 def recorre(juegos, F, P):
-    """-> (aperturas, {dia: [opciones para Geminis]}, [(porcentaje, entro) de cada "N o mas"])"""
+    """-> (aperturas, {dia: [opciones para Geminis]}, [(porcentaje, entro, porcentaje con la cuenta del principio) de cada "N o mas"])"""
     m, A, G, N, cal, W = Modelo(P), [], {}, [], P.get("cal") or {}, P.get("w_jug", 0.15)
-    kf = P.get("k_forma") or {}
     for j in juegos:
         if j["id"] in F:
             pr, d = m.previa(j), str(_dia(j["fecha"]))
@@ -59,12 +58,14 @@ def recorre(juegos, F, P):
                 pp = casa + W * (mod - casa)
                 for lado, pl, c, ok in (("mas", pp, x["mas"], v > x["l"]), ("menos", 1 - pp, x["menos"], v < x["l"])):
                     G.setdefault(d, []).append({"partido": j["id"], "p": pl, "precios": {"DraftKings": c}, "minE": q["min"], "txt": f'{x["a"]}{x["t"]}{lado}{x["l"]}', "ok": ok, "nula": v == x["l"]})
-                k2 = kf.get(x["t"], k); mu1 = mu_de_casa(casa, k, x["l"]); mu2 = mu1 if k2 == k else mu_de_casa(casa, k2, x["l"])
+                forma = [(z, mu_de_casa(casa, z, x["l"])) for z in (k_escalon(P, x["t"], x["l"], x["l"]), k_escalon(P, x["t"], x["l"] + 1, x["l"]), k_escalon(dict(P, abajo=1.0), x["t"], x["l"], x["l"]))]      # abajo, arriba y abajo como al principio
                 for n in range(1, int(x["l"]) + 4):       # los escalones de este jugador, con la misma cuenta de la pagina
-                    ce = p_mas(mu2, k2, n) if n > x["l"] else p_mas(mu1, k, n)
-                    pn = ce + W * (calibra(x["t"], p_mas(q["mu"][x["t"]], k, n), cal) - ce)
-                    if TRAMOS[0][0] <= pn < TRAMOS[-1][1]:
-                        N.append((pn, v >= n))
+                    ke, mc = forma[n > x["l"]]; ce = p_mas(mc, ke, n)
+                    mod = calibra(x["t"], p_mas(q["mu"][x["t"]], k, n), cal); pn = p0 = ce + W * (mod - ce)
+                    if n <= x["l"]:                   # abajo de la linea: cuanto diria sin lo que aprendio el entrenamiento
+                        c0 = p_mas(forma[2][1], forma[2][0], n); p0 = c0 + W * (mod - c0)
+                    if 0.5 <= pn < 0.95:
+                        N.append((pn, v >= n, p0))
                 if x.get("la") is None or not x.get("masA") or not x.get("menosA") or v == x["la"]:
                     continue
                 ab = (1 / x["masA"]) / (1 / x["masA"] + 1 / x["menosA"])
@@ -76,7 +77,7 @@ def recorre(juegos, F, P):
                 q, p, b = pr["jug"].get(x["a"]), real.get(x["a"]), base.get((x["a"], x["t"]))
                 if not b or not x["c"] or not 1.12 <= x["c"] <= 4:
                     continue
-                k = P["k"][x["t"]]; kk = kf.get(x["t"], k) if x["l"] > b[1] else k
+                k = P["k"][x["t"]]; kk = k_escalon(P, x["t"], x["l"], b[1])
                 casa = p_mas(mu_de_casa(b[0], kk, b[1]), kk, x["l"])
                 if 1 / x["c"] < casa - 0.10:
                     continue
@@ -92,8 +93,14 @@ def cumple(N):
     for a, b in TRAMOS:
         L = [x for x in N if a <= x[0] < b]
         if len(L) >= 100:
-            out.append({"de": a, "a": b, "n": len(L), "dice": round(sum(p for p, _ in L) / len(L), 3), "paso": round(sum(o for _, o in L) / len(L), 3)})
+            out.append({"de": a, "a": b, "n": len(L), "dice": round(sum(x[0] for x in L) / len(L), 3), "paso": round(sum(x[1] for x in L) / len(L), 3)})
     return out
+
+
+def corrige(N, m):
+    """cuantos puntos le suma lo aprendido a lo que antes decia de 70 a 85%, y cuantas de esas entraron"""
+    L = [x for x in N if 0.70 <= x[2] < 0.85 and x[0] != x[2]]
+    return {"m": m, "n": len(L), "antes": round(sum(x[2] for x in L) / len(L), 3), "ahora": round(sum(x[0] for x in L) / len(L), 3), "paso": round(sum(x[1] for x in L) / len(L), 3)} if len(L) >= 100 else None
 
 
 def mide(L):
@@ -137,7 +144,7 @@ def main():
     n = len(q)
     ge = {"dias": n, "g": sum(a and b for _, _, a, b in q), "dice": round(sum(p for p, *_ in q) / n, 3) if n else None, "cuota": round(sum(c for _, c, *_ in q) / n, 2) if n else None,
           "rinde": round(sum((c - 1) if a and b else -1 for _, c, a, b in q) / n, 3) if n else None, "una": sum(a != b for _, _, a, b in q)}
-    out = {"hecho": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "desde": min(G) if G else None, "hasta": max(G) if G else None, "partidos": sum(1 for f in F.values() if f["props"]), "apertura": ap, "geminis": ge, "cumple": cumple(N)}
+    out = {"hecho": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "desde": min(G) if G else None, "hasta": max(G) if G else None, "partidos": sum(1 for f in F.values() if f["props"]), "apertura": ap, "geminis": ge, "cumple": cumple(N), "corrige": corrige(N, P.get("abajo", 1.0))}
     json.dump(out, open(os.path.join(RAIZ, "web", "datos", "temporada.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     print(json.dumps(out, ensure_ascii=False))
 

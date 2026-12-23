@@ -15,7 +15,7 @@ from bajas_es import baja_es, estado_real
 import aperturas as aper
 from lectura import lectura
 from calificar import CAIDO
-from seguimiento import calibra, mu_de_casa, sigue
+from seguimiento import calibra, k_escalon, mu_de_casa, sigue
 import geminis
 import statistics, csv
 
@@ -27,6 +27,8 @@ WE = PAR.get("w_eq", {"ganador": 0.10, "handicap": 0.10, "total": 0.10})      # 
 # Forma del mercado: con que dispersion se pasa de la linea principal de la casa a los otros escalones ("30 o mas").
 # La k del modelo sirve para el modelo; para la casa era muy ancha e inflaba las cuotas altas (decia 28% y pasaba 21-24%).
 # Se ajusto con la primera mitad de la temporada 2026-27 y solo quedaron los tipos que mejoraron en la segunda (22-dic-2026).
+# Eso es arriba de la linea. Abajo la k ancha se quedaba corta (decia 72% y pasaba 75%): esa parte la corrige el entrenamiento cada lunes
+# (entrenar.py, "abajo"). Las dos salen de seguimiento.k_escalon.
 KF = PAR.get("k_forma", {})
 CAL = PAR.get("cal", {})          # correccion de calibracion por tipo de apuesta. Sale del simulador de temporadas (simula.py)
 
@@ -322,7 +324,7 @@ def main():
                                         cu, de = c1, "1xBet"
                             porlado[ld] = ({"partido": ev["id"], "quien": pid, "tipo": x["t"], "lado": ld, "linea": x["l"], "p": round(pp, 3), "cuota": cu, "casaDe": de, "precios": {"DraftKings": cdk, **({"1xBet": p1} if p1 else {})},
                                                "ventaja": round(pp * cu - 1, 3), "casa": round(casa if ld == "mas" else 1 - casa, 3),
-                                               "modelo": round(mod if ld == "mas" else 1 - mod, 3), "minE": round(q["min"], 1),
+                                               "modelo": round(mod if ld == "mas" else 1 - mod, 3), "k": k, "minE": round(q["min"], 1),
                                                "txt": f"{m.nombres.get(pid)}: {'más' if ld == 'mas' else 'menos'} de {x['l']} {NOMBRE[x['t']]}", "mu": round(q["mu"][x["t"]], 1)})
                             candidatos.append(porlado[ld])
                         A = REGLAS["apertura"]
@@ -336,9 +338,8 @@ def main():
                     if x["t"] not in base or not x["c"] or not (1.12 <= x["c"] <= 4.0):
                         continue
                     k = PAR["k"][x["t"]]; b = base[x["t"]]
-                    kf = KF.get(x["t"], k) if x["l"] > b["l"] else k      # solo arriba de la linea: abajo la k ancha es prudente y la angosta inflaba (75% y pasaba 73%)
-                    casa = p_mas(mu_de_casa(b["casa"], kf, b["l"]), kf, x["l"])
-                    casa0 = p_mas(mu_de_casa(b["casa"], k, b["l"]), k, x["l"])      # la cuenta de antes: solo para seguir los picks anotados con ella
+                    ke = round(k_escalon(PAR, x["t"], x["l"], b["l"]), 4)
+                    casa = p_mas(mu_de_casa(b["casa"], ke, b["l"]), ke, x["l"])
                     mod = corrige(x["t"], p_mas(q["mu"][x["t"]], k, x["l"]))
                     p = casa + W_JUG * (mod - casa)
                     raro = (1 / x["c"]) < casa - 0.10       # paga demasiado para lo que deberia: no es creible
@@ -352,7 +353,7 @@ def main():
                                        "v": round(p * x["c"] - 1, 3), "raro": raro, "de": de})
                     if e["n"] >= 10 and q["min"] >= 18 and not duda and not empezo and not raro:
                         candidatos.append({"partido": ev["id"], "quien": pid, "tipo": x["t"], "lado": "llega", "linea": x["l"], "p": round(p, 3), "cuota": x["c"], "casaDe": de, "precios": {"DraftKings": cdk, **({"1xBet": p1} if p1 else {})},
-                                           "ventaja": round(p * x["c"] - 1, 3), "casa": round(casa, 3), "casa0": round(casa0, 3), "modelo": round(mod, 3), "minE": round(q["min"], 1),
+                                           "ventaja": round(p * x["c"] - 1, 3), "casa": round(casa, 3), "k": ke, "modelo": round(mod, 3), "minE": round(q["min"], 1),
                                            "txt": f"{m.nombres.get(pid)}: {int(x['l'])} o más {NOMBRE[x['t']]}", "mu": round(q["mu"][x["t"]], 1)})
                 P["jugadores"].append(J)
         P["jugadores"].sort(key=lambda z: -z["min"])
@@ -435,8 +436,8 @@ def main():
         reg.append({"fecha": fecha, "clase": clase, "sello": ahora, "partido": c["partido"], "juego": rotulo(c)["juego"], "inicio": por_id[c["partido"]]["inicio"],
                     "txt": c["txt"], "quien": c["quien"], "tipo": c["tipo"], "lado": c.get("lado") or c.get("clave"), "linea": c.get("linea"),
                     "cuota": c["cuota"], "casaDe": c.get("casaDe", "DraftKings"), "p": c["p"], "modelo": c["modelo"], "casa": c["casa"], "ventaja": c["ventaja"],
-                    "monto": monto, "estado": "pendiente", "revisada": False, "forma": 2, "minE": c.get("minE"), "mu": c.get("mu"),
-                    **({"dif": c["dif"], "abre": c["abre"], "abreP": c["abreP"]} if clase == "apertura" else {"pata": c["pata"], "juntas": c["juntas"]} if clase == "geminis" else {})})      # forma 2: escalones con k_forma
+                    "monto": monto, "estado": "pendiente", "revisada": False, "forma": 3, **({"k": c["k"]} if c.get("k") else {}), "minE": c.get("minE"), "mu": c.get("mu"),
+                    **({"dif": c["dif"], "abre": c["abre"], "abreP": c["abreP"]} if clase == "apertura" else {"pata": c["pata"], "juntas": c["juntas"]} if clase == "geminis" else {})})      # forma 3: el pick trae la k de su cuenta (la 2 usaba k_forma arriba de la linea y k abajo)
         tiene.add(llave)
     # precio de cierre: mientras el partido no empiece se guarda el ultimo precio visto de cada pick; al empezar queda fijo
     actual = {(c["partido"], c.get("txt0") or c["txt"]): c for c in candidatos}

@@ -25,6 +25,19 @@ def mu_de_casa(p_obj, k, linea):
     return (lo + hi) / 2
 
 
+def k_escalon(PAR, t, n, linea):
+    """Con que dispersion se pasa de la linea de la casa a «n o mas». Arriba de la linea manda k_forma. Abajo, k_casa por «abajo»: el numero que
+    aprende el entrenamiento de cada lunes (1 = la cuenta con la que empezo la pagina; mas grande = la casa sabe mas y los porcentajes altos suben)."""
+    k = PAR["k"][t]
+    return (PAR.get("k_forma") or {}).get(t, k) if n > linea else (PAR.get("k_casa") or PAR["k"]).get(t, k) * PAR.get("abajo", 1.0)
+
+
+def k_anotada(x, linea, k, kf):
+    """La dispersion con la que se anoto este pick. Desde la forma 3 la trae guardada; en los de antes se deduce. Asi, cuando el modelo aprende
+    algo, lo que se compara en un pick viejo es cuanto se movio el mercado y no el cambio de nuestra cuenta."""
+    return x["k"] if x.get("k") else kf if x.get("forma") == 2 and x["linea"] > linea else k
+
+
 def calibra(t, p, cal):
     """la correccion que aprendio el simulador de temporadas (simula.py): si cuando el modelo dice 70% pasa 67%, aqui se arregla"""
     c = cal.get(t)
@@ -47,6 +60,18 @@ def _precio(p, cuota, p_linea):
     return round(max(1.01, 1 / (_dentro(p) * max(1.0, (1 / cuota) / _dentro(p_linea)))), 3)
 
 
+def _su_linea(x, P):
+    """-> (el jugador del pick en la lista de ahora, la linea que tiene hoy la casa para ese tipo). None donde no hay."""
+    j = next((j for j in P.get("jugadores") or [] if j["id"] == x["quien"]), None)
+    return j, next((l for l in (j or {}).get("lineas") or [] if l["t"] == x["tipo"]), None)
+
+
+def casa_escalon(x, b, k_de, kf_de):
+    """Lo que el mercado le da hoy al «n o mas» de este pick. b: la linea que tiene ahora la casa para ese jugador y ese tipo."""
+    kk = k_anotada(x, b["l"], k_de[x["tipo"]], kf_de.get(x["tipo"], k_de[x["tipo"]]))
+    return p_mas(mu_de_casa(b["casa"], kk, b["l"]), kk, x["linea"])
+
+
 def ahora_vale(x, P, k_de, kf_de):
     """x: un pick anotado; P: su partido recien calculado. -> {"p", "precio", "linea", "cuota", "igual"} o None si la casa ya no publica nada de eso.
     p: lo que el mercado le da hoy a ESE pick. precio: lo que pagaria hoy (exacto si la linea es la misma; si no, calculado).
@@ -55,23 +80,21 @@ def ahora_vale(x, P, k_de, kf_de):
     if lin is None:
         return None
     if x.get("quien"):
-        j = next((j for j in P.get("jugadores") or [] if j["id"] == x["quien"]), None)
-        b = next((l for l in (j or {}).get("lineas") or [] if l["t"] == x["tipo"]), None)
+        j, b = _su_linea(x, P)
         if not b or lado not in ("mas", "menos", "llega"):
             return None
-        k = k_de[x["tipo"]]
         if lado == "llega":
+            p = casa_escalon(x, b, k_de, kf_de)
             h = next((h for h in j.get("hitos") or [] if h["t"] == x["tipo"] and h["l"] == lin), None)
             if h and not h.get("raro"):
-                return {"p": h["casa"], "precio": h["c"], "linea": lin, "cuota": h["c"], "igual": True}
-            kk = kf_de.get(x["tipo"], k) if x.get("forma") == 2 and lin > b["l"] else k      # la misma cuenta con la que se anoto
-            p = p_mas(mu_de_casa(b["casa"], kk, b["l"]), kk, lin)
+                return {"p": round(p, 3), "precio": h["c"], "linea": lin, "cuota": h["c"], "igual": True}
             cobra = [(1 / h["c"]) / _dentro(h["casa"]) for h in j.get("hitos") or [] if h["t"] == x["tipo"] and not h.get("raro")]
             m = max(1.0, statistics.median(cobra)) if cobra else 1.06
             return {"p": round(p, 3), "precio": round(max(1.01, 1 / (_dentro(p) * m)), 3), "linea": None, "cuota": None, "igual": False}
         cuota, p_lado = (b["mas"], b["casa"]) if lado == "mas" else (b["menos"], 1 - b["casa"])
         if b["l"] == lin:
             return {"p": round(p_lado, 3), "precio": cuota, "linea": lin, "cuota": cuota, "igual": True}
+        k = x.get("k") or k_de[x["tipo"]]
         q = p_mas(mu_de_casa(b["casa"], k, b["l"]), k, lin)
         p = q if lado == "mas" else 1 - q
         return {"p": round(p, 3), "precio": _precio(p, cuota, p_lado), "linea": b["l"], "cuota": cuota, "igual": False}
@@ -103,7 +126,8 @@ def sigue(x, c, P, ahora, k_de, kf_de, x1visto=None):
         if pr.get("1xBet"):
             x["otra"] = {"casa": "1xBet", "cuota": pr["1xBet"], "visto": x1visto}
         x["precios"] = pr
-        x["cierre"], x["cierreP"], x["cierreVisto"] = pr.get(casa_x, x.get("cierre")), c["casa"] if x.get("forma") == 2 else c.get("casa0", c["casa"]), ahora
+        b = _su_linea(x, P)[1] if x.get("lado") == "llega" and x.get("quien") else None      # los «n o mas» se miden con la cuenta con la que se anotaron
+        x["cierre"], x["cierreP"], x["cierreVisto"] = pr.get(casa_x, x.get("cierre")), round(casa_escalon(x, b, k_de, kf_de), 3) if b else c["casa"], ahora
         return True
     v = ahora_vale(x, P, k_de, kf_de)
     if not v:
