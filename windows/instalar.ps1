@@ -2,10 +2,12 @@
 <#
   Instala (o actualiza) el servidor de BetMind NBA en esta compu con Windows. Se puede volver a correr: no pierde nada.
   1. Revisa Node.js 22 o más nuevo y Git (ya están por la web de fútbol; si faltan, los instala con winget).
-  2. Crea una clave al azar y la guarda solo en esta compu (%LOCALAPPDATA%\BetMindNBA\clave.txt, que solo tu usuario puede leer).
+  2. Crea una clave al azar y la guarda solo en esta compu (D:\BetMind-NBA-datos\clave.txt, que solo tu usuario puede leer). Ahí mismo
+     quedan los celulares y las apuestas: si estaban en C, de una instalación de antes, se mudan.
   3. Deja el servidor arrancando solo cada vez que entras a Windows (tarea programada "BetMind NBA servidor").
   4. Abre su dirección https con Tailscale Funnel en otro puerto (8443). La de fútbol sigue en la suya.
-  5. Da un código de 8 dígitos y su QR para entrar desde el celular sin escribir la clave larga.
+  5. Si quieres, deja que la página arranque también cuando la compu se prende y nadie ha entrado a Windows (pide permiso de administrador).
+  6. Da un código de 8 dígitos y su QR para entrar desde el celular sin escribir la clave larga.
   No toca la web de fútbol: ni su tarea, ni su dirección, ni sus archivos. Tampoco guarda nada en GitHub.
   Uso: doble clic en instalar.cmd
 #>
@@ -14,11 +16,11 @@ param(
   [int]$Puerto = 0,          # 0 = el que ya tenía, o el primero libre desde 8091
   [int]$PuertoHttps = 0,     # 0 = el que ya tenía, o 8443 (si está ocupado, 10000)
   [switch]$SinTunel,         # solo en esta compu, sin dirección pública
-  [switch]$NuevaClave        # cambia la clave (cierra las sesiones abiertas en los celulares)
+  [switch]$NuevaClave,       # cambia la clave (cierra las sesiones abiertas en los celulares)
+  [ValidateSet('s', 'n', '')][string]$Responde = ''      # contesta igual a todas las preguntas (para probar el instalador)
 )
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\comun.ps1"
-$Repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $Yo   = "$env:USERDOMAIN\$env:USERNAME"
 function Instala($id, $nombre) {
   if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { throw "Falta $nombre y no hay winget para instalarlo. Instálalo a mano y vuelve a correr este script." }
@@ -55,9 +57,10 @@ Ok (& git --version)
 if (Test-Path (Join-Path $Repo '.git')) { Ok 'El servidor revisa GitHub cada minuto y medio y baja lo nuevo solo (página, datos y su propio programa).' }
 else { Aviso 'Esta carpeta no es un clon de git: la página y los datos no se actualizarán solos. Usa bajar-e-instalar.cmd.' }
 
-# ---- 2. Clave y carpeta de datos
+# ---- 2. Clave y carpeta de datos (junto al repo, en su mismo disco)
 Paso '2. Clave y datos'
 New-Item -ItemType Directory -Force -Path $Datos | Out-Null
+if (Test-Path (Join-Path $Datos 'mudanza.json')) { Ok 'Tus datos ya están en este disco: se mudaron desde C.' }
 if ((Test-Path $ClaveF) -and -not $NuevaClave) {
   $clave = LeeClave
   Ok 'Ya había una clave: se queda la misma.'
@@ -68,12 +71,13 @@ if ((Test-Path $ClaveF) -and -not $NuevaClave) {
   Set-Content -Path $ClaveF -Value $clave -NoNewline -Encoding ASCII
   Ok 'Clave nueva creada (no se muestra: para entrar desde el celular se usa un código).'
 }
-& icacls $ClaveF /inheritance:r /grant:r "${Yo}:(R,W)" | Out-Null    # solo tu usuario puede leer la clave
+& icacls $ClaveF /inheritance:r /grant:r "${Yo}:(M)" | Out-Null    # solo tu usuario puede leer la clave
 Ok "Datos en $Datos"
 
 # ---- 3. Servidor que arranca solo
 Paso '3. Servidor (arranca solo al entrar a Windows)'
-if (Get-ScheduledTask -TaskName $Tarea -ErrorAction SilentlyContinue) { Stop-ScheduledTask -TaskName $Tarea -ErrorAction SilentlyContinue }
+# por las buenas primero: el que arrancó sin sesión corre en otra sesión de Windows y no siempre se deja detener desde aquí
+if ((Test-Path $ClaveF) -and (Salud "http://127.0.0.1:$($cfg.puerto)")) { Pide-Relevo "http://127.0.0.1:$($cfg.puerto)" }
 & "$PSScriptRoot\parar.ps1" -Callado
 Start-Sleep -Milliseconds 800
 $n = 0; while (-not (PuertoLibre $Puerto) -and $n -lt 9) { $Puerto++; $n++ }     # otro programa usa ese puerto: se toma el siguiente libre
@@ -152,8 +156,22 @@ else {
   else { Aviso 'No se cambió. Lo puedes cambiar en Configuración > Sistema > Inicio/apagado y suspensión.' }
 }
 
-# ---- 6. GitHub: para pedirle la actualización en cuanto termina un partido
-Paso '6. GitHub'
+# ---- 6. Si la compu se reinicia o se va la luz
+Paso '6. Si la compu se reinicia'
+$solo = VuelveSolo
+if ($solo) { Ok 'Cuando Windows se reinicia para actualizarse, vuelve a entrar solo a tu sesión (bloqueada) y todo arranca.' }
+elseif ($solo -eq $false) { Aviso 'Windows no vuelve a entrar solo después de actualizarse. Préndelo en Configuración > Cuentas > Opciones de inicio de sesión > "Usar mi información de inicio de sesión para terminar de configurar...".' }
+if ($SinTunel) { Aviso 'Sin túnel no hace falta arrancar antes de entrar a la sesión.' }
+elseif (Get-ScheduledTask -TaskName $TareaS -ErrorAction SilentlyContinue) { Ok 'La página ya arranca al prender la compu, aunque nadie entre a la sesión.' }
+elseif (Pregunta '¿Que la página arranque también al prender la compu, aunque nadie entre a la sesión? (Windows te va a pedir permiso)') {
+  try {
+    $h = Start-Process -FilePath $ps -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$PSScriptRoot\arranque-sin-sesion.ps1`" -Usuario `"$Yo`"" -Verb RunAs -WindowStyle Hidden -Wait -PassThru
+    if ($h.ExitCode -eq 0) { Ok 'Listo. Mientras nadie entre a la sesión la página se ve igual, pero los datos se actualizan más lento.' } else { Aviso "No se pudo. Todo lo demás quedó igual (el motivo está en $Datos\arranque.log)." }
+  } catch { Aviso 'Windows no dio el permiso: se queda como estaba, arranca cuando entras a tu sesión.' }
+} else { Aviso 'Se queda como estaba: arranca cuando entras a tu sesión de Windows.' }
+
+# ---- 7. GitHub: para pedirle la actualización en cuanto termina un partido
+Paso '7. GitHub'
 $gh = Get-Command gh -ErrorAction SilentlyContinue
 if (-not $gh -and (Test-Path (Join-Path $env:ProgramFiles 'GitHub CLI\gh.exe'))) { $gh = $true }
 if ($gh) { Ok 'Con gh: al terminar cada partido la compu pide sola la actualización, para anotar el resultado al momento.' }

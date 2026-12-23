@@ -2,14 +2,24 @@
 
 Análisis personal de apuestas de la NBA con dinero simulado. Funciona solo: no necesita llaves ni cuentas.
 
-- `motor/actualizar.py` — el único comando. Baja los partidos terminados, califica los picks y calcula los de hoy.
+- `motor/actualizar.py` — el único comando. Baja los partidos terminados, califica los picks (los de un partido aplazado o cancelado se anulan) y calcula los de hoy.
+- `motor/hoy.py` — los partidos del día y sus picks. La del día espera a que abran las líneas de jugadores de todos los partidos (o a 3 horas antes del primero) y cada estrella a las del suyo (o a 90 minutos antes). Al empezar un partido su pronóstico se queda como estaba.
+- `motor/aperturas.py` — desde cuándo está abierta cada línea. Se mira en cada vuelta y, cuando el día va terminando, también la del siguiente día con partidos: así Apertura solo toma líneas que de verdad acaban de abrir.
 - `motor/modelo.py` + `motor/params.json` — el modelo. Aprende de cada partido nuevo al reconstruirse.
-- `motor/entrenar.py` — se reentrena solo cada lunes; un juez (últimos 21 días) decide si los números nuevos se quedan. `motor/examen.py` — lo examina contra las líneas reales.
+- `motor/entrenar.py` — se reentrena solo cada lunes; un juez (últimos 21 días) decide si los números nuevos se quedan. Lo corre el horario de GitHub y, si falla, lo pide la primera actualización que note que falta el de la semana. `motor/examen.py` — lo examina contra las líneas reales.
 - `web/` — la página. Lee `web/datos/*.json`. Vive en la compu (más abajo); la dirección pública de GitHub está cerrada.
 - `.github/workflows/actualizar.yml` — lo corre cada 20 minutos; `entrenar.yml` entrena cada lunes.
 - `.github/workflows/cerrar-pagina.yml` y `cerrada/` — lo que cerró la página pública: deja ahí una página vacía. La actualización solo vuelve a publicar `web/` si existe la variable del repo `PAGINA_PUBLICA` con el valor `si`. El repo sigue siendo público: el código y los datos se pueden leer aquí.
 
 Solo necesita Python 3.12 o más, sin instalar nada: `python -I motor/actualizar.py`
+
+## Subir una actualización
+
+1. Cambiar lo que toque y anotar qué cambió, en palabras de Alex, al principio de `web/novedades.json` (`id` nuevo, `fecha`, `ts` con la hora UTC, `t` título y `txt` en menos de 480 letras).
+2. Subirlo a `main`. En un minuto y medio la compu lo baja sola. Si trae un programa nuevo del servidor lo prueba aparte antes de ponerlo (`node servidor/nba.mjs --ensayo`); si no pasa, sigue el que estaba y se avisa.
+3. Ya puesta, llega un aviso al celular con ese título y ese texto (una vez), y la página abierta se recarga sola.
+
+Los cambios de `web/datos` y `datos` que sube el motor cada 20 minutos no avisan.
 
 ## Lo opcional (secretos del repo, en Settings → Secrets and variables → Actions)
 
@@ -27,13 +37,16 @@ Sin ellos todo sigue funcionando; solo se apaga esa parte.
 La página vive en una compu con Windows, con dirección privada y clave, igual que la web de fútbol pero aparte de ella (otro puerto, otra tarea, otra carpeta de datos: ninguna puede tumbar a la otra). El motor sigue en GitHub.
 
 - **Instalar**: doble clic en `windows\bajar-e-instalar.cmd` (baja el repo a `D:\BetMind-NBA` y corre el instalador) o, con el repo ya en la compu, en `windows\instalar.cmd`. Se puede repetir: no pierde nada. Pide Node 22, Git y Tailscale (los instala con winget si faltan).
-- **Qué deja**: la tarea programada «BetMind NBA servidor» (arranca al entrar a Windows y se vuelve a levantar si se cae), el servidor en `127.0.0.1:8091` y su dirección https con Tailscale Funnel en el puerto 8443. La clave y los datos quedan en `%LOCALAPPDATA%\BetMindNBA`, fuera del repo.
+- **Qué deja**: la tarea programada «BetMind NBA servidor» (arranca al entrar a Windows y se vuelve a levantar si se cae, bajando antes lo último de GitHub), el servidor en `127.0.0.1:8091` y su dirección https con Tailscale Funnel en el puerto 8443. La clave, los celulares y las apuestas quedan junto al repo, en su mismo disco (`D:\BetMind-NBA-datos`), fuera de git. Si estaban en C, de una instalación de antes, se mudan solos (`servidor/mudanza.mjs`).
+- **Sin entrar a Windows** (opcional, el instalador lo pregunta y Windows pide permiso): otra tarea, «BetMind NBA servidor sin sesion», arranca al prender la compu y Tailscale se queda conectado desde el arranque. En cuanto alguien entra, el servidor de la sesión toma su lugar.
 - **Entrar desde el celular**: el instalador (y `windows\codigo.cmd`) abren una página con un código QR y un código de 8 dígitos: 15 minutos, un solo uso. La clave larga no hace falta escribirla nunca.
 - **Qué hace** `servidor/nba.mjs` (Node, sin dependencias):
   - sirve `web/` solo con sesión; revisa GitHub cada minuto y medio y baja lo nuevo con `git pull --ff-only`; si llega un programa nuevo del servidor, se reinicia solo;
   - avisos con un toque (Historial → Avisos), sin secretos en GitHub: guarda los celulares en la compu y les manda lo que `motor/avisos.py` deja en `datos/avisos/cola.json` (cada aviso una sola vez y solo mientras sirve);
   - en vivo: con un partido con picks en juego mira ESPN cada 30 s, avisa en cuanto un pick ya entró o ya no puede entrar, y al terminar el partido le pide a GitHub la actualización (`gh workflow run`) para que el resultado se anote al momento;
-  - guarda las apuestas de “La tomé” para que salgan igual en todos los celulares.
+  - guarda las apuestas de “La tomé” para que salgan igual en todos los celulares;
+  - avisa cada actualización que se sube (lo primero de `web/novedades.json`) cuando ya está puesta;
+  - mide cada 3 horas los minutos de GitHub que van en el mes (`servidor/gasto.mjs`, con la sesión de `gh` de la compu): los repos privados gastan de los 2,000 del plan gratis, los públicos no. Sale en Historial y se queda en la compu.
 - `servidor/almacen.mjs` guarda los archivos de la compu; `servidor/qr.mjs` dibuja el código QR.
 - **Otros**: `windows\estado.cmd` (cómo va), `windows\parar.ps1`, `windows\desinstalar.ps1` (cierra solo su puerto de Funnel; no usa `tailscale funnel reset`, que cerraría también la de fútbol).
 - El servidor nunca calcula picks ni toca el registro, y no escribe nada en el repo. Con la compu apagada no hay página ni avisos; los picks y los resultados se siguen calculando y anotando en GitHub, y aparecen al prenderla.

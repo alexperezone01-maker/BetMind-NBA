@@ -1,6 +1,6 @@
 """Las bajas, en espanol. ESPN las escribe en ingles; aqui se saca la parte del cuerpo y que tan seguro es que juegue.
 Solo traduce lo que reconoce: si no reconoce nada, se queda con el estado ("Fuera" o "En duda") y la nota original aparte."""
-import re
+import datetime as dt, re
 
 PARTES = [("lower back", "espalda baja"), ("hip flexor", "flexor de la cadera"), ("achilles", "tendón de Aquiles"), ("hamstring", "isquiotibial"),
           ("quadriceps", "cuádriceps"), ("quad", "cuádriceps"), ("adductor", "aductor"), ("abductor", "abductor"), ("groin", "ingle"), ("oblique", "oblicuo"),
@@ -21,6 +21,21 @@ def _parte(txt):
         if re.search(r"\b" + re.escape(en) + r"s?\b", t):
             return es
     return None
+
+
+DIAS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+
+
+def estado_real(estado, nota, fecha):
+    """ESPN a veces deja a un jugador en "Out" cuando la nota ya dice que esta en duda para el partido de ese dia: ahi cuenta la nota.
+    Si la nota habla de otro dia, o dice que no juega, manda el estado. fecha = el dia que se esta calculando (AAAA-MM-DD)."""
+    n = (nota or "").lower()
+    if estado != "Out" or not re.search(r"\bquestionable\b|\bprobable\b|game-time decision|expected to play|will play|is available|will be available|cleared to play", n):
+        return estado
+    if re.search(r"\bdoubtful\b|won't|will not|not expected|isn't expected|ruled out|at least|of the season|season-ending|indefinitely", n):
+        return estado
+    dias = [d for d in DIAS if d in n]
+    return estado if dias and DIAS[dt.date.fromisoformat(fecha).weekday()] not in dias else "Day-To-Day"
 
 
 def baja_es(estado, nota, detalles=None):

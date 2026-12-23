@@ -1,7 +1,7 @@
 name: Entrenar el modelo
 on:
   schedule:
-    - cron: "33 9 * * 1"   # lunes 3:33 a.m. hora del centro de Mexico
+    - cron: "33 9 * * 1"   # lunes 3:33 a.m. hora del centro de Mexico. Si no corre, lo pide la actualizacion una hora despues
   workflow_dispatch:
 permissions:
   contents: write
@@ -17,11 +17,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Falta el de esta semana (si ya se pidio por otro lado, el horario no lo repite)
+        id: toca
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ -z "$(python -I motor/entrenar.py --toca --ya)" ]; then echo "si=no" >> "$GITHUB_OUTPUT"; else echo "si=si" >> "$GITHUB_OUTPUT"; fi
       - name: Entrenar con juez
+        if: ${{ steps.toca.outputs.si == 'si' }}
         run: python -I motor/entrenar.py
       - name: Simular todas las temporadas (jugadores)
+        if: ${{ steps.toca.outputs.si == 'si' }}
         run: python -I motor/simula.py
       - name: Simular con dinero (partidos)
+        if: ${{ steps.toca.outputs.si == 'si' }}
         run: python -I motor/apuestas_sim.py
       - name: Guardar
         run: |

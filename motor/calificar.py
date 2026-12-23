@@ -1,12 +1,52 @@
-"""Califica los picks pendientes con los resultados ya descargados. No cambia cuota ni texto: solo el estado."""
-import json, os, sys, glob
+"""Califica los picks pendientes con los resultados ya descargados. No cambia cuota ni texto: solo el estado.
+Si el partido se aplaza, se cancela o cambia de dia, sus picks se anulan, como hace la casa."""
+import datetime as dt, json, os, sys, glob
 sys.path.insert(0, os.path.dirname(__file__))
 from modelo import valor
 
 RAIZ = os.path.join(os.path.dirname(__file__), "..")
+CAIDO = ("STATUS_POSTPONED", "STATUS_CANCELED", "STATUS_CANCELLED", "STATUS_ABANDONED", "STATUS_FORFEIT")      # ese dia ya no se juega
 
 
-def calificar():
+def _hora(s):
+    return dt.datetime.strptime(s[:16], "%Y-%m-%dT%H:%M")
+
+
+def otro_dia(a, b):
+    """el partido termino jugandose en otra fecha que la del pick"""
+    return abs((_hora(a) - _hora(b)).total_seconds()) > 12 * 3600
+
+
+def anula(x, motivo):
+    x.update(estado="nula", real=None, motivo=motivo, revisada=True)
+
+
+def caidos(reg, pedir, base, ahora=None):
+    """anula los picks pendientes de partidos que ese dia ya no se juegan -> cuantos"""
+    n, ahora = 0, ahora or dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
+    for f in sorted({x["fecha"] for x in reg if x["estado"] == "pendiente"}):
+        try:
+            evs = {e["id"]: e for e in pedir(f"{base}/scoreboard?dates={f.replace('-', '')}&limit=50").get("events", [])}
+        except Exception:
+            continue                                  # sin respuesta no se anula nada
+        for i in sorted({x["partido"] for x in reg if x["estado"] == "pendiente" and x["fecha"] == f}):
+            suyos = [x for x in reg if x["partido"] == i and x["fecha"] == f and x["estado"] == "pendiente"]
+            cae = i in evs and evs[i]["status"]["type"].get("name") in CAIDO
+            if i in evs and not cae:
+                cae = otro_dia(evs[i]["date"], suyos[0]["inicio"])
+            elif i not in evs and ahora > _hora(suyos[0]["inicio"]) + dt.timedelta(hours=6):      # ya no sale en su dia: se pregunta por el
+                try:
+                    c = pedir(f"{base}/summary?event={i}")["header"]["competitions"][0]
+                    cae = c["status"]["type"].get("name") in CAIDO or otro_dia(c["date"], suyos[0]["inicio"])
+                except Exception:
+                    cae = False
+            if cae:
+                for x in suyos:
+                    anula(x, "aplazado"); n += 1
+    return n
+
+
+def calificar(pedir=None, base=None):
     ruta = os.path.join(RAIZ, "web", "datos", "picks.json")
     if not os.path.exists(ruta):
         return 0
@@ -23,6 +63,9 @@ def calificar():
     for x in reg:
         j = J.get(x["partido"])
         if x["estado"] != "pendiente" or not j:
+            continue
+        if otro_dia(j["fecha"], x["inicio"]):          # se jugo, pero otro dia
+            anula(x, "aplazado"); n += 1
             continue
         lado, lin = x.get("lado"), x.get("linea")
         if x.get("quien"):
@@ -44,6 +87,8 @@ def calificar():
             x["estado"] = "nula" if d is None or d == 0 else "gano" if d > 0 else "perdio"
         x["revisada"] = True
         n += 1
+    if pedir:
+        n += caidos(reg, pedir, base)
     json.dump(reg, open(ruta, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     return n
 

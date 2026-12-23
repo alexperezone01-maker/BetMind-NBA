@@ -5,12 +5,17 @@
 //   · En vivo: mientras un partido con picks está en juego mira ESPN cada 30 s. Avisa en cuanto un pick ya entró o ya no puede
 //     entrar, y al terminar el partido le pide a GitHub que actualice ya, para que el resultado quede anotado al momento.
 //   · «La tomé»: las apuestas que Alex marca se guardan aquí, para que salgan igual en todos sus celulares.
-//   · No calcula picks ni toca el registro: eso sigue en GitHub. Si la compu se apaga, la página de GitHub sigue de respaldo.
+//   · Cada actualización que sube quien cuida la página se avisa al celular (lo primero de web/novedades.json), ya puesta.
+//   · Una versión nueva del servidor se prueba aparte antes de ponerla («--ensayo»). Si no pasa, sigue la que está y se avisa.
+//   · Mide cuántos minutos de GitHub van en el mes (gasto.mjs).
+//   · No calcula picks ni toca el registro: eso sigue en GitHub. Con la compu apagada no hay página; los picks se siguen anotando allá.
 // Sin dependencias: Node 22. La clave, las llaves de los avisos, los celulares y las apuestas viven en la carpeta de datos de la
 // compu (NBA_DATOS), nunca en el repo, que es público. Nada de eso se imprime: un celular se nombra solo por su huella.
 // Uso: NBA_CLAVE=... NBA_DATOS=... node servidor/nba.mjs      (lo arranca windows/mantener-nba.ps1)
+//      node servidor/nba.mjs --ensayo                         (lo corre el servidor que ya está para probar esta versión: no quitarlo nunca)
 import http from 'node:http';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import zlib from 'node:zlib';
@@ -19,6 +24,8 @@ import { fileURLToPath } from 'node:url';
 import { archivo } from './almacen.mjs';
 import { svg as qrSvg } from './qr.mjs';
 import { manda as mandaPush, huella, SERVICIOS } from '../motor/avisos_envia.mjs';
+import { carpetaDatos, borraVieja } from './mudanza.mjs';
+import { mide, nivel } from './gasto.mjs';
 
 export const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/';
 const b64u = b => Buffer.from(b).toString('base64url'), de = s => Buffer.from(String(s || ''), 'base64url');
@@ -63,8 +70,8 @@ export function decidido(x, j) {
   return null;
 }
 export function avisoVivo(x, j, cuando, entro) {
-  const pide = x.lado === 'llega' ? `${num(x.linea)} o más` : `${x.lado === 'mas' ? 'más' : 'menos'} de ${num(x.linea)}`;
-  return { t: (entro ? '✅ Ya entró ' : '❌ Ya no entra ') + ROT[x.clase], c: `${String(x.txt).split(':')[0]} lleva ${val(j, x.tipo)} ${NOM[x.tipo] || x.tipo} (pedía ${pide})${cuando ? ' · ' + cuando : ''}.\nEl resultado oficial se anota al terminar el partido.`,
+  const pide = x.lado === 'llega' ? `pedía ${num(x.linea)} o más` : x.lado === 'mas' ? `pedía más de ${num(x.linea)}` : `pedía menos de ${num(x.linea)}: fallaba con ${Math.floor(+x.linea) + 1}`;
+  return { t: (entro ? '✅ Ya entró ' : '❌ Ya no entra ') + ROT[x.clase], c: `${String(x.txt).split(':')[0]} lleva ${val(j, x.tipo)} ${NOM[x.tipo] || x.tipo} (${pide})${cuando ? ' · ' + cuando : ''}.\nEl resultado oficial se anota al terminar el partido.`,
     tag: 'vivo-' + corto(clavePick(x)), url: './#vivo', urgente: true, ttl: 3600 };
 }
 
@@ -102,6 +109,7 @@ export function crea(op = {}) {
   const espn = op.espn || (async ruta => (await fetch(ESPN + ruta, { cache: 'no-store', signal: AbortSignal.timeout(12000) })).json());
   const git = op.git === undefined ? (args => corre('git', args, RAIZ)) : op.git;  // null = sin git: no baja del repo
   const gh = op.gh === undefined ? null : op.gh;                                    // función que le pide a GitHub actualizar, o null
+  const ghApi = op.ghApi || null;                                                  // función que lee algo de GitHub (para medir los minutos), o null
   const ARRANQUE = ahora();
 
   // ---- lo que vive en la compu
@@ -109,6 +117,7 @@ export function crea(op = {}) {
     vacio: () => { const j = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' }).privateKey.export({ format: 'jwk' }); return { q: b64u(Buffer.concat([Buffer.from([4]), de(j.x), de(j.y)])), d: j.d, creado: iso(), subs: [] }; } });
   const nuevo = !fs.existsSync(path.join(DATOS, 'estado.json')) && !fs.existsSync(path.join(DATOS, 'estado.json.tmp'));
   const EST = archivo(path.join(DATOS, 'estado.json'), { vacio: () => ({ enviados: {}, vivo: {}, finales: {} }) });
+  const GASTO = archivo(path.join(DATOS, 'gasto.json'));
   const MIAS = archivo(path.join(DATOS, 'mias.json'), { privado: true, vacio: () => ({ mias: {} }), valido: d => !!d && !!d.mias && typeof d.mias === 'object' });
   const E = () => { const e = EST.lee(); e.enviados ||= {}; e.vivo ||= {}; e.finales ||= {}; return e; };
   function guardaEstado() {
@@ -174,6 +183,15 @@ details{margin-top:16px;font-size:14px;color:#9ba7bb}summary{cursor:pointer;padd
 <details><summary>Entrar con la clave larga</summary><input type="password" name="clave" autocomplete="current-password" aria-label="Clave larga"></details>
 <button>Entrar</button><small>Para un código nuevo: en tu compu, doble clic en «codigo» dentro de la carpeta windows de BetMind NBA. Dinero simulado; solo mayores de 18.</small></form></body></html>`;
 
+  // la versión de la página: cambia si cambia index.html o app.js. Una página abierta compara la suya con esta y se recarga sola
+  let VP = { k: '', v: '' };
+  function verPagina() {
+    try {
+      const L = ['index.html', 'app.js'].map(f => path.join(WEB, f)), k = L.map(f => { const s = fs.statSync(f); return s.mtimeMs + '-' + s.size; }).join('|');
+      if (k !== VP.k) { const h = crypto.createHash('sha256'); for (const f of L) h.update(fs.readFileSync(f)); VP = { k, v: h.digest('hex').slice(0, 12) }; }
+    } catch { }
+    return VP.v;
+  }
   // ---- la página: los archivos de web/ tal cual. Solo viajan si cambiaron (ETag)
   function estatico(req, res, p) {
     const no = () => json(req, res, 404, { error: 'No existe' });
@@ -184,11 +202,11 @@ details{margin-top:16px;font-size:14px;color:#9ba7bb}summary{cursor:pointer;padd
     if (!tipo || !f.startsWith(WEB + path.sep)) return no();
     let st; try { st = fs.statSync(f); } catch { return no(); }
     if (!st.isFile()) return no();
-    const etag = `"${Math.round(st.mtimeMs).toString(36)}-${st.size.toString(36)}"`;
+    const etag = `"${Math.round(st.mtimeMs).toString(36)}-${st.size.toString(36)}${rel === '/index.html' ? '-' + verPagina() : ''}"`;
     if (String(req.headers['if-none-match'] || '').split(',').some(x => x.trim() === etag)) { res.writeHead(304, { ...SEG, etag, 'cache-control': 'private, no-cache' }); return res.end(); }
     let b; try { b = fs.readFileSync(f); } catch { return no(); }
     // la página sabe que la sirve la compu por esta marca (en la copia de GitHub no está): así prende los avisos con un toque y guarda aquí las apuestas
-    if (rel === '/index.html') b = Buffer.from(b.toString('utf8').replace('<body', '<body data-compu="1"'));
+    if (rel === '/index.html') b = Buffer.from(b.toString('utf8').replace('<body', `<body data-compu="1" data-v="${verPagina()}"`));
     manda(req, res, 200, b, tipo, { etag, 'cache-control': 'private, no-cache' });
   }
 
@@ -242,10 +260,49 @@ details{margin-top:16px;font-size:14px;color:#9ba7bb}summary{cursor:pointer;padd
     return n;
   }
 
+  // ---- cada actualización se avisa una vez, cuando ya está puesta. Los datos de cada 20 minutos no cuentan: solo lo que se anota en web/novedades.json
+  async function revisaNovedad({ sinMandar = false } = {}) {
+    let N; try { N = JSON.parse(fs.readFileSync(path.join(WEB, 'novedades.json'), 'utf8')); } catch { return 0; }
+    const e = E(), t = Array.isArray(N) && N[0]; if (!t || !t.id || e.novedad === t.id) return 0;
+    const van = N.findIndex(n => n && n.id === e.novedad), otras = van > 1 ? van - 1 : 0;
+    e.novedad = t.id; guardaEstado();                                 // se anota antes de mandar: un fallo a medias no la repite
+    if (sinMandar || !P.lee().subs.length || !(ahora() - Date.parse(t.ts || t.fecha + 'T12:00:00Z') < 3 * 864e5)) return 0;
+    const x = String(t.txt || ''), c = x.length > 480 ? x.slice(0, 480).replace(/\s+\S*$/, '') + '…' : x;
+    await avisa({ t: 'Actualización · ' + t.t, c: c + (otras ? `\nY ${otras === 1 ? 'otra actualización' : otras + ' actualizaciones'} de antes: están en Historial.` : ''), tag: 'novedad-' + t.id, url: './#mejor', urgente: false, ttl: 86400, callado: callado() });
+    return 1;
+  }
+
+  // ---- los minutos de GitHub del mes: se miden cada 3 horas y se quedan aquí
+  const GH = { ocupado: false, error: '' };
+  async function revisaGasto() {
+    if (!ghApi || GH.ocupado) return null; GH.ocupado = true;
+    try {
+      const g = await mide({ api: ghApi, ahora: ahora(), viejo: GASTO.lee() }); GASTO.pon(g); GH.error = '';
+      const e = E(), nv = nivel(g);
+      if (nv > ((e.gasto && e.gasto.mes === g.mes && e.gasto.nivel) || 0)) {
+        e.gasto = { mes: g.mes, nivel: nv }; guardaEstado();
+        const f = t => new Date(Date.parse(t) - 6 * 36e5), dm = t => `${f(t).getUTCDate()} de ${['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][f(t).getUTCMonth()]}`;
+        if (P.lee().subs.length) await avisa({ t: `GitHub: van unos ${g.usados.toLocaleString('en-US')} de ${g.tope.toLocaleString('en-US')} minutos`, c: (g.usados >= g.tope ? 'Ya se acabaron los de este mes: las actualizaciones de tus repos privados se detienen hasta el día 1.' : g.acaba ? `Al ritmo de los últimos 3 días se acaban el ${dm(g.acaba)}.` : 'Queda menos del 10% del mes.') + ` Lo que más gasta: ${g.repos[0].n}. BetMind NBA no gasta: su código es público.`, tag: 'gasto-' + g.mes + '-' + nv, url: './#historial', urgente: false, ttl: 86400, callado: callado() });
+      }
+      return g;
+    } catch (x) { GH.error = String((x && x.message) || 'error').slice(0, 100); di('no se pudieron medir los minutos de GitHub:', GH.error); return null; }
+    finally { GH.ocupado = false; }
+  }
+  const gasto = () => { const { det, ...g } = GASTO.lee(); return ghApi ? { ...(g.mes ? g : {}), error: GH.error || null } : null; };      // el detalle por día se queda en el archivo
+
   // ---- la copia del repo: se pregunta a GitHub si hay algo nuevo y solo entonces se baja
-  const G = { rev: '', visto: 0, bajo: 0, error: '', programa: '' };
+  const G = { rev: '', visto: 0, bajo: 0, error: '', programa: '', malo: '', maloPor: '' };
   const programa = async () => { const r = await git(['rev-parse', 'HEAD:servidor', 'HEAD:motor/avisos_envia.mjs']); return r.ok ? r.out : ''; };
-  let bajando = false, alBajar = op.alReiniciar || (() => {});
+  let bajando = false, seVa = false, alBajar = op.alReiniciar || (() => {});
+  // la versión nueva del servidor se prueba aparte (otro proceso, datos de mentira, otro puerto) antes de ponerla: si trae una falla, sigue esta
+  const ensaya = op.ensaya || (() => new Promise(ok => {
+    const d = fs.mkdtempSync(path.join(os.tmpdir(), 'bmnba-ensayo-'));
+    execFile(process.execPath, [path.join(RAIZ, 'servidor', 'nba.mjs'), '--ensayo'], { cwd: RAIZ, timeout: 60000, killSignal: 'SIGKILL', windowsHide: true, env: { ...process.env, NBA_DATOS: d, NBA_CLAVE: crypto.randomBytes(24).toString('base64url'), NBA_PUERTO: '0', NBA_GIT: '0', NBA_GH: '' } }, (e, o, er) => {
+      try { fs.rmSync(d, { recursive: true, force: true }); } catch { }
+      const paso = !e && /ensayo: todo bien/.test(String(o));        // tiene que decirlo: si se corta o sale por otro lado, no cuenta
+      ok({ ok: paso, error: !paso ? String(er || '').trim().split('\n').filter(l => /error|falló/i.test(l)).pop() || (e && e.killed ? 'no contestó en un minuto' : 'terminó sin decir que está bien' + (e ? ' (código ' + e.code + ')' : '')) : '' });
+    });
+  }));
   async function baja() {
     if (!git || bajando) return false; bajando = true;
     try {
@@ -259,7 +316,16 @@ details{margin-top:16px;font-size:14px;color:#9ba7bb}summary{cursor:pointer;padd
       G.bajo = ahora(); G.rev = sha.slice(0, 7);
       await revisaCola();
       const h = await programa();
-      if (G.programa && h && h !== G.programa) { di('llegó un programa nuevo del servidor: me reinicio'); alBajar(); }
+      if (G.programa && h && h !== G.programa && h !== G.malo) {
+        di('llegó un programa nuevo del servidor: lo pruebo antes de ponerlo');
+        const r = await ensaya();
+        if (r.ok) { di('pasó la prueba: me reinicio con él'); seVa = true; alBajar(); return true; }      // la novedad la avisa él, ya puesto
+        G.malo = h; G.maloPor = String(r.error || '').slice(0, 160); di('no pasó la prueba, sigo con el que ya estaba:', G.maloPor);
+        if (P.lee().subs.length) await avisa({ t: 'Una actualización no se puso', c: 'La versión nueva del servidor falló su prueba en tu compu, así que sigue la de antes y la página no se cae.\nDile a quien cuida la página que lo arregle: al subir el arreglo, tu compu lo toma sola.', tag: 'mala-' + h.slice(0, 12), url: './#historial/avisos', urgente: false, ttl: 86400, callado: callado() });
+        return true;
+      }
+      if (h && h === G.programa) G.malo = G.maloPor = '';
+      if (!G.malo) await revisaNovedad();
       return true;
     } finally { bajando = false; }
   }
@@ -311,14 +377,20 @@ details{margin-top:16px;font-size:14px;color:#9ba7bb}summary{cursor:pointer;padd
     finally { ocupadoVivo = false; }
   }
 
-  const estado = () => ({ servidor: 'betmind-nba', v: 1, desde: iso(ARRANQUE), push: { llave: P.lee().q, celulares: resumen(), falla: P.falla() },
-    repo: { rev: G.rev, visto: G.visto ? iso(G.visto) : null, bajo: G.bajo ? iso(G.bajo) : null, error: G.error || null, baja: !!git },
+  const estado = () => ({ servidor: 'betmind-nba', v: 2, desde: iso(ARRANQUE), pagina: verPagina(), sinSesion: !!op.sinSesion, push: { llave: P.lee().q, celulares: resumen(), falla: P.falla() }, apuestas: { falla: MIAS.falla() },
+    repo: { rev: G.rev, visto: G.visto ? iso(G.visto) : null, bajo: G.bajo ? iso(G.bajo) : null, error: G.error || null, baja: !!git, mala: G.malo ? G.maloPor || 'falló su prueba' : null },
     vivo: { partidos: V.partidos, visto: V.visto ? iso(V.visto) : null, error: V.error || null, github: !!gh } });
 
   // ---- lo que pide la página
   let ultPrueba = 0;
   async function api(req, res, yo, seg, M) {
     if (seg[0] === 'yo' && seg.length === 1 && M === 'GET') return json(req, res, 200, estado());
+    if (seg[0] === 'gasto' && seg.length === 1 && M === 'GET') return json(req, res, 200, gasto() || {});
+    // al entrar a Windows, el servidor de la sesión le pide su lugar al que arrancó sin sesión (ese no puede pedirle actualizaciones a GitHub)
+    if (seg[0] === 'relevo' && seg.length === 1 && M === 'POST') {
+      if (yo !== 'compu') return json(req, res, 403, { error: 'Solo desde la compu, con la clave' });
+      json(req, res, 200, { ok: true }); di('entró el servidor de la sesión: le dejo el lugar'); return (op.alRelevo || (() => { }))();
+    }
     if (seg[0] === 'codigo' && seg.length === 1 && M === 'POST') {
       if (yo !== 'compu') return json(req, res, 403, { error: 'Solo desde la compu, con la clave' });
       // con la dirección pública (la manda el script de la compu) se arma el enlace que abre el celular y su código QR, para no escribir nada
@@ -391,12 +463,12 @@ details{margin-top:16px;font-size:14px;color:#9ba7bb}summary{cursor:pointer;padd
   srv.requestTimeout = 30000; srv.headersTimeout = 15000;
   const relojes = [];
   return {
-    srv, atiende, estado, avisa, revisaCola, baja, vivo, dispara, nuevoCodigo, guardaEstado, datos: DATOS,
+    srv, atiende, estado, avisa, revisaCola, revisaNovedad, revisaGasto, baja, vivo, dispara, nuevoCodigo, guardaEstado, datos: DATOS,
     async arranca() {
       fs.mkdirSync(DATOS, { recursive: true });
       P.lee(); if (!fs.existsSync(P.ruta)) P.guarda();
       // recién instalado: lo que ya estaba en la cola no se manda (son avisos de antes de que hubiera celulares)
-      if (nuevo) { await revisaCola({ sinMandar: true }); guardaEstado(); }
+      if (nuevo) { await revisaCola({ sinMandar: true }); await revisaNovedad({ sinMandar: true }); guardaEstado(); }
       if (git) G.programa = await programa();
       await new Promise((ok, mal) => { srv.once('error', mal); srv.listen(PUERTO, HOST, ok); });
       if (op.sinRelojes) return this;
@@ -404,27 +476,47 @@ details{margin-top:16px;font-size:14px;color:#9ba7bb}summary{cursor:pointer;padd
       // el repo: cada 90 s; cada 30 s en los minutos después de pedirle una actualización a GitHub
       let ult = 0; cada(30000, async () => { if (ahora() - ult >= (ahora() < pronto ? 30000 : 90000) - 500) { ult = ahora(); await baja(); } });
       cada(30000, async () => { await vivo(); });
-      baja().then(() => revisaCola()).catch(() => { });
+      baja().then(async () => { if (seVa) return; await revisaCola(); if (!G.malo) await revisaNovedad(); }).catch(() => { });
+      cada(3 * 3600e3, revisaGasto); relojes.push(setTimeout(() => revisaGasto().catch(() => { }), op.gastoEn ?? 60000));
+      cada(864e5, async () => borraVieja(DATOS, { ahora, di })); borraVieja(DATOS, { ahora, di });
       return this;
     },
-    para() { for (const r of relojes) clearInterval(r); return new Promise(ok => { srv.close(() => ok()); srv.closeAllConnections && srv.closeAllConnections(); }); },
+    para() { for (const r of relojes) { clearInterval(r); clearTimeout(r); } return new Promise(ok => { srv.close(() => ok()); srv.closeAllConnections && srv.closeAllConnections(); }); },
   };
 }
 
 // ---- arranque de verdad
 // (en Windows la letra de la unidad puede venir en mayúscula o minúscula y la carpeta puede ser un enlace: se comparan las rutas ya resueltas)
 const principal = (() => { try { const a = fs.realpathSync(fileURLToPath(import.meta.url)), b = fs.realpathSync(process.argv[1]); return process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b; } catch { return false; } })();
-if (principal) {
+// el ensayo: esta versión arranca aparte, con datos de mentira y en un puerto libre, y se le pide lo esencial. Sale con 0 si todo contesta bien
+if (principal && process.argv.includes('--ensayo')) {
+  try {
+    const clave = process.env.NBA_CLAVE, s = await crea({ raiz: path.resolve(import.meta.dirname, '..'), datos: process.env.NBA_DATOS, clave, puerto: 0, git: null, gh: null, sinRelojes: true, di: () => { } }).arranca();
+    const b = 'http://127.0.0.1:' + s.srv.address().port, yo = { authorization: 'Bearer ' + clave };
+    const va = async (ruta, cab, bien) => { const r = await fetch(b + ruta, { headers: cab, redirect: 'manual', signal: AbortSignal.timeout(10000) }), t = await r.text(); let ok = false; try { ok = bien(r.status, t); } catch { } if (!ok) throw new Error(`falló ${ruta} (${r.status})`); };
+    await va('/api/salud', {}, (c, t) => c === 200 && JSON.parse(t).servidor === 'betmind-nba');
+    await va('/', {}, c => c === 303);
+    await va('/entrar', {}, (c, t) => c === 200 && t.includes('<form'));
+    await va('/', yo, (c, t) => c === 200 && t.includes('data-compu="1"'));
+    await va('/app.js', yo, (c, t) => c === 200 && t.length > 1000);
+    await va('/datos/hoy.json', yo, (c, t) => c === 200 && !!JSON.parse(t).generado);
+    await va('/api/yo', yo, (c, t) => c === 200 && JSON.parse(t).servidor === 'betmind-nba');
+    await s.para(); console.log('ensayo: todo bien'); process.exit(0);
+  } catch (e) { console.error('ensayo falló:', String((e && e.message) || e).slice(0, 200)); process.exit(3); }
+} else if (principal) {
   const env = process.env, raiz = path.resolve(import.meta.dirname, '..');
   const ghExe = env.NBA_GH || '', repoGh = env.NBA_REPO || 'alexperezone01-maker/BetMind-NBA';
+  const di = (...a) => console.log(new Date().toISOString(), ...a);
   let s;
   try {
-    s = crea({ raiz, datos: env.NBA_DATOS, clave: env.NBA_CLAVE, puerto: +env.NBA_PUERTO || 8091, host: env.NBA_HOST || '127.0.0.1', https: env.NBA_HTTPS === '1',
+    s = crea({ raiz, datos: carpetaDatos(env.NBA_DATOS, raiz, { di }), clave: env.NBA_CLAVE, puerto: +env.NBA_PUERTO || 8091, host: env.NBA_HOST || '127.0.0.1', https: env.NBA_HTTPS === '1', sinSesion: env.NBA_SIN_SESION === '1',
       git: env.NBA_GIT === '0' ? null : undefined,
       gh: ghExe && /^[\w.-]+\/[\w.-]+$/.test(repoGh) ? () => corre(ghExe, ['workflow', 'run', 'actualizar.yml', '-R', repoGh], raiz, 60000) : null,
-      alReiniciar: () => setTimeout(() => s.para().then(() => process.exit(0)), 800) });
+      ghApi: ghExe ? async (ruta, jq) => { const r = await corre(ghExe, ['api', ruta, '--jq', jq], raiz, 60000); if (!r.ok) throw new Error(r.err || 'gh no contestó'); return JSON.parse(r.out); } : null,
+      alReiniciar: () => setTimeout(() => s.para().then(() => process.exit(0)), 800),
+      alRelevo: () => setTimeout(() => s.para().then(() => process.exit(7)), 300) });
   } catch (e) { console.error(String(e.message)); process.exit(1); }
-  s.arranca().then(() => console.log(new Date().toISOString(), `BetMind NBA en http://${env.NBA_HOST || '127.0.0.1'}:${+env.NBA_PUERTO || 8091} · datos en ${s.datos}`))
+  s.arranca().then(() => console.log(new Date().toISOString(), `BetMind NBA en http://${env.NBA_HOST || '127.0.0.1'}:${+env.NBA_PUERTO || 8091} · datos en ${s.datos}${env.NBA_SIN_SESION === '1' ? ' · sin sesión de Windows' : ''}`))
     .catch(e => { console.error(new Date().toISOString(), 'no pudo arrancar:', String(e.code || e.message)); process.exit(1); });
   const fin = () => s.para().then(() => process.exit(0));
   process.on('SIGINT', fin); process.on('SIGTERM', fin);

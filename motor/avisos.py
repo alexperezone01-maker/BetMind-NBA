@@ -82,6 +82,23 @@ def hora(s):
     return f"{d.hour % 12 or 12}:{d.minute:02d} {'a.m.' if d.hour < 12 else 'p.m.'}"
 
 
+def alas(s):
+    h = hora(s)
+    return ("a la " if h.startswith("1:") else "a las ") + h
+
+
+def donde(x):
+    """el partido con su dia y su hora: un aviso puede salir la noche anterior o leerse al otro dia"""
+    d = t_iso(x["inicio"]).astimezone(MX)
+    c = f'{("lun", "mar", "mié", "jue", "vie", "sáb", "dom")[d.weekday()]} {d.day}, {hora(x["inicio"])}'
+    return c if x["txt"].startswith(x["juego"]) else f'{x["juego"]}, {c}'
+
+
+def fallacon(x):
+    """«menos de 1.5» se explica con el numero con el que falla"""
+    return f"falla con {math.floor(x['linea']) + 1}" if x.get("lado") == "menos" and x.get("linea") is not None else ""
+
+
 def cu(c):
     return f"{c:.2f}"
 
@@ -126,13 +143,13 @@ def frio(x, ahora):
 def avisos_nuevos(nuevos, lecturas, ahora):
     out = []
     for x in sorted((x for x in nuevos if x["clase"] in ("dia", "elite")), key=lambda x: ORDEN[x["clase"]]):
-        c = [f'Paga {cu(x["cuota"])} · {pct(x["p"])} de acierto · {x["juego"]}, {hora(x["inicio"])}', f'Con dinero, solo si tu casa paga {cu(pide(x["p"]))} o más.']
+        c = [f'Paga {cu(x["cuota"])}{" · " + fallacon(x) if fallacon(x) else ""} · {pct(x["p"])} de acierto · {donde(x)}', f'Con dinero, solo si tu casa paga {cu(pide(x["p"]))} o más.']
         o = x.get("otra")
         try:                                         # el precio de otra casa, diciendo de cuando es
             if o and o.get("cuota") and (ahora - t_iso(o["visto"])).total_seconds() <= 30 * 60:
                 c.append(f'{o["casa"]} paga {cu(o["cuota"])}: ' + ("ahí sí vale." if o["cuota"] >= pide(x["p"]) else "no llega."))
             elif o and o.get("cuota"):
-                c.append(f'{o["casa"]} pagaba {cu(o["cuota"])} a las {hora(o["visto"])}')
+                c.append(f'{o["casa"]} pagaba {cu(o["cuota"])} {alas(o["visto"])}')
         except Exception:
             pass
         r = (lecturas.get(x["partido"] + "|" + x["txt"]) or {}).get("r")
@@ -144,9 +161,10 @@ def avisos_nuevos(nuevos, lecturas, ahora):
         clases = sorted({x["clase"] for x in otros}, key=ORDEN.get)
 
         def detalle(x):
+            f = " · " + fallacon(x) if fallacon(x) else ""
             if x["clase"] == "apertura" and x.get("abreP") is not None:
-                return f'{cu(x["cuota"])} · el modelo ve {pct(x["modelo"])}, la apertura {pct(x["abreP"])}'
-            return f'{cu(x["cuota"])} · {pct(x["p"])} · {x["juego"]}, {hora(x["inicio"])}'
+                return f'{cu(x["cuota"])}{f} · el modelo ve {pct(x["modelo"])}, la apertura {pct(x["abreP"])} · {donde(x)}'
+            return f'{cu(x["cuota"])}{f} · {pct(x["p"])} · {donde(x)}'
         if len(otros) == 1:
             t = f'{ROTULO[otros[0]["clase"]]} · {otros[0]["txt"]}'
             c = [punto("Paga " + detalle(otros[0]))]
@@ -162,7 +180,7 @@ def avisos_nuevos(nuevos, lecturas, ahora):
 # ---- resultado y cierre del dia
 def linea_res(x):
     if x["estado"] == "nula":
-        return f'➖ {x["txt"]} · ' + ("no jugó, no cuenta" if x.get("quien") else "quedó exacto, no cuenta")
+        return f'➖ {x["txt"]} · ' + ("el partido se aplazó, no cuenta" if x.get("motivo") == "aplazado" else "no jugó, no cuenta" if x.get("quien") else "quedó exacto, no cuenta")
     r, s = x.get("real"), ""
     if r is not None:
         s = f"hizo {num(r)}" + (f' en {num(x["minReal"])} min' if x.get("minReal") is not None else "") if x.get("quien") else f"terminó {num(r)}"
@@ -228,7 +246,8 @@ def avisos_alertas(reg, viejo_reg, hoy, viejo_hoy, ahora):
             continue
         rot = {"dia": "la del día", "elite": "la Élite", "plan": "el plan"}[x["clase"]]
         Rot = rot[0].upper() + rot[1:]
-        cuando = f'{x["juego"]}, {hora(x["inicio"])}'
+        cuando = donde(x)
+        cuando = cuando[0].upper() + cuando[1:]
         ttl = ttl_hasta(x["inicio"], ahora)
         if x.get("quien") and x["partido"] in B and x["partido"] in B0 and B[x["partido"]][0] == "pre":
             b, b0 = B[x["partido"]][1].get(x["quien"]), B0[x["partido"]][1].get(x["quien"])

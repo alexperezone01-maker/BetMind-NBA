@@ -6,6 +6,7 @@
    Solo si los nuevos predicen mejor se guardan en params.json. Si no, se quedan los actuales.
 4) Con las lineas guardadas antes de cada partido (datos/previas) aprende cuanto pesar al modelo frente a la casa.
 Deja el registro en web/datos/entrenamiento.json.   Uso:  python entrenar.py [--rapido]
+       python entrenar.py --toca     solo dice si falta el de esta semana (el horario de GitHub falla seguido): lo pregunta cada actualizacion
 """
 import json, math, sys, os, glob, datetime as dt
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -15,6 +16,17 @@ from modelo import Modelo, cargar, STATS, valor, nb_logpmf, p_mas
 RAIZ = os.path.join(AQUI, "..")
 DIAS_JUEZ = 21
 RAPIDO = "--rapido" in sys.argv
+
+
+def toca(reg, ahora, gracia=60):
+    """-> desde cuando falta el entrenamiento de esta semana (lunes 9:33 UTC), o None. Se le da una hora al horario de GitHub para que lo corra el."""
+    lunes = (ahora - dt.timedelta(days=ahora.weekday())).replace(hour=9, minute=33, second=0, microsecond=0)
+    if lunes > ahora:
+        lunes -= dt.timedelta(days=7)
+    ult = max((e["fecha"] for e in reg), default="")
+    if ult >= lunes.strftime("%Y-%m-%dT%H:%MZ") or ahora < lunes + dt.timedelta(minutes=gracia):
+        return None
+    return lunes.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def corrida(params, juegos, ini, fin=None, guardar=False):
@@ -133,6 +145,10 @@ def peso_modelo(juegos, params):
 
 
 def main():
+    if "--toca" in sys.argv:
+        rr = os.path.join(RAIZ, "web", "datos", "entrenamiento.json")
+        print(toca(json.load(open(rr, encoding="utf-8")) if os.path.exists(rr) else [], dt.datetime.now(dt.timezone.utc), 0 if "--ya" in sys.argv else 60) or "")
+        return
     juegos = cargar(os.path.join(RAIZ, "datos", "juegos"))
     rp = os.path.join(AQUI, "params.json")
     actual = json.load(open(rp))

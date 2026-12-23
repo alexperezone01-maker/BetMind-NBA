@@ -12,6 +12,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  actions: write      # solo para pedir el entrenamiento de la semana cuando el horario de GitHub no lo corrio
 concurrency:
   group: actualizar
   cancel-in-progress: false
@@ -61,6 +62,18 @@ jobs:
           git add -A datos web/datos
           git diff --cached --quiet || git commit -m "Datos $(date -u +%Y-%m-%dT%H:%MZ)"
           git push
+      # El horario de GitHub falla seguido (del 22 al 23 de diciembre cumplio 2 de 40). Si el entrenamiento del lunes no corrio, lo pide la
+      # primera actualizacion que lo note. Dos intentos como mucho por semana: si falla, no estorba a las demas.
+      - name: Entrenamiento de la semana
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          DESDE=$(python -I motor/entrenar.py --toca)
+          if [ -z "$DESDE" ]; then echo "el entrenamiento de esta semana ya esta (o todavia no toca)"; exit 0; fi
+          N=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/entrenar.yml/runs?created=%3E%3D$DESDE" -q '[.workflow_runs[] | select(.conclusion != "cancelled")] | length')
+          if [ "${N:-9}" -ge 2 ]; then echo "ya van ${N:-varios} intentos esta semana"; exit 0; fi
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/entrenar.yml/dispatches" -f ref="$GITHUB_REF_NAME" && echo "pedi el entrenamiento de la semana"
       # La pagina publica esta cerrada: la pagina vive en la compu (servidor/nba.mjs), que baja web/ con su git pull.
       # Para volver a publicarla en GitHub: variable del repo PAGINA_PUBLICA = si (Settings, Secrets and variables, Actions, Variables).
       - name: Preparar pagina publica (solo si esta abierta)

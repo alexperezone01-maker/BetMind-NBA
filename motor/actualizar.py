@@ -1,5 +1,6 @@
 """Un solo comando que deja todo al dia, sin ayuda de nadie:
-1) baja los partidos terminados que falten  2) califica los picks  3) calcula los partidos de hoy.
+1) baja los partidos terminados que falten  2) califica los picks (y anula los de partidos aplazados)  3) calcula los partidos de hoy
+4) cuando el dia va terminando, mira desde cuando estan abiertas las lineas del siguiente dia con partidos.
 Uso:  python actualizar.py
 """
 import subprocess, sys, os, json, datetime as dt
@@ -21,19 +22,28 @@ def correr(*args):
     return r.returncode == 0
 
 
-def fecha_de_trabajo(hoy, ya, pedir, base):
-    """El ciclo: mientras quede algo de hoy por jugarse o por bajar, se trabaja hoy. Cuando ya termino todo
-    (o hoy no hay partidos), se pasa al siguiente dia con partidos para ir sacando sus picks."""
-    sb = lambda d: pedir(f"{base}/scoreboard?dates={d:%Y%m%d}&limit=50").get("events", [])
-    evs = sb(hoy)
-    acabo = all(e["status"]["type"]["state"] == "post" for e in evs) and all(e["id"] in ya for e in evs if e["status"]["type"].get("completed"))
-    if evs and not acabo:
-        return hoy
+def siguiente(desde, sb):
+    """el siguiente dia con partidos despues de ese (hasta 4 dias), o None"""
     for i in range(1, 5):
-        d = hoy + dt.timedelta(days=i)
+        d = desde + dt.timedelta(days=i)
         if sb(d):
             return d
-    return hoy
+    return None
+
+
+def fecha_de_trabajo(hoy, ya, sb):
+    """El ciclo: mientras quede algo de hoy por jugarse o por bajar, se trabaja hoy. Cuando ya termino todo
+    (o hoy no hay partidos), se pasa al siguiente dia con partidos para ir sacando sus picks."""
+    from calificar import CAIDO
+    evs = sb(hoy)
+    acabo = all(e["status"]["type"]["state"] == "post" or e["status"]["type"].get("name") in CAIDO for e in evs) and all(e["id"] in ya for e in evs if e["status"]["type"].get("completed"))
+    return hoy if evs and not acabo else siguiente(hoy, sb) or hoy
+
+
+def ya_va_terminando(evs, ahora):
+    """falta poco para pasar al siguiente dia: el ultimo partido de este empieza en menos de 5 horas, o ya empezo"""
+    ini = [dt.datetime.fromisoformat(e["date"].replace("Z", "+00:00")) for e in evs]
+    return bool(ini) and ahora > max(ini) - dt.timedelta(hours=5)
 
 
 def main():
@@ -47,17 +57,29 @@ def main():
     ini = (dt.date.fromisoformat(ult) - dt.timedelta(days=2)) if ult else hoy - dt.timedelta(days=3)
     ok1 = correr("descargar.py", ini.isoformat(), hoy.isoformat(), arch)
     from calificar import calificar
-    print("picks calificados:", calificar(), flush=True)
-    fecha = hoy
+    from descargar import pedir, BASE
+    print("picks calificados:", calificar(pedir, BASE), flush=True)
+    fecha, dias = hoy, {}
+
+    def sb(d):
+        if d not in dias:
+            dias[d] = pedir(f"{BASE}/scoreboard?dates={d:%Y%m%d}&limit=50").get("events", [])
+        return dias[d]
     try:
-        from descargar import pedir, BASE
         ya = {l[:40].split('"')[3] for l in open(arch, encoding="utf-8")} if os.path.exists(arch) else set()
-        fecha = fecha_de_trabajo(hoy, ya, pedir, BASE)
+        fecha = fecha_de_trabajo(hoy, ya, sb)
     except Exception as ex:
         print("no pude ver si ya termino el dia:", type(ex).__name__, flush=True)
     if fecha != hoy:
         print("el dia", hoy, "ya termino: se trabaja", fecha, flush=True)
     ok2 = correr("hoy.py", fecha.isoformat())
+    try:                                              # desde cuando estan abiertas las lineas del siguiente dia: solo se anota la hora
+        if ya_va_terminando(sb(fecha), dt.datetime.now(dt.timezone.utc)):
+            sig = siguiente(fecha, sb)
+            if sig:
+                correr("aperturas.py", sig.isoformat())
+    except Exception as ex:
+        print("no pude mirar las lineas del siguiente dia:", type(ex).__name__, flush=True)
     for extra in ("ncaa.py", "euroliga.py"):          # otras ligas: si una falla, la NBA se publica igual
         try:
             correr(extra)
