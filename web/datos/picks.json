@@ -20,13 +20,13 @@
 "monto": 100,
 "estado": "pendiente",
 "revisada": false,
-"cierre": 1.53,
+"cierre": 1.55,
 "cierreP": 0.629,
-"cierreVisto": "2026-12-23T02:15Z",
+"cierreVisto": "2026-12-23T02:35Z",
 "minE": 27.0,
 "mu": 8.3,
 "precios": {
-"DraftKings": 1.53
+"DraftKings": 1.55
 },
 "lectura": {
 "f": [
@@ -120,13 +120,13 @@
 "monto": 0,
 "estado": "pendiente",
 "revisada": false,
-"cierre": 1.35,
-"cierreP": 0.731,
-"cierreVisto": "2026-12-23T02:15Z",
+"cierre": 1.36,
+"cierreP": 0.724,
+"cierreVisto": "2026-12-23T02:35Z",
 "minE": 27.0,
 "mu": 1.2,
 "precios": {
-"DraftKings": 1.35
+"DraftKings": 1.36
 }
 }
 ]
