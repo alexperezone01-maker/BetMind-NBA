@@ -164,10 +164,8 @@ elseif ($solo -eq $false) { Aviso 'Windows no vuelve a entrar solo después de a
 if ($SinTunel) { Aviso 'Sin túnel no hace falta arrancar antes de entrar a la sesión.' }
 elseif (Get-ScheduledTask -TaskName $TareaS -ErrorAction SilentlyContinue) { Ok 'La página ya arranca al prender la compu, aunque nadie entre a la sesión.' }
 elseif (Pregunta '¿Que la página arranque también al prender la compu, aunque nadie entre a la sesión? (Windows te va a pedir permiso)') {
-  try {
-    $h = Start-Process -FilePath $ps -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$PSScriptRoot\arranque-sin-sesion.ps1`" -Usuario `"$Yo`"" -Verb RunAs -WindowStyle Hidden -Wait -PassThru
-    if ($h.ExitCode -eq 0) { Ok 'Listo. Mientras nadie entre a la sesión la página se ve igual, pero los datos se actualizan más lento.' } else { Aviso "No se pudo. Todo lo demás quedó igual (el motivo está en $Datos\arranque.log)." }
-  } catch { Aviso 'Windows no dio el permiso: se queda como estaba, arranca cuando entras a tu sesión.' }
+  Corre { & node (Join-Path $Repo 'servidor\vuelve-sola.mjs') }
+  if ($LASTEXITCODE -eq 0) { Ok 'Listo. Mientras nadie entre a la sesión la página se ve igual, pero los datos se actualizan más lento.' } else { Aviso 'Todo lo demás quedó igual: la página arranca cuando entras a tu sesión.' }
 } else { Aviso 'Se queda como estaba: arranca cuando entras a tu sesión de Windows.' }
 
 # ---- 7. GitHub: para pedirle la actualización en cuanto termina un partido

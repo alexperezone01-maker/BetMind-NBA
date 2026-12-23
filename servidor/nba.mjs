@@ -9,10 +9,12 @@
 //   · Una versión nueva del servidor se prueba aparte antes de ponerla («--ensayo»). Si no pasa, sigue la que está y se avisa.
 //   · Mide cuántos minutos de GitHub van en el mes (gasto.mjs).
 //   · Lleva una bitácora de lo que hace (bitacora.mjs) y revisa cada hora que su dirección de afuera conteste.
+//   · Si su copia del repo se daña (un corte de luz a media descarga) o no se deja actualizar, la repara solo (copia.mjs).
 //   · No calcula picks ni toca el registro: eso sigue en GitHub. Con la compu apagada no hay página; los picks se siguen anotando allá.
 // Sin dependencias: Node 22. La clave, las llaves de los avisos, los celulares y las apuestas viven en la carpeta de datos de la
 // compu (NBA_DATOS), nunca en el repo, que es público. Nada de eso se imprime: un celular se nombra solo por su huella.
 // Uso: NBA_CLAVE=... NBA_DATOS=... node servidor/nba.mjs      (lo arranca windows/mantener-nba.ps1)
+//      Sin que nadie entre a Windows lo arranca servidor/arranque.mjs (la tarea que pone windows/que-vuelva-sola.cmd), con NBA_SIN_SESION=1.
 //      node servidor/nba.mjs --ensayo                         (lo corre el servidor que ya está para probar esta versión: no quitarlo nunca)
 import http from 'node:http';
 import fs from 'node:fs';
@@ -25,9 +27,10 @@ import { fileURLToPath } from 'node:url';
 import { archivo } from './almacen.mjs';
 import { svg as qrSvg } from './qr.mjs';
 import { manda as mandaPush, huella, SERVICIOS } from '../motor/avisos_envia.mjs';
-import { carpetaDatos, borraVieja } from './mudanza.mjs';
+import { carpetaDatos, borraVieja, nuevaDe } from './mudanza.mjs';
 import { mide, nivel } from './gasto.mjs';
 import { bitacora } from './bitacora.mjs';
+import { candados, sana, repara, noAbre, ORIGEN } from './copia.mjs';
 
 export const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/';
 const b64u = b => Buffer.from(b).toString('base64url'), de = s => Buffer.from(String(s || ''), 'base64url');
@@ -311,21 +314,40 @@ details{margin-top:16px;font-size:14px;color:#9ba7bb}summary{cursor:pointer;padd
       ok({ ok: paso, error: !paso ? String(er || '').trim().split('\n').filter(l => /error|falló/i.test(l)).pop() || (e && e.killed ? 'no contestó en un minuto' : 'terminó sin decir que está bien' + (e ? ' (código ' + e.code + ')' : '')) : '' });
     });
   }));
+  // de lo que acaba de cambiar en el programa, ¿hay algo que Windows no deje ni leer? (el antivirus). Lo demás sigue; se anota para arreglarlo
+  async function bloqueados(antes) {
+    const r = await git(['diff', '--name-only', '-z', antes, 'HEAD', '--', 'servidor', 'windows', 'web', ':!web/datos']); if (!r.ok) return;
+    const L = r.out.split('\0').filter(f => f && noAbre(RAIZ, f)); if (L.length) { di('Windows tiene bloqueado:', L.join(', ')); B.anota('bloqueado', { f: L.join(', ') }); }
+  }
   // en la bitácora, una falla larga es una sola línea al empezar y otra al volver, con lo que duró
   let sinDesde = 0, sinN = 0;
   const sinGit = x => { if (!sinDesde) sinDesde = ahora(); if (++sinN === 3) B.anota('sin-github', { x }); };
   const conGit = () => { if (sinN >= 3) B.anota('con-github', { min: Math.max(1, Math.round((ahora() - sinDesde) / 6e4)) }); sinDesde = sinN = 0; };
+  // GitHub contesta y aun así la copia no se deja actualizar: a la tercera seguida se repara (se baja otra vez y se cambia una por otra), y si eso
+  // tampoco sale se reintenta cada hora. Solo en la copia instalada (la que tiene sus datos al lado): en una carpeta de trabajo se perderían cambios
+  const ruta = d => process.platform === 'win32' ? path.resolve(d).toLowerCase() : path.resolve(d), ESPEJO = op.espejo ?? ruta(DATOS) === ruta(nuevaDe(RAIZ));
+  let trabas = 0;
+  async function traba(x) {
+    trabas++; di(`la copia no se dejó actualizar (${trabas}):`, x);
+    if (!ESPEJO || (trabas !== 3 && trabas % 40)) return false;
+    const r = await repara(RAIZ, git, { url: op.origen || '' });
+    di(r.ok ? 'reparé la copia: quedó igual que GitHub' + (r.quedan.length ? ', menos ' + r.quedan.join(', ') : '') : 'no pude reparar la copia: ' + r.x);
+    B.anota('repara', { ok: r.ok, x: r.ok ? '' : r.x, menos: r.ok ? r.quedan.join(', ') : '' });
+    return r.ok;
+  }
   async function baja() {
     if (!git || bajando) return false; bajando = true;
     try {
-      const rem = await git(['ls-remote', 'origin', 'HEAD']), loc = await git(['rev-parse', 'HEAD']);
-      if (!rem.ok || !loc.ok) { G.error = (rem.err || loc.err || 'git no respondió'); sinGit(G.error); return false; }
-      G.visto = ahora(); G.error = ''; G.rev = loc.out.slice(0, 7);
+      const loc = await git(['rev-parse', '--verify', 'HEAD^{commit}']); let rem = await git(['ls-remote', 'origin', 'HEAD']);
+      if (!rem.ok && !loc.ok) rem = await git(['-C', os.tmpdir(), 'ls-remote', op.origen || ORIGEN, 'HEAD']);      // con la copia dañada, git ni sabe a quién preguntarle
+      if (!rem.ok) { G.error = (rem.err || 'git no respondió'); sinGit(G.error); return false; }
+      G.visto = ahora(); G.error = ''; G.rev = loc.ok ? loc.out.slice(0, 7) : '';
       const sha = rem.out.split(/\s+/)[0];
-      if (!sha || sha === loc.out) { conGit(); return false; }
-      const p = await git(['pull', '--ff-only', '-q']);
-      if (!p.ok) { G.error = p.err || 'git pull falló'; di('git pull falló:', G.error); sinGit(G.error); return false; }
-      G.bajo = ahora(); G.rev = sha.slice(0, 7); conGit(); B.anota('baja', { rev: G.rev });
+      if (loc.ok && (!sha || sha === loc.out)) { conGit(); trabas = 0; return false; }
+      const p = loc.ok ? await git(['pull', '--ff-only', '-q']) : { ok: false, err: loc.err || 'la copia está dañada' };
+      if (!p.ok && !await traba(p.err || 'git pull falló')) { G.error = p.err || 'git pull falló'; sinGit(G.error); return false; }
+      trabas = 0; G.bajo = ahora(); G.rev = sha.slice(0, 7); conGit(); B.anota('baja', { rev: G.rev });
+      if (loc.ok) await bloqueados(loc.out);
       await revisaCola();
       const h = await programa();
       if (G.programa && h && h !== G.programa && h !== G.malo) {
@@ -411,7 +433,9 @@ details{margin-top:16px;font-size:14px;color:#9ba7bb}summary{cursor:pointer;padd
     return ok;
   }
 
-  const estado = () => ({ servidor: 'betmind-nba', v: 2, desde: iso(ARRANQUE), pagina: verPagina(), sinSesion: !!op.sinSesion, push: { llave: P.lee().q, celulares: resumen(), falla: P.falla() }, apuestas: { falla: MIAS.falla() },
+  // ¿la tarea que la levanta sin que nadie entre a Windows está puesta? (lo deja dicho servidor/vuelve-sola.mjs)
+  const sola = () => { try { const s = JSON.parse(fs.readFileSync(path.join(DATOS, 'vuelve-sola.json'), 'utf8')); return { puesta: s.puesta, probada: !!s.probada && s.tailscale !== false }; } catch { return null; } };
+  const estado = () => ({ servidor: 'betmind-nba', v: 2, desde: iso(ARRANQUE), pagina: verPagina(), sinSesion: !!op.sinSesion, sola: sola(), push: { llave: P.lee().q, celulares: resumen(), falla: P.falla() }, apuestas: { falla: MIAS.falla() },
     repo: { rev: G.rev, visto: G.visto ? iso(G.visto) : null, bajo: G.bajo ? iso(G.bajo) : null, error: G.error || null, baja: !!git, mala: G.malo ? G.maloPor || 'falló su prueba' : null },
     vivo: { partidos: V.partidos, visto: V.visto ? iso(V.visto) : null, error: V.error || null, github: !!gh }, direccion: DIR.visto ? { ok: DIR.ok !== false, visto: iso(DIR.visto) } : null });
 
@@ -511,8 +535,13 @@ details{margin-top:16px;font-size:14px;color:#9ba7bb}summary{cursor:pointer;padd
       P.lee(); if (!fs.existsSync(P.ruta)) P.guarda();
       // recién instalado: lo que ya estaba en la cola no se manda (son avisos de antes de que hubiera celulares)
       if (nuevo) { await revisaCola({ sinMandar: true }); await revisaNovedad({ sinMandar: true }); guardaEstado(); }
+      if (git && ESPEJO && !op.sinRelojes) {      // lo que pudo dejar un corte de luz: candados de git y archivos a medias
+        const c = candados(RAIZ, { ahora }), s = await sana(RAIZ, git, { ahora });
+        if (c || s.n) { di(`arreglé la copia: ${c} candados, ${s.n} archivos a medias`); B.anota('repara', { ok: s.ok, candados: c || '', medias: s.n || '' }); }
+      }
       if (git) G.programa = await programa();
-      await new Promise((ok, mal) => { srv.once('error', mal); srv.listen(PUERTO, HOST, ok); });
+      await new Promise((ok, mal) => { srv.once('error', mal); srv.listen(PUERTO, HOST, () => { srv.off('error', mal); srv.on('error', e => di('el servidor avisó de un error:', String(e.code || e.message))); ok(); }); });
+      try { fs.unlinkSync(path.join(DATOS, 'en-pausa.txt')); } catch { }      // la pausa del instalador ya cumplió (servidor/arranque.mjs)
       if (op.sinRelojes) return this;
       B.arranca({ node: process.version, ...(op.sinSesion ? { sesion: false } : {}), ...(gh ? {} : { gh: false }) });
       const cada = (ms, f) => relojes.push(setInterval(() => f().catch(x => di('un reloj falló:', String(x && x.message).slice(0, 100))), ms));
@@ -563,7 +592,18 @@ if (principal && process.argv.includes('--ensayo')) {
       alReiniciar: () => setTimeout(() => { s.bitacora.anota('para', { por: 'versión nueva' }); s.para().then(() => process.exit(0)); }, 800),
       alRelevo: () => setTimeout(() => { s.bitacora.anota('para', { por: 'le dejó el lugar al de la sesión' }); s.para().then(() => process.exit(7)); }, 300) });
   } catch (e) { console.error(String(e.message)); process.exit(1); }
-  s.arranca().then(() => console.log(new Date().toISOString(), `BetMind NBA en http://${env.NBA_HOST || '127.0.0.1'}:${+env.NBA_PUERTO || 8091} · datos en ${s.datos}${env.NBA_SIN_SESION === '1' ? ' · sin sesión de Windows' : ''}`))
+  // El puerto ocupado por otro servidor nuestro: la compu prendió y alguien entró a Windows casi al mismo tiempo. El de la sesión le pide su lugar
+  // al que arrancó solo, y el que arrancó solo se retira
+  const deOtro = async () => {
+    const b = `http://${env.NBA_HOST || '127.0.0.1'}:${+env.NBA_PUERTO || 8091}`, h = { authorization: 'Bearer ' + env.NBA_CLAVE, 'content-type': 'application/json' }, y = await (await fetch(b + '/api/yo', { headers: h, signal: AbortSignal.timeout(8000) })).json();
+    if (y.servidor !== 'betmind-nba') return false;
+    if (env.NBA_SIN_SESION === '1') { console.log(new Date().toISOString(), 'ya hay un servidor en ese puerto: no hago falta'); process.exit(7); }
+    if (!y.sinSesion) return false;
+    console.log(new Date().toISOString(), 'ahí está el que arrancó sin sesión: le pido el lugar');
+    await fetch(b + '/api/relevo', { method: 'POST', headers: h, body: '{}', signal: AbortSignal.timeout(8000) }); await new Promise(r => setTimeout(r, 1500)); return true;
+  };
+  const prende = async (n = 0) => { try { return await s.arranca(); } catch (e) { if (e.code === 'EADDRINUSE' && n < 5 && await deOtro().catch(() => n < 4 && new Promise(r => setTimeout(() => r(true), 1000)))) return prende(n + 1); throw e; } };
+  prende().then(() => console.log(new Date().toISOString(), `BetMind NBA en http://${env.NBA_HOST || '127.0.0.1'}:${+env.NBA_PUERTO || 8091} · datos en ${s.datos}${env.NBA_SIN_SESION === '1' ? ' · sin sesión de Windows' : ''}`))
     .catch(e => { console.error(new Date().toISOString(), 'no pudo arrancar:', String(e.code || e.message)); process.exit(1); });
   const fin = () => { s.bitacora.anota('para', { por: 'se lo pidieron' }); return s.para().then(() => process.exit(0)); };
   process.on('SIGINT', fin); process.on('SIGTERM', fin);

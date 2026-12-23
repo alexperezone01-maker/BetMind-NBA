@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  La tarea de Windows que levanta la pagina de BetMind NBA aunque nadie entre a la sesion. La pone (y la quita) windows\que-vuelva-sola.cmd,
+  que cambia lo que va entre llaves por lo de esta compu. Corre como tu usuario, sin permisos de administrador y sin guardar tu contrasena (S4U).
+  Corre al prender la compu y, por si acaso, cada 5 minutos: si la pagina ya contesta no hace nada; si no (alguien cerro la sesion, o la compu prendio
+  con el inicio rapido de Windows, que no siempre cuenta como un arranque), la levanta. Tambien corre una vez al quedar puesta, para probarla.
+-->
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo>
+    <Author>BetMind NBA</Author>
+    <Description>Levanta la pagina de BetMind NBA cuando la compu prende, aunque nadie entre a Windows. Se quita con windows\desinstalar.ps1 o borrando esta tarea.</Description>
+  </RegistrationInfo>
+  <Triggers>
+    <BootTrigger>
+      <Enabled>true</Enabled>
+      <Delay>PT30S</Delay>
+    </BootTrigger>
+    <TimeTrigger>
+      <Repetition>
+        <Interval>PT5M</Interval>
+        <StopAtDurationEnd>false</StopAtDurationEnd>
+      </Repetition>
+      <StartBoundary>2026-01-01T00:02:00</StartBoundary>
+      <Enabled>true</Enabled>
+    </TimeTrigger>
+    <RegistrationTrigger>
+      <Enabled>true</Enabled>
+    </RegistrationTrigger>
+  </Triggers>
+  <Principals>
+    <Principal id="Author">
+      <UserId>{usuario}</UserId>
+      <LogonType>S4U</LogonType>
+      <RunLevel>LeastPrivilege</RunLevel>
+    </Principal>
+  </Principals>
+  <Settings>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <StartWhenAvailable>true</StartWhenAvailable>
+    <AllowStartOnDemand>true</AllowStartOnDemand>
+    <Enabled>true</Enabled>
+    <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
+    <Priority>6</Priority>
+  </Settings>
+  <Actions Context="Author">
+    <Exec>
+      <Command>{node}</Command>
+      <Arguments>"{repo}\servidor\arranque.mjs"</Arguments>
+      <WorkingDirectory>{repo}</WorkingDirectory>
+    </Exec>
+  </Actions>
+</Task>

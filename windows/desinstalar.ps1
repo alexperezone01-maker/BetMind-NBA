@@ -10,7 +10,7 @@ $cfg = LeeConfig
 & "$PSScriptRoot\parar.ps1" -Callado
 Unregister-ScheduledTask -TaskName $Tarea -Confirm:$false -ErrorAction SilentlyContinue
 if (Get-ScheduledTask -TaskName $TareaS -ErrorAction SilentlyContinue) {      # esta la puso un administrador: Windows pide permiso para quitarla
-  try { Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$PSScriptRoot\arranque-sin-sesion.ps1`" -Usuario `"$env:USERDOMAIN\$env:USERNAME`" -Quitar" -Verb RunAs -WindowStyle Hidden -Wait } catch { Write-Host 'Sin permiso no se pudo quitar la tarea que arranca al prender la compu. Vuelve a correr esto y acepta.' -ForegroundColor Yellow }
+  Corre { & node (Join-Path $Repo 'servidor\vuelve-sola.mjs') --quitar }
 }
 Write-Host 'Tarea programada quitada.'
 if ((Test-Path $TS) -and $cfg.url) { Corre { & $TS funnel "--https=$($cfg.puertoHttps)" off *> $null }; Write-Host "Funnel cerrado en el puerto $($cfg.puertoHttps): esa dirección ya no responde. La de fútbol no se tocó." }

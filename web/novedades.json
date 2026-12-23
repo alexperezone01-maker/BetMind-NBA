@@ -1,5 +1,12 @@
 [
  {
+  "id": "2026-12-23-claude-3",
+  "fecha": "2026-12-23",
+  "ts": "2026-12-23T17:33:31Z",
+  "t": "La página ya puede volver sola si se va la luz",
+  "txt": "Si tu compu prende y nadie entra a Windows, la página y los avisos ya pueden arrancar solos. Falta activarlo una vez: en tu compu, doble clic en «que-vuelva-sola», en D:\\BetMind-NBA-reloj, y toca «Sí» cuando Windows pida permiso. Además, si un corte de luz daña la copia de la página, ahora se repara sola."
+ },
+ {
   "id": "2026-12-23-claude-2",
   "fecha": "2026-12-23",
   "ts": "2026-12-23T16:00:36Z",
