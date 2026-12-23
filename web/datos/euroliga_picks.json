@@ -94,7 +94,8 @@
 "modelo": 0.828,
 "cuota": 1.28,
 "sello": "2026-12-22T18:32Z",
-"estado": "pendiente"
+"estado": "gano",
+"real": "73-82"
 },
 {
 "fecha": "2026-12-22",
@@ -107,7 +108,8 @@
 "modelo": 0.455,
 "cuota": 2.22,
 "sello": "2026-12-22T18:32Z",
-"estado": "pendiente"
+"estado": "gano",
+"real": "94-103"
 },
 {
 "fecha": "2026-12-22",
