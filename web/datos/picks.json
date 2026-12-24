@@ -557,8 +557,8 @@
 "casa": 0.567,
 "ventaja": -0.05,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "perdio",
+"revisada": true,
 "forma": 2,
 "minE": null,
 "mu": null,
@@ -568,7 +568,8 @@
 },
 "cierre": 1.8,
 "cierreP": 0.547,
-"cierreVisto": "2026-12-24T01:55Z"
+"cierreVisto": "2026-12-24T01:55Z",
+"real": "111-82"
 },
 {
 "fecha": "2026-12-23",
@@ -1046,8 +1047,8 @@
 "casa": 0.363,
 "ventaja": -0.027,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "perdio",
+"revisada": true,
 "forma": 3,
 "k": 8,
 "minE": 32.6,
@@ -1059,7 +1060,10 @@
 },
 "cierre": 2.51,
 "cierreP": 0.372,
-"cierreVisto": "2026-12-24T01:55Z"
+"cierreVisto": "2026-12-24T01:55Z",
+"real": 1,
+"minReal": 25,
+"rev": "min"
 },
 {
 "fecha": "2026-12-23",
