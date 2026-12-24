@@ -8,6 +8,8 @@ despues del entrenamiento y deja web/datos/temporada.json, que la pagina ensena 
   guardados escalones de 1.45 o mas, asi que es una idea, no una copia exacta.
 - Lucky: la combinada de cada noche con la regla de la pagina. Entra una de cada 70 o asi, de modo que una temporada no alcanza para saber si deja
   dinero; por eso tambien se mide lo que regresaron TODAS las combinadas de 5 patas que se podian armar, con el modelo a favor y con el modelo en contra.
+- Por grupos: los "N o mas" de 60 a 85% separados en jugadores de banca, titulares y los de en medio: si se cumple lo que dice la pagina y cada
+  cuanto juegan bastante menos de lo esperado. Lo lee motor/noche.py cada noche.
 - Se cumplen los porcentajes: todos los "N o mas" que se pudieron haber escogido, tengan o no precio guardado. Si la pagina dice 70%, cuantas
   veces entro. No dice si dejan dinero: eso depende de lo que cobre la casa, y los precios completos se guardan desde el 22-dic-2026.
 
@@ -42,8 +44,9 @@ def fotos(juegos):
 
 
 def recorre(juegos, F, P):
-    """-> (aperturas, {dia: [opciones para Geminis]}, [(porcentaje, entro, porcentaje con la cuenta del principio) de cada "N o mas"])"""
-    m, A, G, N, cal, W = Modelo(P), [], {}, [], P.get("cal") or {}, P.get("w_jug", 0.15)
+    """-> (aperturas, {dia: [opciones para Geminis]}, [(porcentaje, entro, porcentaje con la cuenta del principio) de cada "N o mas"],
+    [(dia, porcentaje, entro, que tan titular venia siendo, jugo bastante menos de lo esperado) de cada "N o mas" de 60 a 85% de jugadores de 20+ minutos])"""
+    m, A, G, N, H, cal, W = Modelo(P), [], {}, [], [], P.get("cal") or {}, P.get("w_jug", 0.15)
     for j in juegos:
         if j["id"] in F:
             pr, d = m.previa(j), str(_dia(j["fecha"]))
@@ -51,17 +54,25 @@ def recorre(juegos, F, P):
             base = {}
             for x in F[j["id"]]["props"]:
                 q, p = pr["jug"].get(x["a"]), real.get(x["a"])
-                if not q or not p or x["t"] not in STATS or q["n"] < 10 or q["min"] < REGLAS["apertura"]["min"] or x["l"] is None or not x["mas"] or not x["menos"]:
+                if not q or not p or x["t"] not in STATS or q["n"] < 10 or q["min"] < 20 or x["l"] is None or not x["mas"] or not x["menos"]:
                     continue
                 k, v = P["k"][x["t"]], valor(p, x["t"])
                 casa = (1 / x["mas"]) / (1 / x["mas"] + 1 / x["menos"])
+                forma = [(z, mu_de_casa(casa, z, x["l"])) for z in (k_escalon(P, x["t"], x["l"], x["l"]), k_escalon(P, x["t"], x["l"] + 1, x["l"]), k_escalon(dict(P, abajo=1.0), x["t"], x["l"], x["l"]))]      # abajo, arriba y abajo como al principio
+                tit, corto = m.jug[x["a"]]["tit"] if x["a"] in m.jug else 0.5, p["min"] < 0.8 * q["min"]
+                for n in range(1, int(x["l"]) + 4):       # los escalones de este jugador, con la misma cuenta de la pagina. Para los grupos, desde 20 minutos (como las estrellas)
+                    ke, mc = forma[n > x["l"]]; ce = p_mas(mc, ke, n)
+                    pn = ce + W * (calibra(x["t"], p_mas(q["mu"][x["t"]], k, n), cal) - ce)
+                    if 0.60 <= pn < 0.85:
+                        H.append((d, pn, v >= n, tit, corto))
+                if q["min"] < REGLAS["apertura"]["min"]:
+                    continue
                 base[x["a"], x["t"]] = (casa, x["l"])
                 mod = calibra(x["t"], p_mas(q["mu"][x["t"]], k, x["l"]), cal)
                 pp = casa + W * (mod - casa)
                 for lado, pl, c, ok, ca, mo in (("mas", pp, x["mas"], v > x["l"], casa, mod), ("menos", 1 - pp, x["menos"], v < x["l"], 1 - casa, 1 - mod)):
                     G.setdefault(d, []).append({"partido": j["id"], "quien": x["a"], "lado": lado, "p": pl, "casa": ca, "modelo": mo, "precios": {"DraftKings": c}, "minE": q["min"], "txt": f'{x["a"]}{x["t"]}{lado}{x["l"]}', "ok": ok, "nula": v == x["l"]})
-                forma = [(z, mu_de_casa(casa, z, x["l"])) for z in (k_escalon(P, x["t"], x["l"], x["l"]), k_escalon(P, x["t"], x["l"] + 1, x["l"]), k_escalon(dict(P, abajo=1.0), x["t"], x["l"], x["l"]))]      # abajo, arriba y abajo como al principio
-                for n in range(1, int(x["l"]) + 4):       # los escalones de este jugador, con la misma cuenta de la pagina
+                for n in range(1, int(x["l"]) + 4):
                     ke, mc = forma[n > x["l"]]; ce = p_mas(mc, ke, n)
                     mod = calibra(x["t"], p_mas(q["mu"][x["t"]], k, n), cal); pn = p0 = ce + W * (mod - ce)
                     if n <= x["l"]:                   # abajo de la linea: cuanto diria sin lo que aprendio el entrenamiento
@@ -86,7 +97,7 @@ def recorre(juegos, F, P):
                 pp = casa + W * (calibra(x["t"], p_mas(q["mu"][x["t"]], k, x["l"]), cal) - casa)
                 G.setdefault(d, []).append({"partido": j["id"], "quien": x["a"], "lado": "llega", "p": pp, "precios": {"DraftKings": x["c"]}, "minE": q["min"], "txt": f'{x["a"]}{x["t"]}{x["l"]}+', "ok": valor(p, x["t"]) >= x["l"], "nula": False})
         m.aprender(j)
-    return A, G, N
+    return A, G, N, H
 
 
 def cumple(N):
@@ -96,6 +107,33 @@ def cumple(N):
         L = [x for x in N if a <= x[0] < b]
         if len(L) >= 100:
             out.append({"de": a, "a": b, "n": len(L), "dice": round(sum(x[0] for x in L) / len(L), 3), "paso": round(sum(x[1] for x in L) / len(L), 3)})
+    return out
+
+
+def grupos(H, dias=21):
+    """los «N o más» de 60 a 85% separados por quien es el jugador: de la banca (casi nunca abre), titular, o entre los dos. De cada grupo: que
+    porcentaje se decia, cuantos entraron, entre que y que anda la diferencia (volviendo a sortear las noches, porque las opciones de una misma
+    noche van juntas), cuantas veces jugo bastante menos de lo esperado (menos de 80% de sus minutos) y lo mismo en las ultimas tres semanas.
+    Lo usa motor/noche.py para la lectura de cada noche: si un pick falla por minutos, ¿fue mala suerte o es la regla?"""
+    import random
+    rnd, out = random.Random(7), {}
+    if not H:
+        return out
+    corte = str(dt.date.fromisoformat(max(x[0] for x in H)) - dt.timedelta(days=dias))
+    for k, si in (("banca", lambda t: t <= 0.35), ("titular", lambda t: t >= 0.8), ("medio", lambda t: 0.35 < t < 0.8), ("todos", lambda t: True)):
+        D = {}
+        for x in H:
+            if si(round(x[3], 2)):
+                D.setdefault(x[0], []).append(x)
+        n = sum(map(len, D.values()))
+        if n < 300 or len(D) < 20:
+            continue
+        dd = sorted(D)
+        dif = lambda ds: sum(x[2] - x[1] for d in ds for x in D[d]) / sum(len(D[d]) for d in ds)
+        s = sorted(dif(rnd.choices(dd, k=len(dd))) for _ in range(1000))
+        T, U = [x for d in dd for x in D[d]], [x for d in dd if d > corte for x in D[d]]
+        out[k] = {"n": n, "noches": len(D), "dice": round(sum(x[1] for x in T) / n, 3), "paso": round(sum(x[2] for x in T) / n, 3), "de": round(s[25], 3), "a": round(s[974], 3), "corto": round(sum(x[4] for x in T) / n, 3),
+                  **({"rec": {"n": len(U), "dice": round(sum(x[1] for x in U) / len(U), 3), "paso": round(sum(x[2] for x in U) / len(U), 3)}} if len(U) >= 150 else {})}
     return out
 
 
@@ -155,7 +193,7 @@ def main():
     juegos = cargar(os.path.join(RAIZ, "datos", "juegos"))
     P = json.load(open(os.path.join(AQUI, "params.json")))
     F = fotos(juegos)
-    A, G, N = recorre(juegos, F, P)
+    A, G, N, H = recorre(juegos, F, P)
     R = REGLAS["apertura"]
     B = [x for x in A if R["dif"] <= x["dif"] <= R["difmax"]]
     ap = {"lineas": len(A), "todas": mide(B), "menos": mide([x for x in B if x["lado"] == "menos"]), "mas": mide([x for x in B if x["lado"] == "mas"]), "dia": mide(del_dia(B, R))}
@@ -167,7 +205,7 @@ def main():
     n = len(q)
     ge = {"dias": n, "g": sum(a and b for _, _, a, b in q), "dice": round(sum(p for p, *_ in q) / n, 3) if n else None, "cuota": round(sum(c for _, c, *_ in q) / n, 2) if n else None,
           "rinde": round(sum((c - 1) if a and b else -1 for _, c, a, b in q) / n, 3) if n else None, "una": sum(a != b for _, _, a, b in q)}
-    out = {"hecho": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "desde": min(G) if G else None, "hasta": max(G) if G else None, "partidos": sum(1 for f in F.values() if f["props"]), "apertura": ap, "geminis": ge, "lucky": prueba_lucky(G, REGLAS["lucky"]), "cumple": cumple(N), "corrige": corrige(N, P.get("abajo", 1.0))}
+    out = {"hecho": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "desde": min(G) if G else None, "hasta": max(G) if G else None, "partidos": sum(1 for f in F.values() if f["props"]), "apertura": ap, "geminis": ge, "lucky": prueba_lucky(G, REGLAS["lucky"]), "cumple": cumple(N), "grupos": grupos(H), "corrige": corrige(N, P.get("abajo", 1.0))}
     json.dump(out, open(os.path.join(RAIZ, "web", "datos", "temporada.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     print(json.dumps(out, ensure_ascii=False))
 

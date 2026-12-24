@@ -78,7 +78,7 @@ def calificar(pedir=None, base=None):
                 x["estado"] = "gano" if ok else "perdio"
                 x["minReal"] = p.get("min")
                 if not ok:              # la revision: fallo por jugar bastante menos de lo esperado, o con sus minutos
-                    x["rev"] = "min" if x.get("minE") and (p.get("min") or 0) < 0.8 * x["minE"] else "juego"
+                    x["rev"] = "min" if lado != "menos" and x.get("minE") and (p.get("min") or 0) < 0.8 * x["minE"] else "juego"      # a un «menos de» jugar poco le ayuda: ese no fallo por minutos
         else:
             rm = j["local"]["pts"] - j["visita"]["pts"]; tot = j["local"]["pts"] + j["visita"]["pts"]
             x["real"] = f'{j["visita"]["pts"]}-{j["local"]["pts"]}'

@@ -1,5 +1,5 @@
 """Un solo comando que deja todo al dia, sin ayuda de nadie:
-1) baja los partidos terminados que falten  2) califica los picks (y anula los de partidos aplazados), y una vez al dia repasa los de anoche
+1) baja los partidos terminados que falten  2) califica los picks (y anula los de partidos aplazados), una vez al dia repasa los de anoche y, al cerrar cada dia, escribe la lectura de la noche
 3) calcula los partidos de hoy
 4) cuando el dia va terminando, mira desde cuando estan abiertas las lineas del siguiente dia con partidos  5) los lunes, el resumen de la semana.
 Uso:  python actualizar.py
@@ -80,6 +80,11 @@ def main():
         repaso.main()
     except Exception as ex:
         print("no pude repasar los partidos de ayer:", type(ex).__name__, ex, flush=True)
+    try:                                              # cuando queda calificado el ultimo pick de un dia: la lectura de esa noche
+        import noche
+        noche.main()
+    except Exception as ex:
+        print("no pude hacer la lectura de la noche:", type(ex).__name__, ex, flush=True)
     fecha, dias = hoy, {}
 
     def sb(d):

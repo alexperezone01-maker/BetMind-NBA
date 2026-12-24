@@ -6,6 +6,7 @@
    · resultado en cuanto se califica, y el cierre del dia cuando ya no queda nada por jugarse (las estrellas van en el cierre);
    · alertas de un pick con dinero antes de su partido: su jugador pasa a duda o a fuera, o el mercado se enfria;
    · los lunes, el resumen de la semana (web/datos/semanas.json, que arma motor/semana.py).
+   · al cerrar cada dia, la lectura de la noche (web/datos/noches.json, que arma motor/noche.py): como le fue, cada cuanto pasa y si es la regla.
 No manda nada. Deja la cola en dos lados:
    · datos/avisos/cola.json, que el servidor de la compu de Alex (servidor/nba.mjs) recoge con su git pull y manda a los celulares
      dados de alta ahi. Guarda los avisos que todavia sirven ("hasta"), para que no se pierdan si la compu estuvo apagada un rato;
@@ -414,6 +415,15 @@ def avisos_semana(semanas, viejas, ahora):
     return [{"t": s["t"], "c": "\n".join(s["txt"]), "tag": "semana-" + s["hasta"], "url": "./#historial/modelo", "urgente": False, "ttl": 24 * 3600, "hasta": (ahora + dt.timedelta(hours=36)).strftime("%Y-%m-%dT%H:%MZ")}]
 
 
+# ---- al cerrar cada dia: la lectura de la noche (motor/noche.py)
+def avisos_noche(noches, viejas, ahora):
+    if not noches or not isinstance(noches, list):
+        return []
+    ya = {v.get("fecha") for v in viejas or []}
+    return [{"t": n["t"], "c": "\n".join(n.get("corto") or n["txt"]), "tag": "noche-" + n["fecha"], "url": "./#historial/modelo", "urgente": False, "ttl": 12 * 3600, "hasta": (ahora + dt.timedelta(hours=18)).strftime("%Y-%m-%dT%H:%MZ")}
+            for n in noches[-1:] if n.get("fecha") not in ya and n.get("txt")]      # solo la ultima: si se escriben dos de golpe, la vieja queda en la pagina
+
+
 # ---- alertas de un pick con dinero antes de su partido
 def _bajas(hoy):
     """-> {id del partido: (estado del partido, {id del jugador: su fila en la lista de bajas})}"""
@@ -466,7 +476,7 @@ def avisos_alertas(reg, viejo_reg, hoy, viejo_hoy, ahora, ya=()):
 
 
 # ---- todo junto
-def cola(reg, viejo_reg, hoy, viejo_hoy, ahora, ya=(), semanas=None, viejas=None):
+def cola(reg, viejo_reg, hoy, viejo_hoy, ahora, ya=(), semanas=None, viejas=None, noches=None, noches_antes=None):
     """los avisos de esta actualizacion (sin los saludos). viejo_reg = lo ya publicado; ya = los rotulos de la cola guardada"""
     antes = {clave(x): x for x in viejo_reg}
     limite = (ahora - dt.timedelta(days=4)).strftime("%Y-%m-%d")
@@ -474,7 +484,7 @@ def cola(reg, viejo_reg, hoy, viejo_hoy, ahora, ya=(), semanas=None, viejas=None
     cal = [x for x in reg if x["estado"] in ("gano", "perdio", "nula") and antes.get(clave(x), {}).get("estado") == "pendiente" and x["fecha"] >= limite]
     A = []
     for parte in (lambda: avisos_nuevos(nuevos, hoy.get("lecturas") or {}, ahora), lambda: avisos_valor(hoy, ahora), lambda: avisos_alertas(reg, viejo_reg, hoy, viejo_hoy, ahora, ya), lambda: avisos_previa(reg, hoy, ahora, ya),
-                  lambda: avisos_geminis(reg, antes, ahora), lambda: avisos_lucky(reg, antes, nuevos, ahora), lambda: avisos_resultados(cal, reg, ahora), lambda: avisos_semana(semanas, viejas, ahora)):
+                  lambda: avisos_geminis(reg, antes, ahora), lambda: avisos_lucky(reg, antes, nuevos, ahora), lambda: avisos_resultados(cal, reg, ahora), lambda: avisos_noche(noches, noches_antes, ahora), lambda: avisos_semana(semanas, viejas, ahora)):
         try:
             A += parte()
         except Exception as e:                       # si una parte falla, las otras salen igual
@@ -542,7 +552,7 @@ def main(env=os.environ, ahora=None):
         print("avisos: no hay con que comparar")
     else:
         ya = {a.get("tag") for a in (_lee("datos/avisos/cola.json") or {}).get("avisos") or []}
-        C = cola(reg, viejo_reg, hoy, _git("web/datos/hoy.json"), ahora, ya, _lee("web/datos/semanas.json"), _git("web/datos/semanas.json"))[:12]
+        C = cola(reg, viejo_reg, hoy, _git("web/datos/hoy.json"), ahora, ya, _lee("web/datos/semanas.json"), _git("web/datos/semanas.json"), _lee("web/datos/noches.json"), _git("web/datos/noches.json") or [])[:12]
     for a in C:
         print("aviso:", a["tag"], "|", a["t"])
     try:

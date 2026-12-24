@@ -209,6 +209,7 @@ function vistaAvisosCompu() {
       <li><b>Lucky:</b> si se cae, cuando ya solo le falta una y, el día que toque, si entra.</li>
       <li><b>Una hora antes:</b> si el pick sigue en pie, si su jugador está en la lista de bajas y desde qué cuota conviene todavía.</li>
       <li><b>Tu casa paga de más:</b> dos veces al día, cuando se lee el precio de 1xBet, si paga arriba de lo justo.</li>
+      <li><b>Lectura de la noche:</b> al terminar el último partido, cómo le fue a los picks, cada cuánto pasa algo así y si la falla fue mala suerte o de la regla.</li>
       <li><b>Cada lunes</b> en la mañana: cómo fue tu semana y qué cambió el modelo.</li>
       <li><b>Actualización:</b> cada vez que se sube una mejora a la página, cuando ya está puesta en tu compu.</li>
       <li><b>En vivo:</b> en cuanto un pick ya entró o ya no puede entrar, sin esperar al final del partido.</li>
@@ -265,7 +266,7 @@ function vistaAvisos() {
     + (matchMedia("(display-mode: standalone)").matches || navigator.standalone ? "" : `<h2>Como app</h2><p class="sub">Ponla en tu pantalla de inicio y se abre como una app, con su icono${INST ? "." : ": en Android, en el menú del navegador elige “Agregar a pantalla principal”; en iPhone, en Safari toca Compartir y “Agregar a inicio”."}</p>${INST ? `<div class="fila"><button class="boton" data-instala="1">Instalar BetMind NBA</button></div>` : ""}`);
 }
 
-let NOV = [], D = null, PICKS = [], EX = null, ENT = [], COR = [], NC = null, EU = null, SIM = null, AS = null, TEM = null, SEM = [];
+let NOV = [], D = null, PICKS = [], EX = null, ENT = [], COR = [], NC = null, EU = null, SIM = null, AS = null, TEM = null, SEM = [], NOC = [];
 const E = { tab: "mejor", mj: "dia", partido: null, sub: "resumen", lado: "visita", jug: null, stat: {}, hist: "resumen", mas: false, q: "", liga: "nba", tomando: null, hf: "todos", hn: {}, bc: "todas", orden: "rinde", ord: "pts", baja: null };
 const TABS = [["mejor", "Mejor", "M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"], ["partidos", "Partidos", "M4 6h16M4 12h16M4 18h16"], ["vivo", "Vivo", "M3 12h4l3-8 4 16 3-8h4"], ["jugadores", "Jugadores", "M12 12a4 4 0 100-8 4 4 0 000 8zm-7 8c0-3.3 3.1-6 7-6s7 2.7 7 6"], ["historial", "Historial", "M4 19V9m5 10V5m5 14v-7m5 7V8"]];
 
@@ -408,7 +409,7 @@ function revTxt(x) {
   const pide = x.lado === "llega" ? `${x.linea} o más` : `${x.lado === "mas" ? "más" : "menos"} de ${x.linea}`;
   let t = `Hizo <b class="num">${x.real}</b> (pedía ${pide}).`;
   if (x.minReal != null) t += ` Jugó ${x.minReal} min${x.minE ? `; se esperaban ${Math.round(x.minE)}` : ""}.`;
-  if (x.estado === "perdio") t += x.rev === "min" ? " Falló porque jugó bastante menos de lo esperado." : x.lado === "menos" ? " Tuvo sus minutos y se pasó." : " Tuvo sus minutos y no llegó.";
+  if (x.estado === "perdio") t += porMin(x) ? " Falló porque jugó bastante menos de lo esperado." : x.lado === "menos" ? " Tuvo sus minutos y se pasó." : " Tuvo sus minutos y no llegó.";
   if (x.corregido != null) t += ` Al día siguiente la NBA corrigió el dato a <b class="num">${x.corregido}</b>; el resultado se queda como estaba, porque las casas pagan con lo que decía la hoja al terminar.`;
   return t + " El modelo ya cuenta este partido para lo que sigue.";
 }
@@ -459,6 +460,13 @@ function tarjetaPick(x, clase) {
 }
 
 // el ultimo resultado de la del dia, cuando la nueva ya ocupa la tarjeta grande
+// fallo por jugar bastante menos de lo esperado: a un «menos de» jugar poco le ayuda, ese no cuenta
+const porMin = x => x.rev === "min" && x.lado !== "menos";
+// la lectura de la noche (motor/noche.py): la escribe el motor en cuanto se califica el ultimo pick del dia
+const VNOC = { ojo: ["Ojo", "prov"], rara: ["Noche rara", "prov"], "normal-mala": ["Mala, pero normal", "gris"], buena: ["Buena noche", "ok"], normal: ["Noche normal", "gris"] };
+const tarjetaNoche = n => `<section class="tarjeta"><div class="ceja" style="color:var(--violeta)"><span>Lectura de la noche · ${esc(n.dia || fcorta(n.fecha))}</span><span class="pildora ${(VNOC[n.ver] || VNOC.normal)[1]}">${(VNOC[n.ver] || VNOC.normal)[0]}</span></div><ul class="lect">${(n.txt || []).map(t => `<li>${esc(t)}</li>`).join("")}</ul></section>`;
+// en la portada se queda la ultima tres dias: despues solo en Historial
+const ultimaNoche = () => { const n = NOC[NOC.length - 1]; return n && n.hecho && Date.now() - new Date(n.hecho) < 3 * 864e5 ? tarjetaNoche(n) : ""; };
 function laAnterior(x) {
   if (!x) return "";
   return `<div class="renglon"><span class="t">La anterior: ${esc(x.txt)}</span>${estadoPick(x)}<span class="d">${dia(x.inicio)} · ${enJuego(x)}cuota ${cu(x.cuota)}${hizo(x)}</span></div>`;
@@ -582,6 +590,7 @@ function vistaHoy() {
     : ld ? tarjetaPick(ld, "dia") + laAnterior(dias.filter(x => x.fecha < D.fecha).slice(-1)[0])
     : ultDia ? tarjetaPick(ultDia, "dia") + `<p class="nota"><b>La siguiente.</b> ${sigue}</p>`
     : `<section class="tarjeta dia"><div class="ceja"><span>La del día</span><span class="pildora gris">${acabo ? "No hubo" : espera ? "Esperando líneas" : "Hoy no hay"}</span></div><div class="pick">${acabo ? "Ninguna opción cumplió" : espera ? "Todavía no abren todas las líneas" : "Ninguna opción cumple hoy"}</div><p class="sub">${sigue} Para ser la del día tiene que entrar entre 65% y 80%, pagar 1.40 o más y no costar más de 4% a la larga.${acabo ? "" : " Abajo está lo más cercano y el precio al que sí valdría."}</p></section>`;
+  h += SINP ? "" : ultimaNoche();
   h += `<div class="mini cuatro">
     <div class="cifra"><b class="num">${md.g} de ${md.n}</b><span>la del día ${md.saldo >= 0 ? "+" : "−"}$${Math.abs(Math.round(md.saldo))}</span></div>
     <div class="cifra"><b class="num">${mp.g} de ${mp.n}</b><span>el plan ${mp.saldo >= 0 ? "+" : "−"}$${Math.abs(Math.round(mp.saldo))}</span></div>
@@ -863,7 +872,7 @@ function vistaHistorial() {
     h += cl.map(([k, n]) => { const m = marcador(k), todos = PICKS.filter(x => x.clase === k).slice().reverse(), r = todos.filter(x => F === "todos" || x.estado === F), ver = E.hn[k] || 10;
       return `<h2>${n} · ${m.g} de ${m.n}${m.esp ? " · se esperaba " + pct(m.esp) : ""}${m.pend ? " · " + plural(m.pend, "pendiente", "pendientes") : ""}${m.nulas ? " · " + plural(m.nulas, "anulada", "anuladas") : ""}</h2>${F === "todos" ? balance(k) : ""}<div class="lista">${r.slice(0, ver).map(x => `<div class="renglon"><span class="t">${esc(x.txt)}</span>${estadoPick(x)}<span class="d">${fcorta(x.fecha)} · ${enJuego(x)}${pct(x.p)} a cuota ${cu(x.cuota)}${falla(x)}${x.motivo === "aplazado" ? " · no se jugó ese día" : hizo(x)}${precioTxt(x)}${tomada(x) ? " · la tomaste a " + cu(tomada(x).cuota) : ""}</span></div>`).join("") || `<p class="vacio">${todos.length ? "Ninguna con ese filtro." : "Todavía ninguna."}</p>`}</div>${r.length > ver ? `<button class="boton" data-hn="${k}">Ver ${Math.min(20, r.length - ver)} más (quedan ${r.length - ver})</button>` : ""}`; }).join("");
     const cc = PICKS.filter(x => x.cierre != null && new Date(x.inicio) <= new Date()), mejor = cc.filter(x => x.cuota > x.cierre + 0.004).length, peor = cc.filter(x => x.cuota < x.cierre - 0.004).length;
-    const term = PICKS.filter(x => x.quien && (x.estado === "gano" || x.estado === "perdio")), fall = term.filter(x => x.estado === "perdio"), pm = fall.filter(x => x.rev === "min").length;
+    const term = PICKS.filter(x => x.quien && (x.estado === "gano" || x.estado === "perdio")), fall = term.filter(x => x.estado === "perdio"), pm = fall.filter(porMin).length;
     h += `<h2>Lo aprendido</h2><p class="sub">${!term.length ? "Se llena con el primer pick de jugador terminado." : !fall.length ? `Van ${plural(term.length, "pick de jugador terminado", "picks de jugadores terminados")} y no ha fallado ninguno.` : `Han fallado ${fall.length} de ${plural(term.length, "pick", "picks")} de jugadores: ${pm} por jugar bastante menos de lo esperado y ${fall.length - pm} con sus minutos.`} Cada partido que termina entra al modelo en la siguiente actualización; sus ajustes finos se vuelven a entrenar cada lunes.${repasoTxt()}</p>`;
     h += `<h2>Contra el cierre</h2><p class="sub">${cc.length ? `De ${cc.length} picks ya jugados, en <b class="pos">${mejor}</b> entramos a mejor precio que el del cierre, en <b class="neg">${peor}</b> a peor y en ${cc.length - mejor - peor} igual. Ganarle al cierre seguido es la mejor señal de que hay ventaja de verdad.` : "Se empieza a medir con los picks de hoy: se compara el precio al que entramos contra el último precio antes de empezar el partido."}</p>`;
     // las corridas las pide la compu (cada 20 minutos y al terminar un partido) o el horario de GitHub: lo que importa es que no haya huecos
@@ -874,7 +883,9 @@ function vistaHistorial() {
   } else if (E.hist === "avisos") {
     h += vistaAvisos();
   } else if (E.hist === "modelo" && EX) {
-    const q = EX.quien, v = EX.ventaja, J = EX.juegos, e1 = ENT[ENT.length - 1], ns = E.hn.sem || 3, L = SEM.slice().reverse();
+    const q = EX.quien, v = EX.ventaja, J = EX.juegos, e1 = ENT[ENT.length - 1], ns = E.hn.sem || 3, L = SEM.slice().reverse(), nn = E.hn.noc || 3, LN = NOC.slice().reverse();
+    h += `<h2>Noche a noche</h2>` + (LN.length ? LN.slice(0, nn).map(tarjetaNoche).join("") + (LN.length > nn ? `<button class="boton" data-hn="noc">Ver más noches (quedan ${LN.length - nn})</button>` : "")
+      : `<p class="vacio">Sale sola al terminar cada noche: cómo le fue a cada pick, cada cuánto pasa algo así y si la falla fue mala suerte o de la regla.</p>`);
     h += `<h2>Semana a semana</h2>` + (L.length ? L.slice(0, ns).map(s => `<section class="tarjeta"><div class="ceja" style="color:var(--violeta)"><span>${esc(s.rango)}</span><span class="num ${clsV(s.dinero)}">${dinero(Math.round(s.dinero))}</span></div><ul class="lect">${s.txt.map(t => `<li>${esc(t)}</li>`).join("")}</ul></section>`).join("") + (L.length > ns ? `<button class="boton" data-hn="sem">Ver más semanas (quedan ${L.length - ns})</button>` : "")
       : `<p class="vacio">El primer resumen sale el lunes en la mañana: cómo le fue a cada tipo de pick, el dinero simulado y qué cambió el modelo.</p>`);
     h += seCumple() + `<section class="tarjeta"><div class="ceja" style="color:var(--violeta)"><span>El examen del modelo</span><span class="sub">${esc(EX.hecho)}</span></div>
@@ -1171,7 +1182,7 @@ async function carga() {
   }
   const rev = SRV && SRV.repo && !SRV_FALLO ? SRV.repo.rev : ""; SRV_FALLO = false;
   const [h, p, x, en, co] = await Promise.all([j("hoy.json"), j("picks.json"), j("examen.json"), j("entrenamiento.json"), j("corridas.json")]);
-  const [nc, eu, sim, as, nov, av, tem, sem] = await Promise.all([j("ncaa.json"), j("euroliga.json"), j("simulacion.json"), j("apuestas_sim.json"), j("./novedades.json"), j("avisos.json"), j("temporada.json"), j("semanas.json")]);
+  const [nc, eu, sim, as, nov, av, tem, sem, noc] = await Promise.all([j("ncaa.json"), j("euroliga.json"), j("simulacion.json"), j("apuestas_sim.json"), j("./novedades.json"), j("avisos.json"), j("temporada.json"), j("semanas.json"), j("noches.json")]);
   ULT = Date.now();
   const otra = () => setTimeout(() => { if ((FALLA || (COMPU && !SRV)) && !document.hidden) carga(); }, 30000);
   if (!h) {       // no llego lo principal: se queda lo ultimo que cargo y se reintenta
@@ -1185,7 +1196,7 @@ async function carga() {
   if (p) { PICKS = p; SINP = false; } else if (primera) SINP = true;      // si los picks no llegan, se quedan los que ya estaban
   FALLA = !p;
   if (h && p) { REV = rev; TODO = Date.now(); }
-  TEM = tem || TEM; SEM = Array.isArray(sem) ? sem : SEM;
+  TEM = tem || TEM; SEM = Array.isArray(sem) ? sem : SEM; NOC = Array.isArray(noc) ? noc : NOC;
   EX = x || EX; ENT = en || ENT; COR = co || COR; NC = nc || NC; EU = eu || EU; SIM = sim || SIM; AS = as || AS; NOV = nov || NOV; AVS = av || AVS;
   if (primera) { limpia(); deRuta(); vivoReloj(); avisosMira(); }
   pintaSiPuede(nuevo);
