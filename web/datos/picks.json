@@ -170,11 +170,11 @@
 "r": "El riesgo: sus minutos: sale de la banca y depende de cómo vaya el partido."
 },
 "precios": {
-"DraftKings": 1.55
+"DraftKings": 1.57
 },
-"cierre": 1.55,
+"cierre": 1.57,
 "cierreP": 0.604,
-"cierreVisto": "2026-12-24T01:35Z"
+"cierreVisto": "2026-12-24T01:55Z"
 },
 {
 "fecha": "2026-12-23",
@@ -544,12 +544,12 @@
 "minE": null,
 "mu": null,
 "precios": {
-"DraftKings": 1.806,
+"DraftKings": 1.746,
 "Caliente": 1.8
 },
 "cierre": 1.8,
-"cierreP": 0.536,
-"cierreVisto": "2026-12-24T01:35Z"
+"cierreP": 0.547,
+"cierreVisto": "2026-12-24T01:55Z"
 },
 {
 "fecha": "2026-12-23",
@@ -580,7 +580,7 @@
 },
 "cierre": 1.32,
 "cierreP": 0.723,
-"cierreVisto": "2026-12-24T01:35Z"
+"cierreVisto": "2026-12-24T01:55Z"
 },
 {
 "fecha": "2026-12-23",
@@ -612,7 +612,7 @@
 },
 "cierre": 1.36,
 "cierreP": 0.706,
-"cierreVisto": "2026-12-24T01:35Z"
+"cierreVisto": "2026-12-24T01:55Z"
 },
 {
 "fecha": "2026-12-23",
@@ -644,7 +644,7 @@
 },
 "cierre": 1.538,
 "cierreP": 0.623,
-"cierreVisto": "2026-12-24T01:35Z"
+"cierreVisto": "2026-12-24T01:55Z"
 },
 {
 "fecha": "2026-12-23",
@@ -707,12 +707,12 @@
 "dif": 0.174,
 "abre": 1.79,
 "abreP": 0.521,
-"precios": {
-"DraftKings": 1.96
-},
-"cierre": 1.96,
-"cierreP": 0.476,
-"cierreVisto": "2026-12-24T01:35Z"
+"cierre": 1.984,
+"cierreP": 0.471,
+"cierreVisto": "2026-12-24T01:55Z",
+"est": true,
+"lineaHoy": 13.5,
+"cuotaHoy": 1.77
 },
 {
 "fecha": "2026-12-23",
@@ -1017,7 +1017,7 @@
 },
 "cierre": 2.51,
 "cierreP": 0.372,
-"cierreVisto": "2026-12-24T01:35Z"
+"cierreVisto": "2026-12-24T01:55Z"
 },
 {
 "fecha": "2026-12-23",
