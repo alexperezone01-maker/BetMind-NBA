@@ -420,7 +420,8 @@ def _bajas(hoy):
     return {p["id"]: (p.get("estado"), {b["id"]: b for b in p.get("bajas") or []}) for p in (hoy or {}).get("partidos") or []}
 
 
-def avisos_alertas(reg, viejo_reg, hoy, viejo_hoy, ahora):
+def avisos_alertas(reg, viejo_reg, hoy, viejo_hoy, ahora, ya=()):
+    """ya: los rotulos de la cola guardada. «Se enfrio» sale una sola vez por pick: el precio sube y baja alrededor del limite, y cada bajada volvia a avisar"""
     out, B, B0 = [], _bajas(hoy), _bajas(viejo_hoy)
     antes = {clave(x): x for x in viejo_reg}
     nivel = lambda b: 0 if not b else 2 if b.get("estado") == "Out" else 1
@@ -453,13 +454,14 @@ def avisos_alertas(reg, viejo_reg, hoy, viejo_hoy, ahora):
             tag = f'baja-{x["partido"]}-{x["quien"]}'
             if a and not any(o["tag"] == tag for o in out):      # si el mismo jugador esta en dos, avisa una vez: la de la mas importante
                 out.append({"t": a[0], "c": a[1], "tag": tag, "url": f'./#partidos/{x["partido"]}', "urgente": True, "ttl": ttl, "hasta": x["inicio"]})
-        if x["clase"] != "lucky" and frio(x, ahora) and not frio(antes[clave(x)], ahora):
+        fria = "frio-" + hashlib.sha256(clave(x).encode()).hexdigest()[:12]
+        if x["clase"] != "lucky" and fria not in ya and frio(x, ahora) and not frio(antes[clave(x)], ahora):
             c = f'El mercado le daba {pct(x["casa"])} y ahora {pct(x["cierreP"])}.'
             if x.get("lineaHoy") is not None:
                 c += f' La casa ya movió la línea a {movida(x)}.'
             elif x.get("cierre") and not x.get("est"):
                 c += f' Ya paga {cu(x["cierre"])}; se anotó a {cu(x["cuota"])}.'
-            out.append({"t": f'{Rot} se enfrió · {x["txt"]}', "c": c + f" {cuando}", "tag": "frio-" + hashlib.sha256(clave(x).encode()).hexdigest()[:12], "url": "./#mejor", "urgente": True, "ttl": ttl, "hasta": x["inicio"]})
+            out.append({"t": f'{Rot} se enfrió · {x["txt"]}', "c": c + f" {cuando}", "tag": fria, "url": "./#mejor", "urgente": True, "ttl": ttl, "hasta": x["inicio"]})
     return out
 
 
@@ -471,7 +473,7 @@ def cola(reg, viejo_reg, hoy, viejo_hoy, ahora, ya=(), semanas=None, viejas=None
     nuevos = [x for x in reg if clave(x) not in antes and x["estado"] == "pendiente" and x.get("sello") == hoy.get("generado") and t_iso(x["inicio"]) > ahora]
     cal = [x for x in reg if x["estado"] in ("gano", "perdio", "nula") and antes.get(clave(x), {}).get("estado") == "pendiente" and x["fecha"] >= limite]
     A = []
-    for parte in (lambda: avisos_nuevos(nuevos, hoy.get("lecturas") or {}, ahora), lambda: avisos_valor(hoy, ahora), lambda: avisos_alertas(reg, viejo_reg, hoy, viejo_hoy, ahora), lambda: avisos_previa(reg, hoy, ahora, ya),
+    for parte in (lambda: avisos_nuevos(nuevos, hoy.get("lecturas") or {}, ahora), lambda: avisos_valor(hoy, ahora), lambda: avisos_alertas(reg, viejo_reg, hoy, viejo_hoy, ahora, ya), lambda: avisos_previa(reg, hoy, ahora, ya),
                   lambda: avisos_geminis(reg, antes, ahora), lambda: avisos_lucky(reg, antes, nuevos, ahora), lambda: avisos_resultados(cal, reg, ahora), lambda: avisos_semana(semanas, viejas, ahora)):
         try:
             A += parte()

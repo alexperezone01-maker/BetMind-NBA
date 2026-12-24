@@ -44,6 +44,7 @@ function junta(s) {
   return { patas: s.L, s, fecha: s.fecha, clase: s.L[0].clase, txt: s.L[0].clase === "lucky" ? `Lucky de ${s.L.length}: ${s.L.map(apellido).join(", ")}` : s.L.map(x => x.txt).join(" + "), juego: "", estado: s.e, inicio: s.L.map(x => x.inicio).sort()[0], p: v.reduce((a, x) => a * pAhora(x), 1), queda: t(x => x.estado !== "nula") / t(() => true) };
 }
 const dinX2 = s => s.e === "gano" ? montoDe(s) * (s.paga - 1) : s.e === "perdio" ? -montoDe(s) : 0;
+const enLista = L => L.length < 2 ? L.join("") : L.slice(0, -1).join(", ") + (/^h?i(?!e)/i.test(L[L.length - 1]) ? " e " : " y ") + L[L.length - 1];
 const apellido = x => { const n = String(x.txt).split(":")[0].split(" "); return n.length > 1 ? n.slice(1).join(" ") : n[0]; };      // «Quentin Grimes: más de…» -> Grimes
 // tus apuestas: lo que de verdad tomaste, con tu casa y tu cuota. Viven solo en este celular.
 const MIASX = () => guarda.get("mias", {});      // con las marcas de lo borrado
@@ -465,9 +466,10 @@ function laAnterior(x) {
 // ya empezaron todos los partidos de este dia: lo que no salio, ya no sale
 const yaEmpezo = () => D.partidos.length > 0 && !D.partidos.some(p => !p.caido && p.estado === "pre" && new Date(p.inicio) > new Date());
 // ---------- Apertura: su propia seccion ----------
+const deA = (a, b) => pct(a) !== pct(b) ? `${pct(a)} → ${pct(b)}` : `${(a * 100).toFixed(1)}% → ${(b * 100).toFixed(1)}%`;      // si redondeados quedan iguales, con un decimal
 const RUMBO = { 1: '<b class="pos">a favor</b>', "-1": '<b class="neg">en contra</b>' };
 function filaApertura(x) {
-  const fin = !porJugar(x), r = rumbo(x), pp = x.cierreP == null ? "" : r ? ` · el mercado ${fin ? "se movió" : "va"} ${RUMBO[r]} (${pct(x.casa)} → ${pct(x.cierreP)})` : ` · el mercado ${fin ? "no se movió" : "sigue igual"}`;
+  const fin = !porJugar(x), r = rumbo(x), pp = x.cierreP == null ? "" : r ? ` · el mercado ${fin ? "se movió" : "va"} ${RUMBO[r]} (${deA(x.casa, x.cierreP)})` : ` · el mercado ${fin ? "no se movió" : "sigue igual"}`;
   const [a, z] = partidoDe(x.partido) ? [`button class="renglon" data-abrir="${x.partido}"`, "button"] : ['div class="renglon"', "div"];      // el de otro dia ya no se puede abrir: aqui solo estan los partidos de este
   return `<${a}><span class="t">${esc(x.txt)}</span><span class="num">${cu(x.cuota)}</span><span class="d">${enJuego(x)}${dia(x.inicio)}, ${hora(x.inicio)}${falla(x)}${precioTxt(x)}${pp}${hizo(x)} ${estadoPick(x)}</span></${z}>`;
 }
@@ -536,7 +538,7 @@ function pataLucky(x) {
 function tarjetaLucky(s, chica) {
   const J = junta(s), p = s.L.reduce((a, x) => a * x.p, 1), c = s.L.reduce((a, x) => a * x.cuota, 1), nulas = cuantas(s, "nula"), paga = c * J.queda, uno = Math.round(1 / p), vivas = s.L.filter(x => x.estado === "pendiente"), casa = s.L[0].casaDe || "DraftKings", m = MONTO_LUCKY;
   const bot = (s.e === "pendiente" ? enVivo(s.L) : "") + tomeBoton(J) + (chica ? `<button class="boton" data-mj="lucky">Abrir Lucky</button>` : "");
-  const como = s.e === "gano" ? `<b class="pos">Entraron todas: ${dinero(Math.round(dinX2(s)))} simulados.</b>` : s.e === "perdio" ? `Falló ${s.L.filter(x => x.estado === "perdio").map(x => esc(apellido(x))).join(" y ")}: ${cuantas(s, "gano")} de ${s.L.length - nulas} entraron${vivas.length ? ` y ${plural(vivas.length, "seguía", "seguían")} por jugarse` : ""}. <span style="white-space:nowrap">−$${m}</span> simulados.` : s.e === "nula" ? "Se anularon todas: no cuenta."
+  const como = s.e === "gano" ? `<b class="pos">Entraron todas: ${dinero(Math.round(dinX2(s)))} simulados.</b>` : s.e === "perdio" ? `${cuantas(s, "perdio") > 1 ? "Fallaron" : "Falló"} ${enLista(s.L.filter(x => x.estado === "perdio").map(x => esc(apellido(x))))}: ${cuantas(s, "gano")} de ${s.L.length - nulas} entraron${vivas.length ? ` y ${plural(vivas.length, "seguía", "seguían")} por jugarse` : ""}. <span style="white-space:nowrap">−$${m}</span> simulados.` : s.e === "nula" ? "Se anularon todas: no cuenta."
     : vivas.length < s.L.length ? `Ya entraron ${cuantas(s, "gano")} y ${plural(vivas.length, "falta", "faltan")}: ahora pasa <b class="num" style="color:var(--texto)">1 de cada ${Math.max(2, Math.round(1 / vivas.reduce((a, x) => a * pAhora(x), 1)))}</b> veces.` : `Tienen que entrar las ${s.L.length}. Pasa cerca de <b class="num" style="color:var(--texto)">1 de cada ${uno}</b> noches.`;
   return `<section class="tarjeta luc"><div class="ceja"><span>Lucky · paga ${Math.round((D.reglas.lucky || {}).junta || 60)} o más</span>${pilLucky(s)}</div>
     <div class="paga"><b class="num"${s.e === "perdio" || s.e === "nula" ? ' style="color:var(--tenue)"' : ""}>${cu(paga)}</b><span class="sub">${plural(s.L.length, "apuesta", "apuestas")}, cada una de otro partido${nulas ? `<br>${plural(nulas, "se anuló", "se anularon")}: pagaba ${cu(c)}` : ""}</span></div><p class="sub" style="margin:0 0 8px">${como}</p>
