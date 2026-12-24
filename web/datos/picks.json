@@ -460,8 +460,8 @@
 "casa": 0.695,
 "ventaja": -0.049,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "gano",
+"revisada": true,
 "forma": 2,
 "minE": null,
 "mu": null,
@@ -471,7 +471,8 @@
 },
 "cierre": 1.389,
 "cierreP": 0.682,
-"cierreVisto": "2026-12-24T00:55Z"
+"cierreVisto": "2026-12-24T00:55Z",
+"real": "104-141"
 },
 {
 "fecha": "2026-12-23",
@@ -492,8 +493,8 @@
 "casa": 0.504,
 "ventaja": -0.046,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "gano",
+"revisada": true,
 "forma": 2,
 "minE": null,
 "mu": null,
@@ -502,7 +503,8 @@
 "cierreVisto": "2026-12-24T00:55Z",
 "est": true,
 "lineaHoy": 11.5,
-"cuotaHoy": 1.926
+"cuotaHoy": 1.926,
+"real": "104-96"
 },
 {
 "fecha": "2026-12-23",
@@ -657,11 +659,11 @@
 "mu": null,
 "precios": {
 "DraftKings": 1.461,
-"Caliente": 1.439
+"Caliente": 1.459
 },
-"cierre": 1.439,
-"cierreP": 0.664,
-"cierreVisto": "2026-12-24T03:27Z"
+"cierre": 1.459,
+"cierreP": 0.661,
+"cierreVisto": "2026-12-24T03:33Z"
 },
 {
 "fecha": "2026-12-23",
@@ -861,8 +863,8 @@
 "casa": 0.508,
 "ventaja": -0.033,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "gano",
+"revisada": true,
 "forma": 3,
 "k": 6,
 "minE": 30.6,
@@ -875,7 +877,9 @@
 },
 "cierre": 1.83,
 "cierreP": 0.509,
-"cierreVisto": "2026-12-24T00:55Z"
+"cierreVisto": "2026-12-24T00:55Z",
+"real": 24,
+"minReal": 36
 },
 {
 "fecha": "2026-12-23",
@@ -1005,8 +1009,8 @@
 "casa": 0.405,
 "ventaja": -0.03,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "perdio",
+"revisada": true,
 "forma": 3,
 "k": 12,
 "minE": 34.3,
@@ -1018,7 +1022,10 @@
 },
 "cierre": 2.37,
 "cierreP": 0.394,
-"cierreVisto": "2026-12-24T00:55Z"
+"cierreVisto": "2026-12-24T00:55Z",
+"real": 2,
+"minReal": 37,
+"rev": "juego"
 },
 {
 "fecha": "2026-12-23",
