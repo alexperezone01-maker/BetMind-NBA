@@ -19,7 +19,7 @@ import datetime as dt, json, glob, os, sys
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
 from modelo import Modelo, cargar, STATS, valor, p_mas, _dia
-from seguimiento import calibra, k_escalon, mu_de_casa
+from seguimiento import calibra, es_banca, k_escalon, mu_de_casa
 from hoy import REGLAS
 import geminis, lucky
 
@@ -58,8 +58,9 @@ def recorre(juegos, F, P):
                     continue
                 k, v = P["k"][x["t"]], valor(p, x["t"])
                 casa = (1 / x["mas"]) / (1 / x["mas"] + 1 / x["menos"])
-                forma = [(z, mu_de_casa(casa, z, x["l"])) for z in (k_escalon(P, x["t"], x["l"], x["l"]), k_escalon(P, x["t"], x["l"] + 1, x["l"]), k_escalon(dict(P, abajo=1.0), x["t"], x["l"], x["l"]))]      # abajo, arriba y abajo como al principio
                 tit, corto = m.jug[x["a"]]["tit"] if x["a"] in m.jug else 0.5, p["min"] < 0.8 * q["min"]
+                ban = es_banca(tit)
+                forma = [(z, mu_de_casa(casa, z, x["l"])) for z in (k_escalon(P, x["t"], x["l"], x["l"], ban), k_escalon(P, x["t"], x["l"] + 1, x["l"]), k_escalon(dict(P, abajo=1.0, abajoBanca=1.0), x["t"], x["l"], x["l"], ban))]      # abajo, arriba y abajo como al principio
                 for n in range(1, int(x["l"]) + 4):       # los escalones de este jugador, con la misma cuenta de la pagina. Para los grupos, desde 20 minutos (como las estrellas)
                     ke, mc = forma[n > x["l"]]; ce = p_mas(mc, ke, n)
                     pn = ce + W * (calibra(x["t"], p_mas(q["mu"][x["t"]], k, n), cal) - ce)
@@ -90,7 +91,7 @@ def recorre(juegos, F, P):
                 q, p, b = pr["jug"].get(x["a"]), real.get(x["a"]), base.get((x["a"], x["t"]))
                 if not b or not x["c"] or not 1.12 <= x["c"] <= 4:
                     continue
-                k = P["k"][x["t"]]; kk = k_escalon(P, x["t"], x["l"], b[1])
+                k = P["k"][x["t"]]; kk = k_escalon(P, x["t"], x["l"], b[1], es_banca(m.jug[x["a"]]["tit"] if x["a"] in m.jug else 0.5))
                 casa = p_mas(mu_de_casa(b[0], kk, b[1]), kk, x["l"])
                 if 1 / x["c"] < casa - 0.10:
                     continue
@@ -120,7 +121,7 @@ def grupos(H, dias=21):
     if not H:
         return out
     corte = str(dt.date.fromisoformat(max(x[0] for x in H)) - dt.timedelta(days=dias))
-    for k, si in (("banca", lambda t: t <= 0.35), ("titular", lambda t: t >= 0.8), ("medio", lambda t: 0.35 < t < 0.8), ("todos", lambda t: True)):
+    for k, si in (("banca", es_banca), ("titular", lambda t: t >= 0.8), ("medio", lambda t: 0.35 < t < 0.8), ("todos", lambda t: True)):
         D = {}
         for x in H:
             if si(round(x[3], 2)):

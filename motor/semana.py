@@ -89,6 +89,10 @@ def resume(reg, desde, hasta, ent, entreno):
         if None not in (b, b0, pts, pts0) and b != b0:
             dice = lambda v, suma, quita, igual: igual if not v else f"les {suma if v > 0 else quita} {abs(v):g} {'punto' if abs(v) == 1 else 'puntos'}"
             txt.append(f"También corrigió los «N o más», porque entraban {'más' if b > b0 else 'menos'} de lo que decía: a los de 70 a 85% ahora {dice(pts, 'suma', 'quita', 'los deja igual')} (antes {dice(pts0, 'sumaba', 'quitaba', 'los dejaba igual')}).")
+        b, b0, pts, pts0 = (e.get(k) for k in ("banca", "bancaAntes", "bancaPuntos", "bancaPuntosAntes"))
+        if None not in (b, b0, pts, pts0) and b != b0 and round(abs(pts - pts0), 1):
+            v = round(pts - pts0, 1)
+            txt.append(f"A los jugadores de banca les {'subió' if v > 0 else 'bajó'} {abs(v):g} {'punto' if abs(v) == 1 else 'puntos'} en esos «N o más», porque entraban {'más' if v > 0 else 'menos'} de lo que decía.")
     else:
         txt.append("El entrenamiento de esta semana no corrió todavía.")
     f = lambda s: f"{int(s[8:10])} de {MES[int(s[5:7]) - 1]}"

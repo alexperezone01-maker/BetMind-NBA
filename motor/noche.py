@@ -16,6 +16,7 @@ import datetime as dt, glob, json, math, os, sys
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
 from geminis import x2, series
+from seguimiento import es_banca
 
 RAIZ = os.path.join(AQUI, "..")
 ROT = {"dia": "la del día", "elite": "la Élite", "plan": "el plan", "geminis": "Géminis", "lucky": "Lucky"}
@@ -77,7 +78,7 @@ def titulares(hasta):
 
 def grupo_de(t):
     t = None if t is None else round(t, 2)           # con dos decimales, como lo ensena la pagina («desde la banca»)
-    return None if t is None else "banca" if t <= 0.35 else "titular" if t >= 0.8 else "medio"
+    return None if t is None else "banca" if es_banca(t) else "titular" if t >= 0.8 else "medio"
 
 
 def lee_noche(reg, fecha, tem=None, tit=None):

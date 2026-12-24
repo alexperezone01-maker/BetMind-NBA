@@ -25,11 +25,17 @@ def mu_de_casa(p_obj, k, linea):
     return (lo + hi) / 2
 
 
-def k_escalon(PAR, t, n, linea):
+def es_banca(tit):
+    """casi nunca abre: menos de 35% de sus ultimos partidos (los recientes pesan mas), con dos decimales, como lo ensena la pagina"""
+    return tit is not None and round(tit, 2) <= 0.35
+
+
+def k_escalon(PAR, t, n, linea, banca=False):
     """Con que dispersion se pasa de la linea de la casa a «n o mas». Arriba de la linea manda k_forma. Abajo, k_casa por «abajo»: el numero que
-    aprende el entrenamiento de cada lunes (1 = la cuenta con la que empezo la pagina; mas grande = la casa sabe mas y los porcentajes altos suben)."""
+    aprende el entrenamiento de cada lunes (1 = la cuenta con la que empezo la pagina; mas grande = la casa sabe mas y los porcentajes altos suben).
+    Los jugadores de banca tienen el suyo, «abajoBanca»: entraban 4 puntos menos de lo que se decia (24-dic-2026). Mientras no lo haya, usan «abajo»."""
     k = PAR["k"][t]
-    return (PAR.get("k_forma") or {}).get(t, k) if n > linea else (PAR.get("k_casa") or PAR["k"]).get(t, k) * PAR.get("abajo", 1.0)
+    return (PAR.get("k_forma") or {}).get(t, k) if n > linea else (PAR.get("k_casa") or PAR["k"]).get(t, k) * (PAR.get("abajoBanca") if banca and PAR.get("abajoBanca") else PAR.get("abajo", 1.0))
 
 
 def k_anotada(x, linea, k, kf):

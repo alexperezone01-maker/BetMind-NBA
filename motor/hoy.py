@@ -15,7 +15,7 @@ from bajas_es import baja_es, estado_real
 import aperturas as aper
 from lectura import lectura
 from calificar import CAIDO
-from seguimiento import calibra, k_escalon, mu_de_casa, sigue
+from seguimiento import calibra, es_banca, k_escalon, mu_de_casa, sigue
 import geminis, lucky, repaso
 import statistics, csv
 
@@ -340,7 +340,7 @@ def main():
                     if x["t"] not in base or not x["c"] or not (1.12 <= x["c"] <= 4.0):
                         continue
                     k = PAR["k"][x["t"]]; b = base[x["t"]]
-                    ke = round(k_escalon(PAR, x["t"], x["l"], b["l"]), 4)
+                    ke = round(k_escalon(PAR, x["t"], x["l"], b["l"], es_banca(e["tit"])), 4)
                     casa = p_mas(mu_de_casa(b["casa"], ke, b["l"]), ke, x["l"])
                     mod = corrige(x["t"], p_mas(q["mu"][x["t"]], k, x["l"]))
                     p = casa + W_JUG * (mod - casa)

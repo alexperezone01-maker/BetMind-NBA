@@ -8,7 +8,8 @@
    casa. Se mueve 5 puntos por semana como mucho, y solo si el cambio sale mejor en 8 de cada 10 formas de revolver los dias: con pocos dias
    ese peso saltaba entre 0% y 50% por pura suerte (medido el 23-dic-2026).
 5) Con esas mismas lineas aprende cuanto se quedan cortos los "N o mas" por debajo de la linea ("abajo": decian 72% y pasaba 75%). Va por pasos, con
-   el mismo freno. Los picks ya anotados se siguen midiendo con su cuenta: cada uno la trae guardada.
+   el mismo freno. Los jugadores de banca llevan su propio numero ("abajoBanca"), porque a ellos la pagina les daba de mas: la primera vez se
+   arma repasando los lunes que ya pasaron, cada uno solo con lo anterior; despues, un paso por semana. Los picks ya anotados se siguen midiendo con su cuenta: cada uno la trae guardada.
 Deja el registro en web/datos/entrenamiento.json.   Uso:  python entrenar.py [--rapido]
        python entrenar.py --toca     solo dice si falta el de esta semana (el horario de GitHub falla seguido): lo pregunta cada actualizacion
 """
@@ -16,7 +17,7 @@ import functools, json, math, sys, os, glob, random, datetime as dt
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
 from modelo import Modelo, cargar, STATS, valor, nb_logpmf, p_mas, _dia
-from seguimiento import calibra, mu_de_casa
+from seguimiento import calibra, es_banca, mu_de_casa
 
 RAIZ = os.path.join(AQUI, "..")
 DIAS_JUEZ = 21
@@ -118,7 +119,9 @@ def buscar(J, base):
 
 REJILLA = [i / 20 for i in range(0, 11)]          # de 0% a 50%
 FORMAS = [round(0.8 + i / 10, 1) for i in range(13)]      # de 0.8 a 2.0: por cuanto se multiplica k_casa debajo de la linea (1 = como empezo la pagina)
+FORMAS_BANCA = [round(0.3 + i / 10, 1) for i in range(18)]      # de 0.3 a 2.0: lo mismo para los jugadores de banca, que piden un numero mas chico
 MIN_LINEAS = 5000
+MIN_BANCA = 2000                                 # opciones de la banca: hay una por cada cinco de los demas
 
 
 def lineas_limpias(juegos):
@@ -186,10 +189,12 @@ def decide_peso(filas, actual):
     return w, r
 
 
-def filas_abajo(juegos, params, L):
+def filas_abajo(juegos, params, L, banca=False):
     """Los "N o mas" por debajo de la linea de la casa que la pagina puede ensenar (de 50 a 93%), cada partido visto solo con lo anterior.
+    banca: solo los jugadores de banca (con FORMAS_BANCA) o solo los demas, para que cada grupo aprenda de lo suyo.
     -> [(dia, prob. del modelo ya calibrada, [prob. de la casa con cada una de las FORMAS], si llego)]"""
-    m, filas, cal, w, uno = Modelo(params), [], params.get("cal") or {}, params.get("w_jug", 0.15), FORMAS.index(1.0)
+    m, filas, cal, w, uno = Modelo(params), [], params.get("cal") or {}, params.get("w_jug", 0.15), (FORMAS_BANCA if banca else FORMAS).index(1.0)
+    formas = FORMAS_BANCA if banca else FORMAS
     base = params.get("k_casa") or params["k"]
     media, cola = functools.lru_cache(None)(mu_de_casa), functools.lru_cache(None)(p_mas)
     for j in juegos:
@@ -198,10 +203,10 @@ def filas_abajo(juegos, params, L):
             real = {p["id"]: p for p in j["jugadores"] if p.get("min")}
             for x in L[j["id"]]:
                 q, p, t = pr["jug"].get(x["a"]), real.get(x["a"]), x["t"]
-                if not q or not p or t not in STATS or q["n"] < 10 or q["min"] < 18 or not x.get("mas") or not x.get("menos") or x.get("l") is None:
+                if not q or not p or t not in STATS or q["n"] < 10 or q["min"] < 18 or not x.get("mas") or not x.get("menos") or x.get("l") is None or es_banca(m.jug[x["a"]]["tit"]) != banca:
                     continue
                 k, v, casa = params["k"][t], valor(p, t), round((1 / x["mas"]) / (1 / x["mas"] + 1 / x["menos"]), 3)
-                ks = [base.get(t, k) * z for z in FORMAS]
+                ks = [base.get(t, k) * z for z in formas]
                 mus = [media(casa, z, x["l"]) for z in ks]
                 for n in range(1, int(x["l"]) + 1):
                     c = cola(mus[uno], ks[uno], n); mod = calibra(t, cola(q["mu"][t], k, n), cal)
@@ -211,27 +216,41 @@ def filas_abajo(juegos, params, L):
     return filas
 
 
-def decide_abajo(filas, actual, w):
+def decide_abajo(filas, actual, w, formas=FORMAS, minimo=MIN_LINEAS):
     """-> (por cuanto se multiplica k_casa, {"opciones", "mejor", "seguro", "puntos", "puntosAntes"}). puntos: cuanto le suma eso a las opciones que con
     la cuenta del principio decian de 70 a 85%, en puntos de porcentaje; puntosAntes: cuanto les sumaba el numero de la semana pasada."""
-    D, uno, pon = {}, FORMAS.index(1.0), lambda c, pm: min(0.98, max(0.02, c + w * (pm - c)))
+    D, uno, pon = {}, formas.index(1.0), lambda c, pm: min(0.98, max(0.02, c + w * (pm - c)))
     for d, pm, cs, y in filas:
-        t = D.setdefault(d, [0.0] * len(FORMAS))
+        t = D.setdefault(d, [0.0] * len(formas))
         for i, c in enumerate(cs):
             p = pon(c, pm)
             t[i] -= math.log(p if y else 1 - p)
     r = {"opciones": len(filas), "mejor": None, "seguro": None, "puntos": None, "puntosAntes": None}
-    if len(filas) < MIN_LINEAS:
+    if len(filas) < minimo:
         return actual, r
-    m, r["mejor"], r["seguro"] = decide(D, FORMAS, actual)
+    m, r["mejor"], r["seguro"] = decide(D, formas, actual)
     S = [(pm, cs) for _, pm, cs, _ in filas if 0.70 <= pon(cs[uno], pm) < 0.85]
     for k, z in (("puntos", m), ("puntosAntes", actual)):
-        i = min(range(len(FORMAS)), key=lambda i: abs(FORMAS[i] - z))
+        i = min(range(len(formas)), key=lambda i: abs(formas[i] - z))
         r[k] = round(100 * sum(pon(cs[i], pm) - pon(cs[uno], pm) for pm, cs in S) / len(S), 1) if S else None
     return m, r
 
 
-FIJOS = ("w_jug", "w_eq", "cal", "k_forma", "k_casa", "abajo")      # no salen de buscar(): cada uno tiene su propio juez
+def arranca_banca(filas, empieza, w):
+    """el primer numero de la banca: el que tendria hoy si el entrenamiento la hubiera corregido desde el principio de la temporada, un paso cada
+    lunes y cada lunes solo con lo que habia pasado hasta ese dia"""
+    b = empieza
+    if not filas:
+        return b
+    d, fin = dt.date.fromisoformat(min(f[0] for f in filas)), dt.date.fromisoformat(max(f[0] for f in filas))
+    d += dt.timedelta(days=(7 - d.weekday()) % 7)
+    while d <= fin:
+        b, _ = decide_abajo([f for f in filas if f[0] < d.isoformat()], b, w, FORMAS_BANCA, MIN_BANCA)
+        d += dt.timedelta(days=7)
+    return b
+
+
+FIJOS = ("w_jug", "w_eq", "cal", "k_forma", "k_casa", "abajo", "abajoBanca")      # no salen de buscar(): cada uno tiene su propio juez
 
 
 def main():
@@ -265,16 +284,24 @@ def main():
     antes_b = final.get("abajo", 1.0)
     b, rb = decide_abajo(filas_abajo(juegos, final, L), antes_b, w)
     final["abajo"] = b
+    fb = filas_abajo(juegos, final, L, banca=True)
+    antes_n = final.get("abajoBanca") or antes_b      # sin numero propio usaban el de todos
+    nb, rn = decide_abajo(fb, final.get("abajoBanca") or arranca_banca(fb, antes_b, w), w, FORMAS_BANCA, MIN_BANCA)
+    if rn["mejor"] is not None:
+        final["abajoBanca"] = nb
+        rn["puntosAntes"] = decide_abajo(fb, antes_n, w, FORMAS_BANCA, MIN_BANCA)[1]["puntosAntes"]
     json.dump(final, open(rp, "w"), indent=1)
     rr = os.path.join(RAIZ, "web", "datos", "entrenamiento.json")
     reg = json.load(open(rr, encoding="utf-8")) if os.path.exists(rr) else []
     reg.append({"fecha": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "partidos": len(juegos), "ajuste": n_ent, "juez": len(juegos) - n_ent,
                 "lineasJuez": na, "actual": ja, "nuevo": jn, "cambio": bool(mejora and cambio), "queCambio": cambio if mejora else {},
                 "pesoModelo": w, "pesoAntes": antes, "pesoMejor": rp_["mejor"], "pesoSeguro": rp_["seguro"], "lineasPeso": rp_["lineas"], "diasPeso": rp_["dias"],
-                "abajo": b, "abajoAntes": antes_b, "abajoMejor": rb["mejor"], "abajoSeguro": rb["seguro"], "abajoOpciones": rb["opciones"], "abajoPuntos": rb["puntos"], "abajoPuntosAntes": rb["puntosAntes"]})
+                "abajo": b, "abajoAntes": antes_b, "abajoMejor": rb["mejor"], "abajoSeguro": rb["seguro"], "abajoOpciones": rb["opciones"], "abajoPuntos": rb["puntos"], "abajoPuntosAntes": rb["puntosAntes"],
+                "banca": nb, "bancaAntes": antes_n, "bancaMejor": rn["mejor"], "bancaSeguro": rn["seguro"], "bancaOpciones": rn["opciones"], "bancaPuntos": rn["puntos"], "bancaPuntosAntes": rn["puntosAntes"]})
     json.dump(reg[-60:], open(rr, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     print("listo. peso del modelo:", antes, "->", w, rp_)
     print("debajo de la linea:", antes_b, "->", b, rb)
+    print("debajo de la linea, banca:", antes_n, "->", nb, rn)
 
 
 if __name__ == "__main__":
