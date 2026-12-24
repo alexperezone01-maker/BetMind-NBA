@@ -170,11 +170,11 @@
 "r": "El riesgo: sus minutos: sale de la banca y depende de cómo vaya el partido."
 },
 "precios": {
-"DraftKings": 1.58
+"DraftKings": 1.57
 },
-"cierre": 1.58,
-"cierreP": 0.599,
-"cierreVisto": "2026-12-24T03:08Z"
+"cierre": 1.57,
+"cierreP": 0.598,
+"cierreVisto": "2026-12-24T03:11Z"
 },
 {
 "fecha": "2026-12-23",
@@ -424,8 +424,8 @@
 "casa": 0.721,
 "ventaja": -0.063,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "gano",
+"revisada": true,
 "forma": 2,
 "minE": 27.2,
 "mu": 1.1,
@@ -434,7 +434,9 @@
 },
 "cierre": 1.37,
 "cierreP": 0.688,
-"cierreVisto": "2026-12-24T00:35Z"
+"cierreVisto": "2026-12-24T00:35Z",
+"real": 2,
+"minReal": 23
 },
 {
 "fecha": "2026-12-23",
@@ -591,7 +593,7 @@
 },
 "cierre": 1.32,
 "cierreP": 0.717,
-"cierreVisto": "2026-12-24T03:08Z"
+"cierreVisto": "2026-12-24T03:11Z"
 },
 {
 "fecha": "2026-12-23",
@@ -623,7 +625,7 @@
 },
 "cierre": 1.36,
 "cierreP": 0.716,
-"cierreVisto": "2026-12-24T03:08Z"
+"cierreVisto": "2026-12-24T03:11Z"
 },
 {
 "fecha": "2026-12-23",
@@ -651,11 +653,11 @@
 "mu": null,
 "precios": {
 "DraftKings": 1.446,
-"Caliente": 1.448
+"Caliente": 1.599
 },
-"cierre": 1.448,
-"cierreP": 0.662,
-"cierreVisto": "2026-12-24T03:08Z"
+"cierre": 1.599,
+"cierreP": 0.66,
+"cierreVisto": "2026-12-24T03:11Z"
 },
 {
 "fecha": "2026-12-23",
@@ -721,12 +723,12 @@
 "dif": 0.174,
 "abre": 1.79,
 "abreP": 0.521,
-"cierre": 1.971,
-"cierreP": 0.474,
-"cierreVisto": "2026-12-24T03:08Z",
+"cierre": 1.984,
+"cierreP": 0.471,
+"cierreVisto": "2026-12-24T03:11Z",
 "est": true,
 "lineaHoy": 13.5,
-"cuotaHoy": 1.76
+"cuotaHoy": 1.77
 },
 {
 "fecha": "2026-12-23",
@@ -819,8 +821,8 @@
 "casa": 0.646,
 "ventaja": -0.023,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "perdio",
+"revisada": true,
 "forma": 2,
 "minE": 25.2,
 "mu": 7.6,
@@ -831,7 +833,10 @@
 },
 "cierre": 1.6,
 "cierreP": 0.599,
-"cierreVisto": "2026-12-24T00:35Z"
+"cierreVisto": "2026-12-24T00:35Z",
+"real": 5,
+"minReal": 20,
+"rev": "min"
 },
 {
 "fecha": "2026-12-23",
