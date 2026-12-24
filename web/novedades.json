@@ -2,7 +2,7 @@
  {
   "id": "2026-12-24-claude-1",
   "fecha": "2026-12-24",
-  "ts": "2026-12-24T16:46:29Z",
+  "ts": "2026-12-24T16:53:06Z",
   "t": "Lectura de la noche",
   "txt": "Al terminar cada noche el modelo escribe solo su lectura: qué entró, cada cuánto pasa una noche así, quién falló por jugar menos minutos y si fue mala suerte o falla de la regla, con los números de la temporada. Llega como aviso y queda en Mejor y en Historial, pestaña Modelo. Además: «se enfrió» ya avisa una sola vez por pick, Lucky dice bien quiénes fallaron y Apertura enseña el movimiento del mercado con un decimal."
  },
