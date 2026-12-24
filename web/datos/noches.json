@@ -1,0 +1,69 @@
+[
+{
+"fecha": "2026-12-22",
+"dia": "mar 22 de dic",
+"t": "Lectura de la noche · buena noche",
+"ver": "buena",
+"dinero": 47.0,
+"cada": 1.5,
+"cortos": [],
+"grupo": null,
+"txt": [
+"Entró la del día, que tenía 66%. Dinero simulado: +$47.",
+"Estrellas 3 de 3 (se esperaban 2.2): dentro de lo normal.",
+"Buena noche, dentro de lo que el modelo esperaba."
+],
+"corto": [
+"Entró la del día, que tenía 66%. Dinero simulado: +$47.",
+"Buena noche, dentro de lo que el modelo esperaba."
+],
+"hecho": "2026-12-24T16:53Z"
+},
+{
+"fecha": "2026-12-23",
+"dia": "mié 23 de dic",
+"t": "Lectura de la noche · ojo con la banca",
+"ver": "ojo",
+"dinero": -220.0,
+"cada": 5.5,
+"cortos": [
+{
+"n": "Grimes",
+"min": 22,
+"minE": 30.1
+},
+{
+"n": "Bryant",
+"min": 17,
+"minE": 24.6
+},
+{
+"n": "Caldwell-Pope",
+"min": 20,
+"minE": 25.2
+}
+],
+"grupo": {
+"k": "banca",
+"menos": true,
+"n": 4815,
+"dice": 0.731,
+"paso": 0.691,
+"de": -0.079,
+"a": -0.006
+},
+"txt": [
+"No entró ninguna de las 3 con dinero (la del día, Géminis y Lucky). Que fallen todas la misma noche pasa más o menos 1 de cada 5 o 6 noches. Dinero simulado: −$220.",
+"Estrellas 10 de 15 (se esperaban 9.6); Apertura 2 de 5 (se esperaban 2.6): dentro de lo normal.",
+"Grimes (22 de 30 min), Bryant (17 de 25 min) y Caldwell-Pope (20 de 25 min) jugaron bastante menos de lo esperado.",
+"2 de 3 son de banca. En la temporada, a los jugadores de banca la página les da 73% y cumplen 69% (4,815 opciones): cumplen menos de lo que decimos (entre 1 y 8 puntos menos). En las últimas tres semanas, 71% contra 73%. Juegan bastante menos de lo esperado 1 de cada 5 veces (los titulares, 1 de cada 7).",
+"Ojo: no todo fue mala suerte. A los jugadores de banca la página les viene dando de más esta temporada; queda marcado para revisar esa regla."
+],
+"corto": [
+"No entró ninguna de las 3 con dinero (la del día, Géminis y Lucky). Que fallen todas la misma noche pasa más o menos 1 de cada 5 o 6 noches. Dinero simulado: −$220.",
+"Por minutos: Grimes, Bryant y Caldwell-Pope.",
+"Ojo: no todo fue mala suerte. A los jugadores de banca la página les viene dando de más esta temporada; queda marcado para revisar esa regla."
+],
+"hecho": "2026-12-24T16:53Z"
+}
+]
