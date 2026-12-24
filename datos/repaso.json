@@ -31,5 +31,116 @@
 "a": 4
 }
 ]
+},
+"2026-12-23": {
+"t": "2026-12-24T15:15Z",
+"partidos": 15,
+"cambios": [
+{
+"juego": "CLE @ WSH",
+"n": "AJ Dybantsa",
+"s": "reb",
+"de": 6,
+"a": 5
+},
+{
+"juego": "CLE @ WSH",
+"n": "AJ Dybantsa",
+"s": "ast",
+"de": 3,
+"a": 4
+},
+{
+"juego": "CLE @ WSH",
+"n": "AJ Dybantsa",
+"s": "per",
+"de": 2,
+"a": 3
+},
+{
+"juego": "CLE @ WSH",
+"n": "Will Riley",
+"s": "per",
+"de": 1,
+"a": 0
+},
+{
+"juego": "CHI @ MIA",
+"n": "Drew Peterson",
+"s": "rob",
+"de": 1,
+"a": 2
+},
+{
+"juego": "CHI @ MIA",
+"n": "Tobe Awaka",
+"s": "rob",
+"de": 1,
+"a": 0
+},
+{
+"juego": "CHI @ MIA",
+"n": "Jaylin Sellers",
+"s": "rob",
+"de": 3,
+"a": 4
+},
+{
+"juego": "CHI @ MIA",
+"n": "Jaylin Sellers",
+"s": "per",
+"de": 0,
+"a": 1
+},
+{
+"juego": "CHI @ MIA",
+"n": "Davion Mitchell",
+"s": "rob",
+"de": 0,
+"a": 1
+},
+{
+"juego": "CHI @ MIA",
+"n": "Myron Gardner",
+"s": "per",
+"de": 1,
+"a": 2
+},
+{
+"juego": "CHI @ MIA",
+"n": "Nick Richards",
+"s": "reb",
+"de": 1,
+"a": 2
+},
+{
+"juego": "OKC @ NO",
+"n": "Isaiah Hartenstein",
+"s": "tap",
+"de": 1,
+"a": 2
+},
+{
+"juego": "MIN @ MIL",
+"n": "Kel'el Ware",
+"s": "ast",
+"de": 1,
+"a": 2
+},
+{
+"juego": "DAL @ SAC",
+"n": "Precious Achiuwa",
+"s": "reb",
+"de": 8,
+"a": 7
+},
+{
+"juego": "DAL @ SAC",
+"n": "Zach LaVine",
+"s": "tap",
+"de": 1,
+"a": 0
+}
+]
 }
 }
