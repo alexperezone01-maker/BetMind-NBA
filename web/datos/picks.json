@@ -170,11 +170,11 @@
 "r": "El riesgo: sus minutos: sale de la banca y depende de cómo vaya el partido."
 },
 "precios": {
-"DraftKings": 1.57
+"DraftKings": 1.58
 },
-"cierre": 1.57,
-"cierreP": 0.598,
-"cierreVisto": "2026-12-24T03:03Z"
+"cierre": 1.58,
+"cierreP": 0.599,
+"cierreVisto": "2026-12-24T03:08Z"
 },
 {
 "fecha": "2026-12-23",
@@ -324,8 +324,8 @@
 "casa": 0.709,
 "ventaja": -0.075,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "perdio",
+"revisada": true,
 "forma": 2,
 "minE": 32.6,
 "mu": 4.2,
@@ -334,7 +334,10 @@
 },
 "cierre": 1.36,
 "cierreP": 0.688,
-"cierreVisto": "2026-12-24T00:35Z"
+"cierreVisto": "2026-12-24T00:35Z",
+"real": 2,
+"minReal": 32,
+"rev": "juego"
 },
 {
 "fecha": "2026-12-23",
@@ -588,7 +591,7 @@
 },
 "cierre": 1.32,
 "cierreP": 0.717,
-"cierreVisto": "2026-12-24T03:03Z"
+"cierreVisto": "2026-12-24T03:08Z"
 },
 {
 "fecha": "2026-12-23",
@@ -620,7 +623,7 @@
 },
 "cierre": 1.36,
 "cierreP": 0.716,
-"cierreVisto": "2026-12-24T03:03Z"
+"cierreVisto": "2026-12-24T03:08Z"
 },
 {
 "fecha": "2026-12-23",
@@ -651,8 +654,8 @@
 "Caliente": 1.448
 },
 "cierre": 1.448,
-"cierreP": 0.665,
-"cierreVisto": "2026-12-24T03:03Z"
+"cierreP": 0.662,
+"cierreVisto": "2026-12-24T03:08Z"
 },
 {
 "fecha": "2026-12-23",
@@ -718,12 +721,12 @@
 "dif": 0.174,
 "abre": 1.79,
 "abreP": 0.521,
-"cierre": 1.98,
-"cierreP": 0.471,
-"cierreVisto": "2026-12-24T03:03Z",
-"precios": {
-"DraftKings": 1.98
-}
+"cierre": 1.971,
+"cierreP": 0.474,
+"cierreVisto": "2026-12-24T03:08Z",
+"est": true,
+"lineaHoy": 13.5,
+"cuotaHoy": 1.76
 },
 {
 "fecha": "2026-12-23",
@@ -744,8 +747,8 @@
 "casa": 0.495,
 "ventaja": -0.018,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "gano",
+"revisada": true,
 "forma": 2,
 "minE": 30.4,
 "mu": 9.5,
@@ -757,7 +760,9 @@
 "cierreVisto": "2026-12-24T00:35Z",
 "est": true,
 "lineaHoy": 9.5,
-"cuotaHoy": 1.89
+"cuotaHoy": 1.89,
+"real": 10,
+"minReal": 35
 },
 {
 "fecha": "2026-12-23",
@@ -778,8 +783,8 @@
 "casa": 0.74,
 "ventaja": -0.026,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "perdio",
+"revisada": true,
 "forma": 2,
 "minE": 24.6,
 "mu": 4.2,
@@ -790,7 +795,10 @@
 },
 "cierre": 1.35,
 "cierreP": 0.719,
-"cierreVisto": "2026-12-24T00:35Z"
+"cierreVisto": "2026-12-24T00:35Z",
+"real": 1,
+"minReal": 17,
+"rev": "min"
 },
 {
 "fecha": "2026-12-23",
@@ -916,8 +924,8 @@
 "casa": 0.423,
 "ventaja": -0.025,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "gano",
+"revisada": true,
 "forma": 3,
 "k": 12,
 "minE": 30.4,
@@ -929,7 +937,9 @@
 "cierreVisto": "2026-12-24T00:35Z",
 "precios": {
 "DraftKings": 2.11
-}
+},
+"real": 2,
+"minReal": 35
 },
 {
 "fecha": "2026-12-23",
