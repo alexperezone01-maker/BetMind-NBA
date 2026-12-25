@@ -308,7 +308,7 @@ const otraDia = x => { const L = (D.cerca || []).filter(c => c.txt !== x.txt && 
 function otraHtml(x) {
   if (!E.cambio || !porJugar(x)) return "";
   const { si, casi } = otraDia(x), c = si || casi, donde = c && `${esc(c.juego)}, ${dia(c.inicio)} ${hora(c.inicio)}`;
-  const pie = `<div class="sub" style="margin-top:6px">Precio de referencia ${aLas(D.generado)}. El pick anotado no se cambia y la otra no entra al historial.</div>`;
+  const pie = `<div class="sub" style="margin-top:6px">Con el precio de referencia que había ${aLas(D.generado)} · El pick anotado no se cambia y la otra no entra al historial.</div>`;
   if (si) return `<div class="nota"><b>Otra que sí conviene ahora: ${esc(si.txt)}</b><br>Paga <b class="num">${cu(si.cuota)}</b> · ${pct(si.p)} de acierto · vale desde <b class="num">${cu(conviene(si.p))}</b><br>${donde}${pie}</div>`;
   return `<div class="nota"><b>Ahora no hay otra que convenga.</b> ${casi ? `La más cercana es ${esc(casi.txt)} (${donde}): paga <b class="num">${cu(casi.cuota)}</b> y tendría que pagar <b class="num">${cu(conviene(casi.p))}</b>. ` : ""}Si tu casa no llega al precio, lo mejor es dejarla pasar.${pie}</div>`;
 }
@@ -325,7 +325,8 @@ function conDinero(x) {
   if (filas.length >= 2) return `<b>Qué paga cada casa.</b> Vale la pena desde <b class="num">${cu(pide)}</b>${hoyP}.
     <table><tbody>${filas.sort((a, b) => b.q - a.q).map(f => `<tr><td>${esc(f.c)}${f.ref ? ' <span class="sub">· referencia, no es mexicana</span>' : f.tuya ? ' <span class="sub">· la tuya</span>' : f.hora ? ` <span class="sub">· precio de ${f.hora.startsWith("1:") ? "la" : "las"} ${f.hora}</span>` : ""}</td><td class="num ${f.q >= pide && !f.ref && !f.viejo ? "pos" : ""}">${cu(f.q)}</td><td>${f.ref ? "—" : f.viejo ? (f.q >= pide ? "Valía" : "No llegaba") : f.q >= pide ? '<b class="pos">Vale</b>' : "No llega"}</td></tr>`).join("")}</tbody></table>${aviso}`;
   if (x.lineaHoy != null) return `La casa de referencia ya movió la línea a <b class="num">${movida(x)}</b>. Si la tuya todavía tiene la de este pick, vale la pena desde <b class="num">${cu(pide)}</b>${hoyP}.`;
-  return `Solo valdría la pena si tu casa paga <b class="num">${cu(pide)}</b> o más${hoyP}. Con menos, es solo de práctica.`;
+  const cayo = x.clase !== "geminis" && x.cierre != null && !precioViejo(x) && x.cierre * pAhora(x) < 1 && x.cuota - x.cierre >= 0.045 ? `<b style="color:var(--ambar)">Ya no conviene a ${cu(x.cierre)}.</b> ` : "";
+  return cayo + `Solo valdría la pena si tu casa paga <b class="num">${cu(pide)}</b> o más${hoyP}. Con menos, es solo de práctica.`;
 }
 function lectHtml(x, siempre) {
   const le = x.estado === "pendiente" || siempre ? ((D.lecturas || {})[x.partido + "|" + x.txt] || x.lectura) : null;
