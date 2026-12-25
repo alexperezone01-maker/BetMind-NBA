@@ -1139,11 +1139,11 @@
 "minE": 35.2,
 "mu": 10.7,
 "precios": {
-"DraftKings": 1.32
+"DraftKings": 1.34
 },
-"cierre": 1.32,
-"cierreP": 0.75,
-"cierreVisto": "2026-12-25T15:15Z"
+"cierre": 1.34,
+"cierreP": 0.729,
+"cierreVisto": "2026-12-25T15:35Z"
 },
 {
 "fecha": "2026-12-25",
@@ -1175,7 +1175,7 @@
 },
 "cierre": 1.27,
 "cierreP": 0.749,
-"cierreVisto": "2026-12-25T15:15Z"
+"cierreVisto": "2026-12-25T15:35Z"
 },
 {
 "fecha": "2026-12-25",
@@ -1203,11 +1203,11 @@
 "minE": 28.9,
 "mu": 5.3,
 "precios": {
-"DraftKings": 1.41
+"DraftKings": 1.4
 },
-"cierre": 1.41,
-"cierreP": 0.665,
-"cierreVisto": "2026-12-25T15:15Z"
+"cierre": 1.4,
+"cierreP": 0.672,
+"cierreVisto": "2026-12-25T15:35Z"
 },
 {
 "fecha": "2026-12-25",
@@ -1237,11 +1237,11 @@
 "dif": 0.119,
 "abre": 2.04,
 "abreP": 0.457,
-"cierre": 2.21,
-"cierreP": 0.423,
-"cierreVisto": "2026-12-25T15:15Z",
+"cierre": 2.2,
+"cierreP": 0.426,
+"cierreVisto": "2026-12-25T15:35Z",
 "precios": {
-"DraftKings": 2.21
+"DraftKings": 2.2
 }
 },
 {
@@ -1274,7 +1274,7 @@
 },
 "cierre": 1.47,
 "cierreP": 0.638,
-"cierreVisto": "2026-12-25T15:15Z"
+"cierreVisto": "2026-12-25T15:35Z"
 },
 {
 "fecha": "2026-12-25",
@@ -1306,7 +1306,7 @@
 },
 "cierre": 1.34,
 "cierreP": 0.737,
-"cierreVisto": "2026-12-25T15:15Z"
+"cierreVisto": "2026-12-25T15:35Z"
 },
 {
 "fecha": "2026-12-25",
@@ -1338,7 +1338,7 @@
 "abreP": 0.485,
 "cierre": 1.86,
 "cierreP": 0.505,
-"cierreVisto": "2026-12-25T15:15Z",
+"cierreVisto": "2026-12-25T15:35Z",
 "precios": {
 "DraftKings": 1.86
 }
@@ -1376,7 +1376,7 @@
 },
 "cierre": 1.7,
 "cierreP": 0.549,
-"cierreVisto": "2026-12-25T15:15Z"
+"cierreVisto": "2026-12-25T15:35Z"
 },
 {
 "fecha": "2026-12-25",
@@ -1417,7 +1417,7 @@
 },
 "cierre": 1.34,
 "cierreP": 0.737,
-"cierreVisto": "2026-12-25T15:15Z"
+"cierreVisto": "2026-12-25T15:35Z"
 },
 {
 "fecha": "2026-12-25",
@@ -1448,8 +1448,8 @@
 "DraftKings": 1.29
 },
 "cierre": 1.29,
-"cierreP": 0.755,
-"cierreVisto": "2026-12-25T15:15Z"
+"cierreP": 0.756,
+"cierreVisto": "2026-12-25T15:35Z"
 },
 {
 "fecha": "2026-12-25",
@@ -1484,7 +1484,7 @@
 },
 "cierre": 1.87,
 "cierreP": 0.503,
-"cierreVisto": "2026-12-25T15:15Z"
+"cierreVisto": "2026-12-25T15:35Z"
 },
 {
 "fecha": "2026-12-25",
@@ -1518,7 +1518,7 @@
 },
 "cierre": 1.34,
 "cierreP": 0.712,
-"cierreVisto": "2026-12-25T15:15Z"
+"cierreVisto": "2026-12-25T15:35Z"
 },
 {
 "fecha": "2026-12-25",
@@ -1552,7 +1552,7 @@
 },
 "cierre": 1.34,
 "cierreP": 0.737,
-"cierreVisto": "2026-12-25T15:15Z"
+"cierreVisto": "2026-12-25T15:35Z"
 },
 {
 "fecha": "2026-12-25",
@@ -1582,11 +1582,11 @@
 "pata": 1,
 "juntas": 60.25,
 "precios": {
-"DraftKings": 1.98
+"DraftKings": 1.99
 },
-"cierre": 1.98,
-"cierreP": 0.472,
-"cierreVisto": "2026-12-25T15:15Z"
+"cierre": 1.99,
+"cierreP": 0.469,
+"cierreVisto": "2026-12-25T15:35Z"
 },
 {
 "fecha": "2026-12-25",
@@ -1620,7 +1620,7 @@
 },
 "cierre": 2.5,
 "cierreP": 0.373,
-"cierreVisto": "2026-12-25T15:15Z"
+"cierreVisto": "2026-12-25T15:35Z"
 },
 {
 "fecha": "2026-12-25",
@@ -1654,7 +1654,7 @@
 },
 "cierre": 2.23,
 "cierreP": 0.419,
-"cierreVisto": "2026-12-25T15:15Z"
+"cierreVisto": "2026-12-25T15:35Z"
 },
 {
 "fecha": "2026-12-25",
@@ -1685,7 +1685,7 @@
 "juntas": 60.25,
 "cierre": 2.1,
 "cierreP": 0.444,
-"cierreVisto": "2026-12-25T15:15Z",
+"cierreVisto": "2026-12-25T15:35Z",
 "precios": {
 "DraftKings": 2.1
 }
@@ -1722,6 +1722,6 @@
 },
 "cierre": 2.1,
 "cierreP": 0.444,
-"cierreVisto": "2026-12-25T15:15Z"
+"cierreVisto": "2026-12-25T15:35Z"
 }
 ]
