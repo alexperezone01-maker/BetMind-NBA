@@ -1209,7 +1209,7 @@
 },
 "cierre": 1.4,
 "cierreP": 0.672,
-"cierreVisto": "2026-12-25T20:16Z"
+"cierreVisto": "2026-12-25T20:35Z"
 },
 {
 "fecha": "2026-12-25",
@@ -1279,7 +1279,7 @@
 },
 "cierre": 1.45,
 "cierreP": 0.646,
-"cierreVisto": "2026-12-25T20:16Z"
+"cierreVisto": "2026-12-25T20:35Z"
 },
 {
 "fecha": "2026-12-25",
@@ -1311,7 +1311,7 @@
 },
 "cierre": 1.35,
 "cierreP": 0.737,
-"cierreVisto": "2026-12-25T20:16Z"
+"cierreVisto": "2026-12-25T20:35Z"
 },
 {
 "fecha": "2026-12-25",
@@ -1414,8 +1414,8 @@
 "lectura": {
 "f": [
 "Llegó a 6 en 10 de sus últimos 10; promedia 12.6 puntos en ese tramo.",
-"Se esperan 25 minutos desde la banca; suben por las bajas de su equipo.",
-"No juega Brazile.",
+"Se esperan 26 minutos desde la banca; suben por las bajas de su equipo.",
+"No juegan Hachimura y Brazile.",
 "El mercado le daba 67% cuando se anotó y ahora 74%."
 ],
 "r": "El riesgo: sus minutos: sale de la banca y depende de cómo vaya el partido."
@@ -1425,7 +1425,7 @@
 },
 "cierre": 1.35,
 "cierreP": 0.737,
-"cierreVisto": "2026-12-25T20:16Z"
+"cierreVisto": "2026-12-25T20:35Z"
 },
 {
 "fecha": "2026-12-25",
@@ -1457,7 +1457,7 @@
 },
 "cierre": 1.28,
 "cierreP": 0.761,
-"cierreVisto": "2026-12-25T20:16Z"
+"cierreVisto": "2026-12-25T20:35Z"
 },
 {
 "fecha": "2026-12-25",
@@ -1488,11 +1488,11 @@
 "abre": 1.83,
 "abreP": 0.515,
 "precios": {
-"DraftKings": 1.85
+"DraftKings": 1.86
 },
-"cierre": 1.85,
-"cierreP": 0.508,
-"cierreVisto": "2026-12-25T20:16Z"
+"cierre": 1.86,
+"cierreP": 0.505,
+"cierreVisto": "2026-12-25T20:35Z"
 },
 {
 "fecha": "2026-12-25",
@@ -1522,11 +1522,11 @@
 "pata": 1,
 "juntas": 2.03,
 "precios": {
-"DraftKings": 1.33
+"DraftKings": 1.35
 },
-"cierre": 1.33,
-"cierreP": 0.719,
-"cierreVisto": "2026-12-25T20:16Z"
+"cierre": 1.35,
+"cierreP": 0.708,
+"cierreVisto": "2026-12-25T20:35Z"
 },
 {
 "fecha": "2026-12-25",
@@ -1560,7 +1560,7 @@
 },
 "cierre": 1.35,
 "cierreP": 0.737,
-"cierreVisto": "2026-12-25T20:16Z"
+"cierreVisto": "2026-12-25T20:35Z"
 },
 {
 "fecha": "2026-12-25",
@@ -1664,7 +1664,7 @@
 },
 "cierre": 2.09,
 "cierreP": 0.447,
-"cierreVisto": "2026-12-25T20:16Z"
+"cierreVisto": "2026-12-25T20:35Z"
 },
 {
 "fecha": "2026-12-25",
@@ -1695,7 +1695,7 @@
 "juntas": 60.25,
 "cierre": 2.05,
 "cierreP": 0.455,
-"cierreVisto": "2026-12-25T20:16Z",
+"cierreVisto": "2026-12-25T20:35Z",
 "precios": {
 "DraftKings": 2.05
 }
@@ -1732,7 +1732,7 @@
 },
 "cierre": 2.09,
 "cierreP": 0.447,
-"cierreVisto": "2026-12-25T20:16Z"
+"cierreVisto": "2026-12-25T20:35Z"
 },
 {
 "fecha": "2026-12-25",
@@ -1763,10 +1763,10 @@
 "abre": 1.79,
 "abreP": 0.523,
 "precios": {
-"DraftKings": 1.89
+"DraftKings": 1.9
 },
-"cierre": 1.89,
-"cierreP": 0.493,
-"cierreVisto": "2026-12-25T20:16Z"
+"cierre": 1.9,
+"cierreP": 0.492,
+"cierreVisto": "2026-12-25T20:35Z"
 }
 ]
