@@ -208,6 +208,7 @@ function vistaAvisosCompu() {
   return h + codigoIcono() + `<h2>Qué avisa</h2><ul class="lect"><li><b>Pick nuevo:</b> la del día, Élite, el plan, Géminis, Lucky y Apertura, en cuanto se anotan.</li>
       <li><b>Lucky:</b> si se cae, cuando ya solo le falta una y, el día que toque, si entra.</li>
       <li><b>Una hora antes:</b> si el pick sigue en pie, si su jugador está en la lista de bajas y desde qué cuota conviene todavía.</li>
+      <li><b>Ya no conviene:</b> si el precio de la del día, el plan, Élite o Géminis bajó y ya no vale la pena, y si después vuelve a convenir.</li>
       <li><b>Tu casa paga de más:</b> dos veces al día, cuando se lee el precio de 1xBet, si paga arriba de lo justo.</li>
       <li><b>Lectura de la noche:</b> al terminar el último partido, cómo le fue a los picks, cada cuánto pasa algo así y si la falla fue mala suerte o de la regla.</li>
       <li><b>Cada lunes</b> en la mañana: cómo fue tu semana y qué cambió el modelo.</li>
@@ -302,6 +303,15 @@ const porJugar = x => x.estado === "pendiente" && new Date(x.inicio) > new Date(
 const frio = x => porJugar(x) && x.cierreP != null && x.casa - x.cierreP >= 0.0295;
 const friaTxt = x => frio(x) ? ` · <b style="color:var(--ambar)">se enfrió</b> (${pct(x.casa)} → ${pct(x.cierreP)})` : "";      // para los renglones
 const frioNota = x => frio(x) ? `<div class="nota" style="border-color:var(--ambar)"><b style="color:var(--ambar)">Se enfrió.</b> El mercado le daba ${pct(x.casa)} cuando se anotó y ahora ${pct(x.cierreP)}${x.lineaHoy != null ? `, con la línea en ${movida(x)}` : ""}. El pick no se cambia: queda así en el historial.</div>` : "";
+// «Ver otra»: la que hoy cumple lo de la del dia al precio de ahora, por si la anotada ya bajo. No cambia el pick anotado ni entra al historial.
+const otraDia = x => { const L = (D.cerca || []).filter(c => c.txt !== x.txt && (!x.quien || c.quien !== x.quien) && new Date(c.inicio) > new Date()); return { si: L.filter(c => c.cuota >= conviene(c.p))[0], casi: L[0] }; };
+function otraHtml(x) {
+  if (!E.cambio || !porJugar(x)) return "";
+  const { si, casi } = otraDia(x), c = si || casi, donde = c && `${esc(c.juego)}, ${dia(c.inicio)} ${hora(c.inicio)}`;
+  const pie = `<div class="sub" style="margin-top:6px">Precio de referencia ${aLas(D.generado)}. El pick anotado no se cambia y la otra no entra al historial.</div>`;
+  if (si) return `<div class="nota"><b>Otra que sí conviene ahora: ${esc(si.txt)}</b><br>Paga <b class="num">${cu(si.cuota)}</b> · ${pct(si.p)} de acierto · vale desde <b class="num">${cu(conviene(si.p))}</b><br>${donde}${pie}</div>`;
+  return `<div class="nota"><b>Ahora no hay otra que convenga.</b> ${casi ? `La más cercana es ${esc(casi.txt)} (${donde}): paga <b class="num">${cu(casi.cuota)}</b> y tendría que pagar <b class="num">${cu(conviene(casi.p))}</b>. ` : ""}Si tu casa no llega al precio, lo mejor es dejarla pasar.${pie}</div>`;
+}
 // "menos de 1.5" se explica con el numero con el que falla
 const fallaCon = x => x.lado === "menos" && x.linea != null ? `Falla con ${Math.floor(x.linea) + 1}` : "";
 const falla = x => fallaCon(x) ? " · " + fallaCon(x).toLowerCase() : "";
@@ -455,7 +465,7 @@ function tarjetaPick(x, clase) {
     </div>
     ${x.nota ? `<div class="nota">${esc(x.nota)}</div>` : ""}
     ${tomeNota(x)}
-    <div class="fila"><button class="boton" data-mas="${clase}">${E.mas === clase ? "Ver menos" : "Ver más"}</button>${enVivo([x])}${p ? `<button class="boton" data-abrir="${p.id}" data-jug="${x.quien || ""}">Abrir el partido</button>` : ""}${tomeBoton(x)}</div>${tomeForm(x)}${extra}
+    <div class="fila"><button class="boton" data-mas="${clase}">${E.mas === clase ? "Ver menos" : "Ver más"}</button>${enVivo([x])}${p ? `<button class="boton" data-abrir="${p.id}" data-jug="${x.quien || ""}">Abrir el partido</button>` : ""}${tomeBoton(x)}${clase === "dia" && porJugar(x) ? `<button class="boton" data-cambio="1">${E.cambio ? "Cerrar" : "Ver otra"}</button>` : ""}</div>${tomeForm(x)}${clase === "dia" ? otraHtml(x) : ""}${extra}
   </section>`;
 }
 
@@ -938,6 +948,7 @@ function vistaHistorial() {
     const R = D.reglas, con1 = !!((D.fuentes || {}).x1 || (D.fuentes || {}).x1visto);
     h += `<section class="tarjeta"><div class="ceja"><span>Las reglas</span></div><ul>
       <li><b>La del día.</b> Una sola, escogida entre todos los partidos: sale cuando ya abrieron las líneas de jugadores de todos o, a más tardar, 3 horas antes del primero. Entra entre ${pct(R.dia.pmin)} y ${pct(R.dia.pmax)}, paga ${cu(R.dia.cuota)} o más y no cuesta más de ${Math.abs(R.dia.ventaja * 100)}% a la larga. Si ninguna cumple, ese día no hay. La tarjeta dice desde qué cuota valdría la pena con dinero.</li>
+      <li><b>Ver otra.</b> Si la del día bajó de precio, el botón busca una de entre ${pct(R.dia.pmin)} y ${pct(R.dia.pmax)} que pague lo que conviene ahora. No cambia el pick anotado.</li>
       <li><b>Se enfrió.</b> Si el mercado baja 3 puntos o más un pick ya anotado, la tarjeta lo avisa. El pick no se cambia.</li>
       <li><b>El plan.</b> Jugadores, cada uno una sola vez al día. Cuota de ${cu(R.plan.cmin)} a ${cu(R.plan.cmax)} con ${R.plan.ventaja * 100}% de ventaja o más. $${R.plan.monto} simulados, máximo ${R.plan.max} al día.</li>
       <li><b>Élite.</b> Una al día a cuota ${cu(R.elite.cuota)} o más, con ${pct(R.elite.pmin)} o más según el mercado, no según el modelo. Cuenta el precio de tu casa cuando lo hay.</li>
@@ -1107,6 +1118,7 @@ document.addEventListener("click", e => {
   else if (d.compu === "quita") { if (confirm("¿Dejar de recibir avisos en este celular?")) compuQuita(); return; }
   else if (d.instala) { const i = INST; INST = null; try { i && i.prompt(); } catch { } }
   else if (d.abrir) { E.tab = "partidos"; E.partido = d.abrir; if (d.jug) { const [p, j] = jugadorDe(d.jug); if (j) { E.sub = "jugadores"; E.lado = j.lado; E.jug = j.id; } } else if (!b.classList.contains("boton")) E.sub = "resumen"; }
+  else if (d.cambio) E.cambio = !E.cambio;
   else if (d.volver) E.partido = null;
   else if (d.sub) E.sub = d.sub;
   else if (d.lado) E.lado = d.lado;

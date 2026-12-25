@@ -5,6 +5,7 @@
    · Lucky: cuando sale, si se cae, cuando solo le falta una y si entra;
    · resultado en cuanto se califica, y el cierre del dia cuando ya no queda nada por jugarse (las estrellas van en el cierre);
    · alertas de un pick con dinero antes de su partido: su jugador pasa a duda o a fuera, o el mercado se enfria;
+   · el precio de la del dia, el plan, Elite o Geminis bajo y ya no conviene, y si despues vuelve a convenir (una vez cada uno);
    · los lunes, el resumen de la semana (web/datos/semanas.json, que arma motor/semana.py).
    · al cerrar cada dia, la lectura de la noche (web/datos/noches.json, que arma motor/noche.py): como le fue, cada cuanto pasa y si es la regla.
 No manda nada. Deja la cola en dos lados:
@@ -475,6 +476,49 @@ def avisos_alertas(reg, viejo_reg, hoy, viejo_hoy, ahora, ya=()):
     return out
 
 
+# ---- el precio bajo y ya no conviene (o volvio a convenir)
+def avisos_precio(reg, hoy, ahora, ya=()):
+    """Un pick vale por su precio: si paga menos de lo justo, y bastante menos que cuando se anoto, se avisa una vez. Si despues vuelve a pagar lo
+    que pide la pagina, tambien una vez. El mismo pick en dos secciones es un solo aviso. Solo cuenta el precio leido en esta actualizacion.
+    Geminis se mide junta: deja de valer cuando las dos ya no pagan lo que pide su regla."""
+    vivo = lambda x: x["estado"] == "pendiente" and t_iso(x["inicio"]) > ahora and x.get("cierre") and x.get("cierreP") is not None and x.get("cierreVisto") == hoy.get("generado")
+    huella = lambda s: hashlib.sha256(s.encode()).hexdigest()[:12]
+    G, out = {}, []
+    for x in reg:
+        if x["clase"] in ("dia", "elite", "plan") and vivo(x):
+            G.setdefault((x["fecha"], x["partido"], x["txt"]), []).append(x)
+    S = [(f, L) for f, L in series(reg).items() if len(L) == 2 and all(vivo(x) for x in L)]
+    meta = ((hoy.get("reglas") or {}).get("geminis") or {}).get("junta", 2.0)
+    for (f, _, txt), L in G.items():
+        L.sort(key=lambda x: ORDEN[x["clase"]])
+        x = L[0]
+        viva = min(x["p"], x["p"] + x["cierreP"] - x["casa"])            # la misma cuenta que la pagina
+        q, tag, vuelve = x["cierre"], "bajo-" + huella(f + "|" + txt), "volvio-" + huella(f + "|" + txt)
+        cerca = "cerca de " if x.get("est") or x.get("lineaHoy") is not None else ""
+        n = [ROTULO[y["clase"]] for y in L]
+        donde_va = ", ".join(n[:-1]) + " y " + n[-1] if len(n) > 1 else n[0]
+        donde_va = donde_va.replace(" y El", " y el").replace(", El", ", el")
+        a = {"url": "./#mejor", "urgente": True, "ttl": ttl_hasta(x["inicio"], ahora), "hasta": x["inicio"]}
+        if q * viva < 1 and x["cuota"] - q >= 0.045 and tag not in ya:
+            c = f'{donde_va}: bajó de {cu(x["cuota"])} a {cerca}{cu(q)}. Pide {cu(pide(viva))} o más; si tu casa no llega, déjala pasar.'
+            for g, P in S:                             # si tambien va en Geminis, que lo diga aqui y no en otro aviso
+                j, j0 = P[0]["cierre"] * P[1]["cierre"], P[0]["cuota"] * P[1]["cuota"]
+                gt = "bajo-" + huella(g + "|geminis")
+                if any(y["txt"] == txt for y in P) and j < meta and j0 - j >= 0.095 and gt not in ya:
+                    c += f" Géminis lleva este pick: juntas ya pagan {cu(j)}."
+            out.append(dict(a, t=f"Ya no conviene · {txt}", c=c + " " + donde(x)[0].upper() + donde(x)[1:], tag=tag))
+        elif tag in ya and vuelve not in ya and q >= pide(viva):
+            out.append(dict(a, t=f"Vuelve a convenir · {txt}", c=f'{donde_va}: ya paga {cerca}{cu(q)} otra vez (pide {cu(pide(viva))} o más). {donde(x)[0].upper() + donde(x)[1:]}', tag=vuelve))
+    dichos = {o["tag"] for o in out} | set(ya)
+    for g, P in S:
+        j, j0, tag, x = P[0]["cierre"] * P[1]["cierre"], P[0]["cuota"] * P[1]["cuota"], "bajo-" + huella(g + "|geminis"), min(P, key=lambda x: x["inicio"])
+        en_otro = any("bajo-" + huella(g + "|" + y["txt"]) in dichos for y in P)
+        if j < meta and j0 - j >= 0.095 and tag not in ya and not en_otro:
+            out.append({"t": f"Géminis ya no paga {cu(meta)}", "c": f"Las dos juntas bajaron de {cu(j0)} a {cu(j)}: {P[0]['txt']} y {P[1]['txt']}. Si tu casa no paga {cu(meta)} o más, déjala pasar.",
+                        "tag": tag, "url": "./#mejor/geminis", "urgente": True, "ttl": ttl_hasta(x["inicio"], ahora), "hasta": x["inicio"]})
+    return out
+
+
 # ---- todo junto
 def cola(reg, viejo_reg, hoy, viejo_hoy, ahora, ya=(), semanas=None, viejas=None, noches=None, noches_antes=None):
     """los avisos de esta actualizacion (sin los saludos). viejo_reg = lo ya publicado; ya = los rotulos de la cola guardada"""
@@ -483,7 +527,7 @@ def cola(reg, viejo_reg, hoy, viejo_hoy, ahora, ya=(), semanas=None, viejas=None
     nuevos = [x for x in reg if clave(x) not in antes and x["estado"] == "pendiente" and x.get("sello") == hoy.get("generado") and t_iso(x["inicio"]) > ahora]
     cal = [x for x in reg if x["estado"] in ("gano", "perdio", "nula") and antes.get(clave(x), {}).get("estado") == "pendiente" and x["fecha"] >= limite]
     A = []
-    for parte in (lambda: avisos_nuevos(nuevos, hoy.get("lecturas") or {}, ahora), lambda: avisos_valor(hoy, ahora), lambda: avisos_alertas(reg, viejo_reg, hoy, viejo_hoy, ahora, ya), lambda: avisos_previa(reg, hoy, ahora, ya),
+    for parte in (lambda: avisos_nuevos(nuevos, hoy.get("lecturas") or {}, ahora), lambda: avisos_valor(hoy, ahora), lambda: avisos_alertas(reg, viejo_reg, hoy, viejo_hoy, ahora, ya), lambda: avisos_precio(reg, hoy, ahora, ya), lambda: avisos_previa(reg, hoy, ahora, ya),
                   lambda: avisos_geminis(reg, antes, ahora), lambda: avisos_lucky(reg, antes, nuevos, ahora), lambda: avisos_resultados(cal, reg, ahora), lambda: avisos_noche(noches, noches_antes, ahora), lambda: avisos_semana(semanas, viejas, ahora)):
         try:
             A += parte()

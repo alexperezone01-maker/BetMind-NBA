@@ -1,5 +1,12 @@
 [
  {
+  "id": "2026-12-25-claude-1",
+  "fecha": "2026-12-25",
+  "ts": "2026-12-25T06:50:10Z",
+  "t": "Aviso cuando ya no conviene",
+  "txt": "Si el precio de la del día, el plan, Élite o Géminis baja y ya no vale la pena, te llega un aviso con lo que paga ahora y lo que hay que pedir. Si después vuelve a convenir, también. Y la del día tiene un botón nuevo, «Ver otra»: busca una que sí convenga al precio de ahora o te dice que mejor la dejes pasar. El pick anotado no cambia, para que el historial siga siendo de verdad."
+ },
+ {
   "id": "2026-12-24-claude-2",
   "fecha": "2026-12-24",
   "ts": "2026-12-24T19:11:56Z",
