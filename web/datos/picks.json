@@ -1212,7 +1212,7 @@
 },
 "cierre": 1.39,
 "cierreP": 0.672,
-"cierreVisto": "2026-12-25T22:35Z"
+"cierreVisto": "2026-12-25T22:55Z"
 },
 {
 "fecha": "2026-12-25",
@@ -1279,7 +1279,7 @@
 "mu": 1.2,
 "cierre": 1.44,
 "cierreP": 0.651,
-"cierreVisto": "2026-12-25T22:35Z",
+"cierreVisto": "2026-12-25T22:55Z",
 "precios": {
 "DraftKings": 1.44
 }
@@ -1309,12 +1309,10 @@
 "k": 5.2,
 "minE": 24.3,
 "mu": 9.9,
-"cierre": 1.12,
-"cierreP": 0.866,
-"cierreVisto": "2026-12-25T22:35Z",
-"precios": {
-"DraftKings": 1.12
-}
+"cierre": 1.078,
+"cierreP": 0.863,
+"cierreVisto": "2026-12-25T22:55Z",
+"est": true
 },
 {
 "fecha": "2026-12-25",
@@ -1421,16 +1419,14 @@
 "Llegó a 6 en 10 de sus últimos 10; promedia 12.6 puntos en ese tramo.",
 "Se esperan 26 minutos desde la banca; suben por las bajas de su equipo.",
 "No juegan Hachimura y Brazile.",
-"El mercado le daba 67% cuando se anotó y ahora 87%."
+"El mercado le daba 67% cuando se anotó y ahora 86%."
 ],
 "r": "El riesgo: sus minutos: sale de la banca y depende de cómo vaya el partido."
 },
-"cierre": 1.12,
-"cierreP": 0.866,
-"cierreVisto": "2026-12-25T22:35Z",
-"precios": {
-"DraftKings": 1.12
-}
+"cierre": 1.078,
+"cierreP": 0.863,
+"cierreVisto": "2026-12-25T22:55Z",
+"est": true
 },
 {
 "fecha": "2026-12-25",
@@ -1560,12 +1556,10 @@
 "mu": 10.1,
 "pata": 2,
 "juntas": 2.03,
-"cierre": 1.12,
-"cierreP": 0.866,
-"cierreVisto": "2026-12-25T22:35Z",
-"precios": {
-"DraftKings": 1.12
-}
+"cierre": 1.078,
+"cierreP": 0.863,
+"cierreVisto": "2026-12-25T22:55Z",
+"est": true
 },
 {
 "fecha": "2026-12-25",
@@ -1702,7 +1696,7 @@
 "juntas": 60.25,
 "cierre": 2.24,
 "cierreP": 0.417,
-"cierreVisto": "2026-12-25T22:35Z",
+"cierreVisto": "2026-12-25T22:55Z",
 "precios": {
 "DraftKings": 2.24
 }
@@ -1739,7 +1733,7 @@
 },
 "cierre": 2.0,
 "cierreP": 0.467,
-"cierreVisto": "2026-12-25T22:35Z"
+"cierreVisto": "2026-12-25T22:55Z"
 },
 {
 "fecha": "2026-12-25",
@@ -1774,6 +1768,6 @@
 },
 "cierre": 1.9,
 "cierreP": 0.491,
-"cierreVisto": "2026-12-25T22:35Z"
+"cierreVisto": "2026-12-25T22:55Z"
 }
 ]
