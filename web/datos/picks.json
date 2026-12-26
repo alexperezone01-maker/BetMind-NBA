@@ -1832,7 +1832,7 @@
 },
 "cierre": 1.31,
 "cierreP": 0.717,
-"cierreVisto": "2026-12-26T09:35Z"
+"cierreVisto": "2026-12-26T09:55Z"
 },
 {
 "fecha": "2026-12-26",
@@ -1860,11 +1860,11 @@
 "minE": 23.7,
 "mu": 7.9,
 "precios": {
-"DraftKings": 1.28
+"DraftKings": 1.29
 },
-"cierre": 1.28,
-"cierreP": 0.714,
-"cierreVisto": "2026-12-26T09:35Z"
+"cierre": 1.29,
+"cierreP": 0.72,
+"cierreVisto": "2026-12-26T09:55Z"
 },
 {
 "fecha": "2026-12-26",
@@ -1896,7 +1896,7 @@
 },
 "cierre": 1.34,
 "cierreP": 0.706,
-"cierreVisto": "2026-12-26T09:35Z"
+"cierreVisto": "2026-12-26T09:55Z"
 },
 {
 "fecha": "2026-12-26",
@@ -1926,12 +1926,12 @@
 "dif": 0.166,
 "abre": 1.94,
 "abreP": 0.481,
-"cierre": 1.941,
-"cierreP": 0.482,
-"cierreVisto": "2026-12-26T09:35Z",
+"cierre": 1.964,
+"cierreP": 0.475,
+"cierreVisto": "2026-12-26T09:55Z",
 "est": true,
 "lineaHoy": 19.5,
-"cuotaHoy": 1.79
+"cuotaHoy": 1.81
 },
 {
 "fecha": "2026-12-26",
@@ -1963,7 +1963,7 @@
 "abreP": 0.507,
 "cierre": 1.955,
 "cierreP": 0.477,
-"cierreVisto": "2026-12-26T09:35Z",
+"cierreVisto": "2026-12-26T09:55Z",
 "est": true,
 "lineaHoy": 33.5,
 "cuotaHoy": 1.86
@@ -1997,8 +1997,8 @@
 "DraftKings": 1.35
 },
 "cierre": 1.35,
-"cierreP": 0.718,
-"cierreVisto": "2026-12-26T09:35Z"
+"cierreP": 0.714,
+"cierreVisto": "2026-12-26T09:55Z"
 },
 {
 "fecha": "2026-12-26",
@@ -2033,7 +2033,7 @@
 },
 "cierre": 2.19,
 "cierreP": 0.427,
-"cierreVisto": "2026-12-26T09:35Z"
+"cierreVisto": "2026-12-26T09:55Z"
 },
 {
 "fecha": "2026-12-26",
@@ -2068,6 +2068,87 @@
 },
 "cierre": 2.24,
 "cierreP": 0.417,
-"cierreVisto": "2026-12-26T09:35Z"
+"cierreVisto": "2026-12-26T09:55Z"
+},
+{
+"fecha": "2026-12-26",
+"clase": "estrella",
+"sello": "2026-12-26T09:55Z",
+"partido": "401910189",
+"juego": "IND @ UTAH",
+"inicio": "2026-12-26T22:00Z",
+"txt": "Obi Toppin: 8 o más puntos",
+"quien": "4278355",
+"tipo": "pts",
+"lado": "llega",
+"linea": 8.0,
+"cuota": 1.31,
+"casaDe": "DraftKings",
+"p": 0.746,
+"modelo": 0.739,
+"casa": 0.747,
+"ventaja": -0.023,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 5.2,
+"minE": 20.7,
+"mu": 12.6
+},
+{
+"fecha": "2026-12-26",
+"clase": "estrella",
+"sello": "2026-12-26T09:55Z",
+"partido": "401910191",
+"juego": "TOR @ ORL",
+"inicio": "2026-12-27T00:00Z",
+"txt": "Tristan da Silva: 10 o más puntos",
+"quien": "4702382",
+"tipo": "pts",
+"lado": "llega",
+"linea": 10.0,
+"cuota": 1.32,
+"casaDe": "DraftKings",
+"p": 0.707,
+"modelo": 0.699,
+"casa": 0.708,
+"ventaja": -0.067,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 5.2,
+"minE": 34.0,
+"mu": 14.5
+},
+{
+"fecha": "2026-12-26",
+"clase": "apertura",
+"sello": "2026-12-26T09:55Z",
+"partido": "401910191",
+"juego": "TOR @ ORL",
+"inicio": "2026-12-27T00:00Z",
+"txt": "Immanuel Quickley: menos de 18.5 puntos",
+"quien": "4395724",
+"tipo": "pts",
+"lado": "menos",
+"linea": 18.5,
+"cuota": 1.9,
+"casaDe": "DraftKings",
+"p": 0.518,
+"modelo": 0.653,
+"casa": 0.495,
+"ventaja": -0.015,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 4,
+"minE": 30.4,
+"mu": 16.1,
+"dif": 0.161,
+"abre": 1.91,
+"abreP": 0.492
 }
 ]
