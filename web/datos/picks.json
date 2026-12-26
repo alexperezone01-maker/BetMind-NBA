@@ -1279,7 +1279,7 @@
 "mu": 1.2,
 "cierre": 1.48,
 "cierreP": 0.632,
-"cierreVisto": "2026-12-26T01:35Z",
+"cierreVisto": "2026-12-26T01:55Z",
 "precios": {
 "DraftKings": 1.48
 }
@@ -1309,11 +1309,11 @@
 "k": 5.2,
 "minE": 24.3,
 "mu": 9.9,
-"cierre": 1.15,
-"cierreP": 0.851,
-"cierreVisto": "2026-12-26T01:35Z",
+"cierre": 1.14,
+"cierreP": 0.855,
+"cierreVisto": "2026-12-26T01:55Z",
 "precios": {
-"DraftKings": 1.15
+"DraftKings": 1.14
 }
 },
 {
@@ -1421,15 +1421,15 @@
 "Llegó a 6 en 10 de sus últimos 10; promedia 12.6 puntos en ese tramo.",
 "Se esperan 26 minutos desde la banca; suben por las bajas de su equipo.",
 "No juegan Hachimura y Brazile.",
-"El mercado le daba 67% cuando se anotó y ahora 85%."
+"El mercado le daba 67% cuando se anotó y ahora 86%."
 ],
 "r": "El riesgo: sus minutos: sale de la banca y depende de cómo vaya el partido."
 },
-"cierre": 1.15,
-"cierreP": 0.851,
-"cierreVisto": "2026-12-26T01:35Z",
+"cierre": 1.14,
+"cierreP": 0.855,
+"cierreVisto": "2026-12-26T01:55Z",
 "precios": {
-"DraftKings": 1.15
+"DraftKings": 1.14
 }
 },
 {
@@ -1566,11 +1566,11 @@
 "mu": 10.1,
 "pata": 2,
 "juntas": 2.03,
-"cierre": 1.15,
-"cierreP": 0.851,
-"cierreVisto": "2026-12-26T01:35Z",
+"cierre": 1.14,
+"cierreP": 0.855,
+"cierreVisto": "2026-12-26T01:55Z",
 "precios": {
-"DraftKings": 1.15
+"DraftKings": 1.14
 }
 },
 {
@@ -1748,7 +1748,7 @@
 },
 "cierre": 2.06,
 "cierreP": 0.454,
-"cierreVisto": "2026-12-26T01:35Z"
+"cierreVisto": "2026-12-26T01:55Z"
 },
 {
 "fecha": "2026-12-25",
