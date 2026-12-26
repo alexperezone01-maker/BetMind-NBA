@@ -1832,7 +1832,7 @@
 },
 "cierre": 1.31,
 "cierreP": 0.717,
-"cierreVisto": "2026-12-26T07:35Z"
+"cierreVisto": "2026-12-26T07:55Z"
 },
 {
 "fecha": "2026-12-26",
@@ -1864,7 +1864,7 @@
 },
 "cierre": 1.29,
 "cierreP": 0.714,
-"cierreVisto": "2026-12-26T07:35Z"
+"cierreVisto": "2026-12-26T07:55Z"
 },
 {
 "fecha": "2026-12-26",
@@ -1892,11 +1892,11 @@
 "minE": 34.6,
 "mu": 5.2,
 "precios": {
-"DraftKings": 1.39
+"DraftKings": 1.38
 },
-"cierre": 1.39,
+"cierre": 1.38,
 "cierreP": 0.692,
-"cierreVisto": "2026-12-26T07:35Z"
+"cierreVisto": "2026-12-26T07:55Z"
 },
 {
 "fecha": "2026-12-26",
@@ -1931,7 +1931,7 @@
 },
 "cierre": 1.91,
 "cierreP": 0.488,
-"cierreVisto": "2026-12-26T07:35Z"
+"cierreVisto": "2026-12-26T07:55Z"
 },
 {
 "fecha": "2026-12-26",
@@ -1966,6 +1966,61 @@
 },
 "cierre": 1.9,
 "cierreP": 0.492,
-"cierreVisto": "2026-12-26T07:35Z"
+"cierreVisto": "2026-12-26T07:55Z"
+},
+{
+"fecha": "2026-12-26",
+"clase": "estrella",
+"sello": "2026-12-26T07:55Z",
+"partido": "401910190",
+"juego": "NO @ BKN",
+"inicio": "2026-12-26T23:00Z",
+"txt": "Saddiq Bey: 8 o más puntos",
+"quien": "4397136",
+"tipo": "pts",
+"lado": "llega",
+"linea": 8.0,
+"cuota": 1.35,
+"casaDe": "DraftKings",
+"p": 0.722,
+"modelo": 0.747,
+"casa": 0.717,
+"ventaja": -0.026,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 5.2,
+"minE": 25.5,
+"mu": 12.8
+},
+{
+"fecha": "2026-12-26",
+"clase": "apertura",
+"sello": "2026-12-26T07:55Z",
+"partido": "401910190",
+"juego": "NO @ BKN",
+"inicio": "2026-12-26T23:00Z",
+"txt": "Michael Porter Jr.: menos de 2.5 triples",
+"quien": "4278104",
+"tipo": "tpm",
+"lado": "menos",
+"linea": 2.5,
+"cuota": 2.19,
+"casaDe": "DraftKings",
+"p": 0.444,
+"modelo": 0.54,
+"casa": 0.427,
+"ventaja": -0.028,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 8,
+"minE": 31.3,
+"mu": 2.7,
+"dif": 0.113,
+"abre": 2.19,
+"abreP": 0.427
 }
 ]
