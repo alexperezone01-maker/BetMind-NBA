@@ -1832,7 +1832,7 @@
 },
 "cierre": 1.31,
 "cierreP": 0.717,
-"cierreVisto": "2026-12-26T09:55Z"
+"cierreVisto": "2026-12-26T10:15Z"
 },
 {
 "fecha": "2026-12-26",
@@ -1860,11 +1860,11 @@
 "minE": 23.7,
 "mu": 7.9,
 "precios": {
-"DraftKings": 1.29
+"DraftKings": 1.3
 },
-"cierre": 1.29,
-"cierreP": 0.72,
-"cierreVisto": "2026-12-26T09:55Z"
+"cierre": 1.3,
+"cierreP": 0.731,
+"cierreVisto": "2026-12-26T10:15Z"
 },
 {
 "fecha": "2026-12-26",
@@ -1896,7 +1896,7 @@
 },
 "cierre": 1.34,
 "cierreP": 0.706,
-"cierreVisto": "2026-12-26T09:55Z"
+"cierreVisto": "2026-12-26T10:15Z"
 },
 {
 "fecha": "2026-12-26",
@@ -1928,7 +1928,7 @@
 "abreP": 0.481,
 "cierre": 1.964,
 "cierreP": 0.475,
-"cierreVisto": "2026-12-26T09:55Z",
+"cierreVisto": "2026-12-26T10:15Z",
 "est": true,
 "lineaHoy": 19.5,
 "cuotaHoy": 1.81
@@ -1963,7 +1963,7 @@
 "abreP": 0.507,
 "cierre": 1.955,
 "cierreP": 0.477,
-"cierreVisto": "2026-12-26T09:55Z",
+"cierreVisto": "2026-12-26T10:15Z",
 "est": true,
 "lineaHoy": 33.5,
 "cuotaHoy": 1.86
@@ -1998,7 +1998,7 @@
 },
 "cierre": 1.35,
 "cierreP": 0.714,
-"cierreVisto": "2026-12-26T09:55Z"
+"cierreVisto": "2026-12-26T10:15Z"
 },
 {
 "fecha": "2026-12-26",
@@ -2033,7 +2033,7 @@
 },
 "cierre": 2.19,
 "cierreP": 0.427,
-"cierreVisto": "2026-12-26T09:55Z"
+"cierreVisto": "2026-12-26T10:15Z"
 },
 {
 "fecha": "2026-12-26",
@@ -2068,7 +2068,7 @@
 },
 "cierre": 2.24,
 "cierreP": 0.417,
-"cierreVisto": "2026-12-26T09:55Z"
+"cierreVisto": "2026-12-26T10:15Z"
 },
 {
 "fecha": "2026-12-26",
@@ -2094,7 +2094,13 @@
 "forma": 3,
 "k": 5.2,
 "minE": 20.7,
-"mu": 12.6
+"mu": 12.6,
+"precios": {
+"DraftKings": 1.3
+},
+"cierre": 1.3,
+"cierreP": 0.75,
+"cierreVisto": "2026-12-26T10:15Z"
 },
 {
 "fecha": "2026-12-26",
@@ -2120,7 +2126,13 @@
 "forma": 3,
 "k": 5.2,
 "minE": 34.0,
-"mu": 14.5
+"mu": 14.5,
+"precios": {
+"DraftKings": 1.32
+},
+"cierre": 1.32,
+"cierreP": 0.708,
+"cierreVisto": "2026-12-26T10:15Z"
 },
 {
 "fecha": "2026-12-26",
@@ -2149,6 +2161,38 @@
 "mu": 16.1,
 "dif": 0.161,
 "abre": 1.91,
-"abreP": 0.492
+"abreP": 0.492,
+"precios": {
+"DraftKings": 1.9
+},
+"cierre": 1.9,
+"cierreP": 0.495,
+"cierreVisto": "2026-12-26T10:15Z"
+},
+{
+"fecha": "2026-12-26",
+"clase": "estrella",
+"sello": "2026-12-26T10:15Z",
+"partido": "401910192",
+"juego": "DET @ CHI",
+"inicio": "2026-12-27T01:00Z",
+"txt": "Josh Giddey: 1 o más triples",
+"quien": "4871145",
+"tipo": "tpm",
+"lado": "llega",
+"linea": 1.0,
+"cuota": 1.32,
+"casaDe": "DraftKings",
+"p": 0.72,
+"modelo": 0.698,
+"casa": 0.723,
+"ventaja": -0.05,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 10.4,
+"minE": 28.6,
+"mu": 1.3
 }
 ]
