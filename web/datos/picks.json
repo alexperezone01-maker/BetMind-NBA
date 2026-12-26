@@ -1901,7 +1901,7 @@
 },
 "cierre": 1.31,
 "cierreP": 0.721,
-"cierreVisto": "2026-12-26T23:15Z"
+"cierreVisto": "2026-12-26T23:35Z"
 },
 {
 "fecha": "2026-12-26",
@@ -1933,7 +1933,7 @@
 "abreP": 0.481,
 "cierre": 1.9,
 "cierreP": 0.491,
-"cierreVisto": "2026-12-26T23:15Z",
+"cierreVisto": "2026-12-26T23:35Z",
 "precios": {
 "DraftKings": 1.9
 }
@@ -1968,7 +1968,7 @@
 "abreP": 0.507,
 "cierre": 1.9,
 "cierreP": 0.491,
-"cierreVisto": "2026-12-26T23:15Z",
+"cierreVisto": "2026-12-26T23:35Z",
 "precios": {
 "DraftKings": 1.9
 }
@@ -2133,11 +2133,11 @@
 "minE": 34.0,
 "mu": 14.5,
 "precios": {
-"DraftKings": 1.35
+"DraftKings": 1.34
 },
-"cierre": 1.35,
+"cierre": 1.34,
 "cierreP": 0.697,
-"cierreVisto": "2026-12-26T23:15Z"
+"cierreVisto": "2026-12-26T23:35Z"
 },
 {
 "fecha": "2026-12-26",
@@ -2167,11 +2167,11 @@
 "dif": 0.161,
 "abre": 1.91,
 "abreP": 0.492,
-"cierre": 1.89,
-"cierreP": 0.497,
-"cierreVisto": "2026-12-26T23:15Z",
+"cierre": 1.8,
+"cierreP": 0.524,
+"cierreVisto": "2026-12-26T23:35Z",
 "precios": {
-"DraftKings": 1.89
+"DraftKings": 1.8
 }
 },
 {
@@ -2200,11 +2200,11 @@
 "minE": 28.6,
 "mu": 1.3,
 "precios": {
-"DraftKings": 1.28
+"DraftKings": 1.25
 },
-"cierre": 1.28,
-"cierreP": 0.75,
-"cierreVisto": "2026-12-26T23:15Z"
+"cierre": 1.25,
+"cierreP": 0.755,
+"cierreVisto": "2026-12-26T23:35Z"
 },
 {
 "fecha": "2026-12-26",
@@ -2236,16 +2236,16 @@
 "Llegó a 6 en 6 de sus últimos 10; promedia 9.1 puntos en ese tramo.",
 "Se esperan 27 minutos como titular; suben por las bajas de su equipo.",
 "No juegan Smith y Williams. Sin Smith promedia 7.5 puntos en 6 partidos; con él, 8.1.",
-"El mercado le daba 70% cuando se anotó y ahora 64%."
+"El mercado le daba 70% cuando se anotó y ahora 60%."
 ],
 "r": "El riesgo: una mala noche de tiro; no hay una señal en contra."
 },
 "precios": {
-"DraftKings": 1.53
+"DraftKings": 1.62
 },
-"cierre": 1.53,
-"cierreP": 0.637,
-"cierreVisto": "2026-12-26T17:55Z"
+"cierre": 1.62,
+"cierreP": 0.605,
+"cierreVisto": "2026-12-26T23:35Z"
 },
 {
 "fecha": "2026-12-26",
@@ -2277,7 +2277,7 @@
 },
 "cierre": 1.34,
 "cierreP": 0.739,
-"cierreVisto": "2026-12-26T23:15Z"
+"cierreVisto": "2026-12-26T23:35Z"
 },
 {
 "fecha": "2026-12-26",
@@ -2343,11 +2343,11 @@
 "pata": 2,
 "juntas": 2.02,
 "precios": {
-"DraftKings": 1.53
+"DraftKings": 1.62
 },
-"cierre": 1.53,
-"cierreP": 0.637,
-"cierreVisto": "2026-12-26T17:55Z"
+"cierre": 1.62,
+"cierreP": 0.605,
+"cierreVisto": "2026-12-26T23:35Z"
 },
 {
 "fecha": "2026-12-26",
@@ -2519,7 +2519,7 @@
 "juntas": 60.03,
 "cierre": 1.964,
 "cierreP": 0.478,
-"cierreVisto": "2026-12-26T23:15Z",
+"cierreVisto": "2026-12-26T23:35Z",
 "est": true,
 "lineaHoy": 17.5,
 "cuotaHoy": 1.81
@@ -2556,6 +2556,6 @@
 },
 "cierre": 1.86,
 "cierreP": 0.505,
-"cierreVisto": "2026-12-26T23:15Z"
+"cierreVisto": "2026-12-26T23:35Z"
 }
 ]
