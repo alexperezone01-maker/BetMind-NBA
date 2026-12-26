@@ -65,5 +65,42 @@
 "Ojo: no todo fue mala suerte. A los jugadores de banca la página les viene dando de más esta temporada; queda marcado para revisar esa regla."
 ],
 "hecho": "2026-12-24T16:53Z"
+},
+{
+"fecha": "2026-12-25",
+"dia": "vie 25 de dic",
+"t": "Lectura de la noche · noche normal",
+"ver": "normal",
+"dinero": 287.64,
+"cada": null,
+"cortos": [
+{
+"n": "White",
+"min": 23,
+"minE": 32.2
+}
+],
+"grupo": {
+"k": "titular",
+"menos": false,
+"n": 25067,
+"dice": 0.73,
+"paso": 0.734,
+"de": -0.014,
+"a": 0.025
+},
+"txt": [
+"Con dinero entraron 3 de 4: el plan (Jones), la del día y Géminis sí; Lucky no. Dinero simulado: +$288.",
+"Estrellas 4 de 5 (se esperaban 3.6); Apertura 3 de 5 (se esperaban 2.6): dentro de lo normal.",
+"White (23 de 32 min) jugó bastante menos de lo esperado.",
+"Es titular. En la temporada, a los titulares la página les da 73% y cumplen 73% (25,067 opciones): se cumple, así que la regla se queda como está. Juegan bastante menos de lo esperado 1 de cada 7 veces (los de banca, 1 de cada 5).",
+"Noche normal: no hay nada que cambiar."
+],
+"corto": [
+"Con dinero entraron 3 de 4: el plan (Jones), la del día y Géminis sí; Lucky no. Dinero simulado: +$288.",
+"Por minutos: White.",
+"Noche normal: no hay nada que cambiar."
+],
+"hecho": "2026-12-26T06:05Z"
 }
 ]
