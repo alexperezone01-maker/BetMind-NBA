@@ -147,5 +147,32 @@
 "t": "2026-12-25T15:15Z",
 "partidos": 0,
 "cambios": []
+},
+"2026-12-25": {
+"t": "2026-12-26T15:15Z",
+"partidos": 5,
+"cambios": [
+{
+"juego": "MIA @ BOS",
+"n": "Dru Smith",
+"s": "ast",
+"de": 3,
+"a": 4
+},
+{
+"juego": "PHI @ LAL",
+"n": "Jarred Vanderbilt",
+"s": "reb",
+"de": 5,
+"a": 6
+},
+{
+"juego": "PHI @ LAL",
+"n": "Jaden Hardy",
+"s": "ast",
+"de": 2,
+"a": 1
+}
+]
 }
 }
