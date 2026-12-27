@@ -2627,8 +2627,8 @@
 "DraftKings": 1.31
 },
 "cierre": 1.31,
-"cierreP": 0.726,
-"cierreVisto": "2026-12-27T10:15Z"
+"cierreP": 0.725,
+"cierreVisto": "2026-12-27T10:35Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2660,7 +2660,7 @@
 },
 "cierre": 1.33,
 "cierreP": 0.698,
-"cierreVisto": "2026-12-27T10:15Z"
+"cierreVisto": "2026-12-27T10:35Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2695,7 +2695,7 @@
 },
 "cierre": 2.11,
 "cierreP": 0.443,
-"cierreVisto": "2026-12-27T10:15Z"
+"cierreVisto": "2026-12-27T10:35Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2730,7 +2730,7 @@
 },
 "cierre": 1.85,
 "cierreP": 0.508,
-"cierreVisto": "2026-12-27T10:15Z"
+"cierreVisto": "2026-12-27T10:35Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2765,7 +2765,7 @@
 },
 "cierre": 2.39,
 "cierreP": 0.392,
-"cierreVisto": "2026-12-27T10:15Z"
+"cierreVisto": "2026-12-27T10:35Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2800,7 +2800,7 @@
 },
 "cierre": 1.93,
 "cierreP": 0.484,
-"cierreVisto": "2026-12-27T10:15Z"
+"cierreVisto": "2026-12-27T10:35Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2835,7 +2835,7 @@
 },
 "cierre": 1.85,
 "cierreP": 0.505,
-"cierreVisto": "2026-12-27T10:15Z"
+"cierreVisto": "2026-12-27T10:35Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2867,7 +2867,7 @@
 },
 "cierre": 1.31,
 "cierreP": 0.713,
-"cierreVisto": "2026-12-27T10:15Z"
+"cierreVisto": "2026-12-27T10:35Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2895,11 +2895,11 @@
 "minE": 22.7,
 "mu": 9.4,
 "precios": {
-"DraftKings": 1.35
+"DraftKings": 1.34
 },
-"cierre": 1.35,
+"cierre": 1.34,
 "cierreP": 0.731,
-"cierreVisto": "2026-12-27T10:15Z"
+"cierreVisto": "2026-12-27T10:35Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2931,7 +2931,7 @@
 },
 "cierre": 1.33,
 "cierreP": 0.701,
-"cierreVisto": "2026-12-27T10:15Z"
+"cierreVisto": "2026-12-27T10:35Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2959,10 +2959,62 @@
 "minE": 25.4,
 "mu": 11.8,
 "precios": {
-"DraftKings": 1.32
+"DraftKings": 1.31
 },
-"cierre": 1.32,
+"cierre": 1.31,
 "cierreP": 0.723,
-"cierreVisto": "2026-12-27T10:15Z"
+"cierreVisto": "2026-12-27T10:35Z"
+},
+{
+"fecha": "2026-12-27",
+"clase": "estrella",
+"sello": "2026-12-27T10:35Z",
+"partido": "401910197",
+"juego": "CHA @ MIA",
+"inicio": "2026-12-27T23:00Z",
+"txt": "Giannis Antetokounmpo: 4 o más asistencias",
+"quien": "3032977",
+"tipo": "ast",
+"lado": "llega",
+"linea": 4.0,
+"cuota": 1.32,
+"casaDe": "DraftKings",
+"p": 0.707,
+"modelo": 0.639,
+"casa": 0.719,
+"ventaja": -0.067,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 15.6,
+"minE": 29.9,
+"mu": 4.6
+},
+{
+"fecha": "2026-12-27",
+"clase": "estrella",
+"sello": "2026-12-27T10:35Z",
+"partido": "401910205",
+"juego": "PHI @ LAC",
+"inicio": "2026-12-28T02:00Z",
+"txt": "Aaron Gordon: menos de 1.5 triples",
+"quien": "3064290",
+"tipo": "tpm",
+"lado": "menos",
+"linea": 1.5,
+"cuota": 1.42,
+"casaDe": "DraftKings",
+"p": 0.675,
+"modelo": 0.759,
+"casa": 0.66,
+"ventaja": -0.041,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 8,
+"minE": 26.0,
+"mu": 1.0
 }
 ]
