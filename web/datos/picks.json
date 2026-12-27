@@ -2628,7 +2628,7 @@
 },
 "cierre": 1.3,
 "cierreP": 0.734,
-"cierreVisto": "2026-12-27T05:55Z"
+"cierreVisto": "2026-12-27T06:15Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2660,7 +2660,7 @@
 },
 "cierre": 1.34,
 "cierreP": 0.698,
-"cierreVisto": "2026-12-27T05:55Z"
+"cierreVisto": "2026-12-27T06:15Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2695,7 +2695,7 @@
 },
 "cierre": 2.15,
 "cierreP": 0.434,
-"cierreVisto": "2026-12-27T05:55Z"
+"cierreVisto": "2026-12-27T06:15Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2730,7 +2730,7 @@
 },
 "cierre": 1.86,
 "cierreP": 0.507,
-"cierreVisto": "2026-12-27T05:55Z"
+"cierreVisto": "2026-12-27T06:15Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2765,7 +2765,7 @@
 },
 "cierre": 2.37,
 "cierreP": 0.394,
-"cierreVisto": "2026-12-27T05:55Z"
+"cierreVisto": "2026-12-27T06:15Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2800,6 +2800,35 @@
 },
 "cierre": 2.04,
 "cierreP": 0.457,
-"cierreVisto": "2026-12-27T05:55Z"
+"cierreVisto": "2026-12-27T06:15Z"
+},
+{
+"fecha": "2026-12-27",
+"clase": "apertura",
+"sello": "2026-12-27T06:15Z",
+"partido": "401910204",
+"juego": "MIN @ GS",
+"inicio": "2026-12-28T01:30Z",
+"txt": "Draymond Green: menos de 10.5 rebotes + asistencias",
+"quien": "6589",
+"tipo": "ra",
+"lado": "menos",
+"linea": 10.5,
+"cuota": 1.81,
+"casaDe": "DraftKings",
+"p": 0.534,
+"modelo": 0.636,
+"casa": 0.516,
+"ventaja": -0.033,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 10,
+"minE": 25.9,
+"mu": 9.8,
+"dif": 0.102,
+"abre": 1.75,
+"abreP": 0.535
 }
 ]
