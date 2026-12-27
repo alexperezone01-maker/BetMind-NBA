@@ -118,7 +118,7 @@ def main():
             estrategia(f"{mer.replace('handicap', 'hándicap')}: el modelo ve {int(u * 100)}% o más", f"Solo cuando el modelo solo (sin mezclar con la casa) ve {int(u * 100)}% o más de ventaja en {mer.replace('handicap', 'hándicap')}.", [f for f in F if f["mer"] == mer and f["vm"] >= u])
     estrategia("La del día (reglas de hoy)", "Una al día: acierto 65-80%, cuota 1.40 o más, ventaja no peor que -4%. La de más acierto.", del_dia([f for f in F if 0.65 <= f["p"] <= 0.80 and f["c"] >= 1.40 and f["v"] >= -0.04], lambda f: -f["p"]))
     estrategia("El plan (reglas de hoy)", "Hasta 3 al día: cuota 1.40-1.70 y ventaja de 2% o más.", del_dia([f for f in F if 1.40 <= f["c"] <= 1.70 and f["v"] >= 0.02], lambda f: -f["v"], 3))
-    estrategia("Élite (reglas de hoy)", "Una al día: cuota 1.70 o más, 58% o más segun el mercado.", del_dia([f for f in F if f["c"] >= 1.70 and f["casa"] >= 0.58 and f["v"] >= -0.02], lambda f: -f["v"]))
+    estrategia("Élite (regla de antes del 27 de diciembre)", "Una al día: cuota 1.70 o más, 58% o más segun el mercado.", del_dia([f for f in F if f["c"] >= 1.70 and f["casa"] >= 0.58 and f["v"] >= -0.02], lambda f: -f["v"]))
     estrategia("Favoritos claros (cuota menor a 1.40)", "Ganador del partido cuando la casa paga menos de 1.40.", [f for f in F if f["mer"] == "ganador" and f["c"] < 1.40])
     estrategia("No favoritos (cuota 2.50 o más)", "Ganador del partido cuando la casa paga 2.50 o más.", [f for f in F if f["mer"] == "ganador" and f["c"] >= 2.50])
     estrategia("Local no favorito con hándicap", "Hándicap del local cuando el local no es favorito.", [f for f in F if f["mer"] == "handicap" and f["lado"] == "local" and f["fav"] is False])

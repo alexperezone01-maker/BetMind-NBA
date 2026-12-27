@@ -16,7 +16,7 @@ import aperturas as aper
 from lectura import lectura
 from calificar import CAIDO
 from seguimiento import calibra, es_banca, k_escalon, mu_de_casa, sigue
-import geminis, lucky, repaso
+import elite, geminis, lucky, repaso
 import statistics, csv
 
 AQUI = os.path.dirname(__file__)
@@ -39,7 +39,7 @@ def corrige(t, p):
 
 REGLAS = {"dia": {"pmin": 0.65, "pmax": 0.80, "cuota": 1.40, "ventaja": -0.04},
           "plan": {"cmin": 1.40, "cmax": 1.70, "ventaja": 0.02, "monto": 300, "max": 3},
-          "elite": {"cuota": 1.70, "pmin": 0.58, "ventaja": -0.02},
+          "elite": {"cuota": 1.70},          # sale de Lucky, la mas probable (motor/elite.py)
           # Apertura (en observacion, sin dinero): linea recien abierta donde el modelo difiere de 10 a 20 puntos de la apertura.
           # Medido con la temporada (motor/prueba_temporada.py, se repite cada lunes): 1,295 lineas, +5.5% a precio de apertura y el mercado se movio
           # hacia el modelo 72% de las veces. "Menos de" dio +9.5% (824) y "mas de" -1.7% (471): por eso primero van los "menos de" y de "mas de"
@@ -383,8 +383,6 @@ def main():
     fijo = lambda c: c.get("minE", 99) >= 24      # para apostar: solo jugadores con minutos seguros
     dia = [c for c in candidatos if fijo(c) and R["dia"]["pmin"] <= c["p"] <= R["dia"]["pmax"] and c["cuota"] >= R["dia"]["cuota"] and c["ventaja"] >= R["dia"]["ventaja"]]
     dia.sort(key=lambda c: (-c["ventaja"], -c["p"]))
-    elite = [c for c in candidatos if fijo(c) and c["cuota"] >= R["elite"]["cuota"] and c["casa"] >= R["elite"]["pmin"] and c["ventaja"] >= R["elite"]["ventaja"]]   # manda el mercado, no el modelo
-    elite.sort(key=lambda c: (-c["ventaja"], -c["casa"]))
     plan, vistos = [], set()
     for c in sorted([c for c in candidatos if c["quien"] and fijo(c) and R["plan"]["cmin"] <= c["cuota"] <= R["plan"]["cmax"] and c["ventaja"] >= R["plan"]["ventaja"]], key=lambda c: -c["ventaja"]):
         if c["quien"] in vistos:
@@ -451,8 +449,6 @@ def main():
             sigue(x, actual.get((x["partido"], x["txt"])), P_, ahora, PAR["k"], KF, x1visto)      # si la casa movio la linea, tambien
     if dia and listo_dia:
         anotar("dia", dia[0], 100)
-    if elite:
-        anotar("elite", elite[0], 100)
     for c in plan:
         anotar("plan", c, R["plan"]["monto"])
     for i, c in estrellas.items():
@@ -466,6 +462,10 @@ def main():
     if luc and not any(x["fecha"] == fecha and x["clase"] == "lucky" for x in reg):
         for i, c in enumerate(sorted(luc["patas"], key=lambda c: (por_id[c["partido"]]["inicio"], c["txt"]))):
             anotar("lucky", dict(c, casaDe=luc["casa"], ventaja=round(c["p"] * c["cuota"] - 1, 3), pata=i + 1, juntas=luc["junta"]), 0)      # el dinero es de todas juntas (reglas)
+    # Elite: la mas probable de la Lucky de hoy que pague 1.70 o mas; si no hay Lucky, con la misma condicion
+    eli = elite.elige(candidatos, [x for x in reg if x["fecha"] == fecha and x["clase"] == "lucky"], R["elite"], R["lucky"]) if listo_dia else None
+    if eli:
+        anotar("elite", eli, 100)
     # la lectura de cada pick por jugarse (en la del dia y la elite, la ultima antes de empezar se queda guardada en el pick)
     lecturas = {}
     for x in reg:
@@ -493,7 +493,7 @@ def main():
     json.dump(out, open(rh, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print("fecha", fecha, "partidos", len(partidos), "opciones revisadas", len(candidatos))
     print("del dia:", [(c["txt"], c["p"], c["cuota"], c["ventaja"]) for c in dia[:3]])
-    print("elite:", [(c["txt"], c["p"], c["cuota"], c["ventaja"]) for c in elite[:3]])
+    print("elite:", (eli["txt"], eli["p"], eli["cuota"], eli["ventaja"]) if eli else "no hay" if listo_dia else "espera a que abran las lineas")
     print("plan:", [(c["txt"], c["p"], c["cuota"], c["ventaja"]) for c in plan])
     print("apertura:", [(c["txt"], c["cuota"], c["abre"], c["dif"]) for c in aperts[:6]])
     print("geminis:", (round(gem[0], 3), gem[1], gem[2], gem[3]["txt"], gem[4]["txt"]) if gem else "no hay" if listo_dia else "espera a que abran las lineas")
