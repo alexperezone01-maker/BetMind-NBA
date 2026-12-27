@@ -2663,7 +2663,7 @@
 },
 "cierre": 1.35,
 "cierreP": 0.689,
-"cierreVisto": "2026-12-27T22:59Z"
+"cierreVisto": "2026-12-27T23:15Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2773,7 +2773,7 @@
 },
 "cierre": 2.27,
 "cierreP": 0.412,
-"cierreVisto": "2026-12-27T22:59Z"
+"cierreVisto": "2026-12-27T23:15Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2808,7 +2808,7 @@
 },
 "cierre": 1.89,
 "cierreP": 0.493,
-"cierreVisto": "2026-12-27T22:59Z"
+"cierreVisto": "2026-12-27T23:15Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2843,7 +2843,7 @@
 },
 "cierre": 1.8,
 "cierreP": 0.519,
-"cierreVisto": "2026-12-27T22:59Z"
+"cierreVisto": "2026-12-27T23:15Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2870,12 +2870,10 @@
 "k": 5.2,
 "minE": 28.2,
 "mu": 13.6,
-"cierre": 1.12,
-"cierreP": 0.841,
-"cierreVisto": "2026-12-27T22:59Z",
-"precios": {
-"DraftKings": 1.12
-}
+"cierre": 1.103,
+"cierreP": 0.845,
+"cierreVisto": "2026-12-27T23:15Z",
+"est": true
 },
 {
 "fecha": "2026-12-27",
@@ -2907,7 +2905,7 @@
 },
 "cierre": 1.32,
 "cierreP": 0.739,
-"cierreVisto": "2026-12-27T22:59Z"
+"cierreVisto": "2026-12-27T23:15Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2935,11 +2933,11 @@
 "minE": 32.6,
 "mu": 12.5,
 "precios": {
-"DraftKings": 1.31
+"DraftKings": 1.36
 },
-"cierre": 1.31,
-"cierreP": 0.713,
-"cierreVisto": "2026-12-27T22:59Z"
+"cierre": 1.36,
+"cierreP": 0.692,
+"cierreVisto": "2026-12-27T23:15Z"
 },
 {
 "fecha": "2026-12-27",
@@ -3032,7 +3030,7 @@
 "mu": 1.0,
 "cierre": 1.366,
 "cierreP": 0.688,
-"cierreVisto": "2026-12-27T22:59Z",
+"cierreVisto": "2026-12-27T23:15Z",
 "est": true,
 "lineaHoy": 0.5,
 "cuotaHoy": 2.73
@@ -3095,11 +3093,11 @@
 "minE": 30.9,
 "mu": 4.2,
 "precios": {
-"DraftKings": 1.27
+"DraftKings": 1.26
 },
-"cierre": 1.27,
+"cierre": 1.26,
 "cierreP": 0.745,
-"cierreVisto": "2026-12-27T22:59Z"
+"cierreVisto": "2026-12-27T23:15Z"
 },
 {
 "fecha": "2026-12-27",
@@ -3372,11 +3370,11 @@
 "mu": 11.0,
 "pata": 3,
 "juntas": 60.2,
-"cierre": 1.77,
-"cierreP": 0.532,
-"cierreVisto": "2026-12-27T22:59Z",
+"cierre": 1.84,
+"cierreP": 0.511,
+"cierreVisto": "2026-12-27T23:15Z",
 "precios": {
-"DraftKings": 1.77
+"DraftKings": 1.84
 }
 },
 {
@@ -3406,11 +3404,11 @@
 "mu": 18.6,
 "pata": 4,
 "juntas": 60.2,
-"cierre": 1.84,
-"cierreP": 0.511,
-"cierreVisto": "2026-12-27T22:59Z",
+"cierre": 1.86,
+"cierreP": 0.505,
+"cierreVisto": "2026-12-27T23:15Z",
 "precios": {
-"DraftKings": 1.84
+"DraftKings": 1.86
 }
 },
 {
@@ -3440,9 +3438,9 @@
 "mu": 12.3,
 "pata": 5,
 "juntas": 60.2,
-"cierre": 1.772,
-"cierreP": 0.532,
-"cierreVisto": "2026-12-27T22:59Z",
+"cierre": 1.771,
+"cierreP": 0.53,
+"cierreVisto": "2026-12-27T23:15Z",
 "est": true,
 "lineaHoy": 13.5,
 "cuotaHoy": 1.95
@@ -3479,7 +3477,7 @@
 },
 "cierre": 2.27,
 "cierreP": 0.412,
-"cierreVisto": "2026-12-27T22:59Z"
+"cierreVisto": "2026-12-27T23:15Z"
 },
 {
 "fecha": "2026-12-27",
@@ -3515,11 +3513,11 @@
 ],
 "r": "El riesgo: un partido largo o con tiempo extra."
 },
-"cierre": 1.84,
-"cierreP": 0.511,
-"cierreVisto": "2026-12-27T22:59Z",
+"cierre": 1.86,
+"cierreP": 0.505,
+"cierreVisto": "2026-12-27T23:15Z",
 "precios": {
-"DraftKings": 1.84
+"DraftKings": 1.86
 }
 },
 {
