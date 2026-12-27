@@ -2627,8 +2627,8 @@
 "DraftKings": 1.31
 },
 "cierre": 1.31,
-"cierreP": 0.725,
-"cierreVisto": "2026-12-27T09:35Z"
+"cierreP": 0.726,
+"cierreVisto": "2026-12-27T09:55Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2660,7 +2660,7 @@
 },
 "cierre": 1.34,
 "cierreP": 0.698,
-"cierreVisto": "2026-12-27T09:35Z"
+"cierreVisto": "2026-12-27T09:55Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2695,7 +2695,7 @@
 },
 "cierre": 2.11,
 "cierreP": 0.443,
-"cierreVisto": "2026-12-27T09:35Z"
+"cierreVisto": "2026-12-27T09:55Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2730,7 +2730,7 @@
 },
 "cierre": 1.85,
 "cierreP": 0.508,
-"cierreVisto": "2026-12-27T09:35Z"
+"cierreVisto": "2026-12-27T09:55Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2765,7 +2765,7 @@
 },
 "cierre": 2.39,
 "cierreP": 0.392,
-"cierreVisto": "2026-12-27T09:35Z"
+"cierreVisto": "2026-12-27T09:55Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2800,7 +2800,7 @@
 },
 "cierre": 1.93,
 "cierreP": 0.484,
-"cierreVisto": "2026-12-27T09:35Z"
+"cierreVisto": "2026-12-27T09:55Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2835,7 +2835,7 @@
 },
 "cierre": 1.85,
 "cierreP": 0.505,
-"cierreVisto": "2026-12-27T09:35Z"
+"cierreVisto": "2026-12-27T09:55Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2867,7 +2867,7 @@
 },
 "cierre": 1.31,
 "cierreP": 0.713,
-"cierreVisto": "2026-12-27T09:35Z"
+"cierreVisto": "2026-12-27T09:55Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2899,7 +2899,7 @@
 },
 "cierre": 1.35,
 "cierreP": 0.731,
-"cierreVisto": "2026-12-27T09:35Z"
+"cierreVisto": "2026-12-27T09:55Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2925,6 +2925,38 @@
 "forma": 3,
 "k": 5.2,
 "minE": 32.6,
-"mu": 12.5
+"mu": 12.5,
+"precios": {
+"DraftKings": 1.33
+},
+"cierre": 1.33,
+"cierreP": 0.701,
+"cierreVisto": "2026-12-27T09:55Z"
+},
+{
+"fecha": "2026-12-27",
+"clase": "estrella",
+"sello": "2026-12-27T09:55Z",
+"partido": "401910196",
+"juego": "WSH @ CLE",
+"inicio": "2026-12-27T23:00Z",
+"txt": "Peyton Watson: 8 o más puntos",
+"quien": "4576087",
+"tipo": "pts",
+"lado": "llega",
+"linea": 8.0,
+"cuota": 1.31,
+"casaDe": "DraftKings",
+"p": 0.721,
+"modelo": 0.709,
+"casa": 0.723,
+"ventaja": -0.056,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 5.2,
+"minE": 25.4,
+"mu": 11.8
 }
 ]
