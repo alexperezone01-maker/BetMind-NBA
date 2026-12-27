@@ -102,5 +102,26 @@
 "Noche normal: no hay nada que cambiar."
 ],
 "hecho": "2026-12-26T06:05Z"
+},
+{
+"fecha": "2026-12-26",
+"dia": "sáb 26 de dic",
+"t": "Lectura de la noche · mala, pero normal",
+"ver": "normal-mala",
+"dinero": -220.0,
+"cada": 6.5,
+"cortos": [],
+"grupo": null,
+"txt": [
+"No entró ninguna de las 3 con dinero (la del día, Géminis y Lucky). Que fallen todas la misma noche pasa más o menos 1 de cada 6 o 7 noches. Dinero simulado: −$220.",
+"Estrellas 4 de 8 (se esperaban 5.8); Apertura 4 de 5 (se esperaban 2.4): dentro de lo normal.",
+"Los que fallaron tuvieron sus minutos: fue cosa del juego, no de los minutos.",
+"Mala noche, pero de las normales: no se cambia ninguna regla."
+],
+"corto": [
+"No entró ninguna de las 3 con dinero (la del día, Géminis y Lucky). Que fallen todas la misma noche pasa más o menos 1 de cada 6 o 7 noches. Dinero simulado: −$220.",
+"Mala noche, pero de las normales: no se cambia ninguna regla."
+],
+"hecho": "2026-12-27T05:54Z"
 }
 ]
