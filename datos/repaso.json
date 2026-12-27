@@ -174,5 +174,193 @@
 "a": 1
 }
 ]
+},
+"2026-12-26": {
+"t": "2026-12-27T15:15Z",
+"partidos": 8,
+"cambios": [
+{
+"juego": "POR @ WSH",
+"n": "Deni Avdija",
+"s": "tap",
+"de": 2,
+"a": 1
+},
+{
+"juego": "POR @ WSH",
+"n": "Deni Avdija",
+"s": "per",
+"de": 2,
+"a": 3
+},
+{
+"juego": "POR @ WSH",
+"n": "Ja Morant",
+"s": "reb",
+"de": 7,
+"a": 8
+},
+{
+"juego": "POR @ WSH",
+"n": "AJ Dybantsa",
+"s": "ast",
+"de": 4,
+"a": 5
+},
+{
+"juego": "POR @ WSH",
+"n": "Alex Sarr",
+"s": "reb",
+"de": 11,
+"a": 10
+},
+{
+"juego": "POR @ WSH",
+"n": "Alex Sarr",
+"s": "rob",
+"de": 3,
+"a": 4
+},
+{
+"juego": "POR @ WSH",
+"n": "Trae Young",
+"s": "tap",
+"de": 1,
+"a": 0
+},
+{
+"juego": "POR @ WSH",
+"n": "Bilal Coulibaly",
+"s": "ast",
+"de": 3,
+"a": 4
+},
+{
+"juego": "POR @ WSH",
+"n": "John Ukomadu",
+"s": "tap",
+"de": 3,
+"a": 2
+},
+{
+"juego": "CHA @ ATL",
+"n": "Christian Anderson",
+"s": "tap",
+"de": 1,
+"a": 0
+},
+{
+"juego": "CHA @ ATL",
+"n": "Nickeil Alexander-Walker",
+"s": "reb",
+"de": 3,
+"a": 4
+},
+{
+"juego": "CHA @ ATL",
+"n": "Nickeil Alexander-Walker",
+"s": "tap",
+"de": 1,
+"a": 2
+},
+{
+"juego": "CHA @ ATL",
+"n": "Luguentz Dort",
+"s": "rob",
+"de": 2,
+"a": 1
+},
+{
+"juego": "CHA @ ATL",
+"n": "Dyson Daniels",
+"s": "rob",
+"de": 2,
+"a": 3
+},
+{
+"juego": "NO @ BKN",
+"n": "Trey Murphy III",
+"s": "ast",
+"de": 2,
+"a": 3
+},
+{
+"juego": "NO @ BKN",
+"n": "Danny Wolf",
+"s": "ast",
+"de": 3,
+"a": 2
+},
+{
+"juego": "TOR @ ORL",
+"n": "Ja'Kobe Walter",
+"s": "reb",
+"de": 2,
+"a": 1
+},
+{
+"juego": "TOR @ ORL",
+"n": "Ja'Kobe Walter",
+"s": "rob",
+"de": 0,
+"a": 1
+},
+{
+"juego": "TOR @ ORL",
+"n": "Ja'Kobe Walter",
+"s": "tap",
+"de": 1,
+"a": 0
+},
+{
+"juego": "TOR @ ORL",
+"n": "Wendell Carter Jr.",
+"s": "ast",
+"de": 3,
+"a": 4
+},
+{
+"juego": "TOR @ ORL",
+"n": "Anthony Black",
+"s": "per",
+"de": 6,
+"a": 7
+},
+{
+"juego": "DET @ CHI",
+"n": "Josh Giddey",
+"s": "ast",
+"de": 10,
+"a": 9
+},
+{
+"juego": "PHX @ DAL",
+"n": "Caleb Martin",
+"s": "reb",
+"de": 5,
+"a": 4
+},
+{
+"juego": "PHX @ DAL",
+"n": "Cooper Flagg",
+"s": "reb",
+"de": 6,
+"a": 7
+},
+{
+"juego": "MEM @ LAC",
+"n": "Jaylen Wells",
+"s": "reb",
+"de": 6,
+"a": 5
+},
+{
+"juego": "MEM @ LAC",
+"n": "Taylor Hendricks",
+"s": "reb",
+"de": 3,
+"a": 4
+}
+]
 }
 }
