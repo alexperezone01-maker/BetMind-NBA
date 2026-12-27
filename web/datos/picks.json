@@ -2624,11 +2624,11 @@
 "minE": 24.0,
 "mu": 14.1,
 "precios": {
-"DraftKings": 1.31
+"DraftKings": 1.29
 },
-"cierre": 1.31,
-"cierreP": 0.723,
-"cierreVisto": "2026-12-27T11:15Z"
+"cierre": 1.29,
+"cierreP": 0.737,
+"cierreVisto": "2026-12-27T11:35Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2660,7 +2660,7 @@
 },
 "cierre": 1.33,
 "cierreP": 0.698,
-"cierreVisto": "2026-12-27T11:15Z"
+"cierreVisto": "2026-12-27T11:35Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2691,11 +2691,11 @@
 "abre": 2.11,
 "abreP": 0.443,
 "precios": {
-"DraftKings": 2.11
+"DraftKings": 2.15
 },
-"cierre": 2.11,
-"cierreP": 0.443,
-"cierreVisto": "2026-12-27T11:15Z"
+"cierre": 2.15,
+"cierreP": 0.436,
+"cierreVisto": "2026-12-27T11:35Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2730,7 +2730,7 @@
 },
 "cierre": 1.85,
 "cierreP": 0.508,
-"cierreVisto": "2026-12-27T11:15Z"
+"cierreVisto": "2026-12-27T11:35Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2765,7 +2765,7 @@
 },
 "cierre": 2.39,
 "cierreP": 0.392,
-"cierreVisto": "2026-12-27T11:15Z"
+"cierreVisto": "2026-12-27T11:35Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2800,7 +2800,7 @@
 },
 "cierre": 1.93,
 "cierreP": 0.484,
-"cierreVisto": "2026-12-27T11:15Z"
+"cierreVisto": "2026-12-27T11:35Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2835,7 +2835,7 @@
 },
 "cierre": 1.85,
 "cierreP": 0.505,
-"cierreVisto": "2026-12-27T11:15Z"
+"cierreVisto": "2026-12-27T11:35Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2867,7 +2867,7 @@
 },
 "cierre": 1.31,
 "cierreP": 0.721,
-"cierreVisto": "2026-12-27T11:15Z"
+"cierreVisto": "2026-12-27T11:35Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2899,7 +2899,7 @@
 },
 "cierre": 1.34,
 "cierreP": 0.731,
-"cierreVisto": "2026-12-27T11:15Z"
+"cierreVisto": "2026-12-27T11:35Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2931,7 +2931,7 @@
 },
 "cierre": 1.33,
 "cierreP": 0.701,
-"cierreVisto": "2026-12-27T11:15Z"
+"cierreVisto": "2026-12-27T11:35Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2963,7 +2963,7 @@
 },
 "cierre": 1.32,
 "cierreP": 0.723,
-"cierreVisto": "2026-12-27T11:15Z"
+"cierreVisto": "2026-12-27T11:35Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2991,11 +2991,11 @@
 "minE": 29.9,
 "mu": 4.6,
 "precios": {
-"DraftKings": 1.31
+"DraftKings": 1.29
 },
-"cierre": 1.31,
-"cierreP": 0.731,
-"cierreVisto": "2026-12-27T11:15Z"
+"cierre": 1.29,
+"cierreP": 0.734,
+"cierreVisto": "2026-12-27T11:35Z"
 },
 {
 "fecha": "2026-12-27",
@@ -3027,7 +3027,7 @@
 },
 "cierre": 1.43,
 "cierreP": 0.656,
-"cierreVisto": "2026-12-27T11:15Z"
+"cierreVisto": "2026-12-27T11:35Z"
 },
 {
 "fecha": "2026-12-27",
@@ -3053,6 +3053,38 @@
 "forma": 3,
 "k": 5.2,
 "minE": 33.2,
-"mu": 10.4
+"mu": 10.4,
+"precios": {
+"DraftKings": 1.35
+},
+"cierre": 1.35,
+"cierreP": 0.731,
+"cierreVisto": "2026-12-27T11:35Z"
+},
+{
+"fecha": "2026-12-27",
+"clase": "estrella",
+"sello": "2026-12-27T11:35Z",
+"partido": "401910201",
+"juego": "POR @ DET",
+"inicio": "2026-12-28T00:00Z",
+"txt": "Jrue Holiday: 3 o más rebotes",
+"quien": "3995",
+"tipo": "reb",
+"lado": "llega",
+"linea": 3.0,
+"cuota": 1.3,
+"casaDe": "DraftKings",
+"p": 0.72,
+"modelo": 0.727,
+"casa": 0.719,
+"ventaja": -0.064,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 13.0,
+"minE": 30.9,
+"mu": 4.2
 }
 ]
