@@ -2628,7 +2628,7 @@
 },
 "cierre": 1.29,
 "cierreP": 0.742,
-"cierreVisto": "2026-12-27T16:55Z"
+"cierreVisto": "2026-12-27T16:59Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2660,7 +2660,7 @@
 },
 "cierre": 1.34,
 "cierreP": 0.701,
-"cierreVisto": "2026-12-27T16:55Z"
+"cierreVisto": "2026-12-27T16:59Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2692,7 +2692,7 @@
 "abreP": 0.443,
 "cierre": 2.122,
 "cierreP": 0.44,
-"cierreVisto": "2026-12-27T16:55Z",
+"cierreVisto": "2026-12-27T16:59Z",
 "est": true,
 "lineaHoy": 6.5,
 "cuotaHoy": 1.65
@@ -2727,7 +2727,7 @@
 "abreP": 0.511,
 "cierre": 1.608,
 "cierreP": 0.585,
-"cierreVisto": "2026-12-27T16:55Z",
+"cierreVisto": "2026-12-27T16:59Z",
 "est": true,
 "lineaHoy": 15.5,
 "cuotaHoy": 1.88
@@ -2765,7 +2765,7 @@
 },
 "cierre": 2.31,
 "cierreP": 0.405,
-"cierreVisto": "2026-12-27T16:55Z"
+"cierreVisto": "2026-12-27T16:59Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2800,7 +2800,7 @@
 },
 "cierre": 1.79,
 "cierreP": 0.521,
-"cierreVisto": "2026-12-27T16:55Z"
+"cierreVisto": "2026-12-27T16:59Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2835,7 +2835,7 @@
 },
 "cierre": 1.84,
 "cierreP": 0.507,
-"cierreVisto": "2026-12-27T16:55Z"
+"cierreVisto": "2026-12-27T16:59Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2867,7 +2867,7 @@
 },
 "cierre": 1.3,
 "cierreP": 0.722,
-"cierreVisto": "2026-12-27T16:55Z"
+"cierreVisto": "2026-12-27T16:59Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2899,7 +2899,7 @@
 },
 "cierre": 1.36,
 "cierreP": 0.731,
-"cierreVisto": "2026-12-27T16:55Z"
+"cierreVisto": "2026-12-27T16:59Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2931,7 +2931,7 @@
 },
 "cierre": 1.34,
 "cierreP": 0.705,
-"cierreVisto": "2026-12-27T16:55Z"
+"cierreVisto": "2026-12-27T16:59Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2963,7 +2963,7 @@
 },
 "cierre": 1.33,
 "cierreP": 0.718,
-"cierreVisto": "2026-12-27T16:55Z"
+"cierreVisto": "2026-12-27T16:59Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2995,7 +2995,7 @@
 },
 "cierre": 1.33,
 "cierreP": 0.714,
-"cierreVisto": "2026-12-27T16:55Z"
+"cierreVisto": "2026-12-27T16:59Z"
 },
 {
 "fecha": "2026-12-27",
@@ -3027,7 +3027,7 @@
 },
 "cierre": 1.47,
 "cierreP": 0.636,
-"cierreVisto": "2026-12-27T16:55Z"
+"cierreVisto": "2026-12-27T16:59Z"
 },
 {
 "fecha": "2026-12-27",
@@ -3059,7 +3059,7 @@
 },
 "cierre": 1.28,
 "cierreP": 0.771,
-"cierreVisto": "2026-12-27T16:55Z"
+"cierreVisto": "2026-12-27T16:59Z"
 },
 {
 "fecha": "2026-12-27",
@@ -3091,7 +3091,7 @@
 },
 "cierre": 1.31,
 "cierreP": 0.716,
-"cierreVisto": "2026-12-27T16:55Z"
+"cierreVisto": "2026-12-27T16:59Z"
 },
 {
 "fecha": "2026-12-27",
@@ -3128,11 +3128,11 @@
 "r": "El riesgo: sus minutos: sale con minutos justos y depende de cómo vaya el partido."
 },
 "precios": {
-"DraftKings": 1.41
+"DraftKings": 1.4
 },
-"cierre": 1.41,
+"cierre": 1.4,
 "cierreP": 0.705,
-"cierreVisto": "2026-12-27T16:55Z"
+"cierreVisto": "2026-12-27T16:59Z"
 },
 {
 "fecha": "2026-12-27",
@@ -3160,11 +3160,11 @@
 "mu": null,
 "precios": {
 "DraftKings": 1.291,
-"Caliente": 1.319
+"Caliente": 1.29
 },
-"cierre": 1.319,
+"cierre": 1.29,
 "cierreP": 0.75,
-"cierreVisto": "2026-12-27T16:55Z"
+"cierreVisto": "2026-12-27T16:59Z"
 },
 {
 "fecha": "2026-12-27",
@@ -3192,11 +3192,11 @@
 "minE": 30.9,
 "mu": 4.4,
 "precios": {
-"DraftKings": 1.35
+"DraftKings": 1.36
 },
-"cierre": 1.35,
+"cierre": 1.36,
 "cierreP": 0.715,
-"cierreVisto": "2026-12-27T16:55Z"
+"cierreVisto": "2026-12-27T16:59Z"
 },
 {
 "fecha": "2026-12-27",
@@ -3230,7 +3230,7 @@
 },
 "cierre": 1.43,
 "cierreP": 0.69,
-"cierreVisto": "2026-12-27T16:55Z"
+"cierreVisto": "2026-12-27T16:59Z"
 },
 {
 "fecha": "2026-12-27",
@@ -3260,11 +3260,11 @@
 "pata": 2,
 "juntas": 2.04,
 "precios": {
-"DraftKings": 1.41
+"DraftKings": 1.4
 },
-"cierre": 1.41,
+"cierre": 1.4,
 "cierreP": 0.705,
-"cierreVisto": "2026-12-27T16:55Z"
+"cierreVisto": "2026-12-27T16:59Z"
 },
 {
 "fecha": "2026-12-27",
@@ -3295,7 +3295,7 @@
 "juntas": 60.2,
 "cierre": 1.97,
 "cierreP": 0.477,
-"cierreVisto": "2026-12-27T16:55Z",
+"cierreVisto": "2026-12-27T16:59Z",
 "precios": {
 "DraftKings": 1.97
 }
@@ -3332,7 +3332,7 @@
 },
 "cierre": 1.99,
 "cierreP": 0.469,
-"cierreVisto": "2026-12-27T16:55Z"
+"cierreVisto": "2026-12-27T16:59Z"
 },
 {
 "fecha": "2026-12-27",
@@ -3363,7 +3363,7 @@
 "juntas": 60.2,
 "cierre": 1.814,
 "cierreP": 0.518,
-"cierreVisto": "2026-12-27T16:55Z",
+"cierreVisto": "2026-12-27T16:59Z",
 "est": true,
 "lineaHoy": 11.5,
 "cuotaHoy": 2.03
@@ -3400,7 +3400,7 @@
 },
 "cierre": 1.84,
 "cierreP": 0.512,
-"cierreVisto": "2026-12-27T16:55Z"
+"cierreVisto": "2026-12-27T16:59Z"
 },
 {
 "fecha": "2026-12-27",
@@ -3431,7 +3431,7 @@
 "juntas": 60.2,
 "cierre": 1.789,
 "cierreP": 0.528,
-"cierreVisto": "2026-12-27T16:55Z",
+"cierreVisto": "2026-12-27T16:59Z",
 "est": true,
 "lineaHoy": 13.5,
 "cuotaHoy": 1.97
@@ -3468,6 +3468,42 @@
 },
 "cierre": 2.31,
 "cierreP": 0.405,
-"cierreVisto": "2026-12-27T16:55Z"
+"cierreVisto": "2026-12-27T16:59Z"
+},
+{
+"fecha": "2026-12-27",
+"clase": "elite",
+"sello": "2026-12-27T16:59Z",
+"partido": "401910202",
+"juego": "ATL @ SA",
+"inicio": "2026-12-28T00:00Z",
+"txt": "Stephon Castle: menos de 20.5 puntos",
+"quien": "4845367",
+"tipo": "pts",
+"lado": "menos",
+"linea": 20.5,
+"cuota": 1.84,
+"casaDe": "DraftKings",
+"p": 0.529,
+"modelo": 0.628,
+"casa": 0.512,
+"ventaja": -0.026,
+"monto": 100,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 4,
+"minE": 33.8,
+"mu": 18.6,
+"lectura": {
+"f": [
+"Se quedó abajo de 20.5 en 7 de sus últimos 10; promedia 17.0 puntos en ese tramo.",
+"Se esperan 34 minutos como titular.",
+"No juega Fox. Sin Fox promedia 18.5 puntos en 11 partidos; con él, 16.8.",
+"En duda en su equipo: Wembanyama.",
+"Del rival no juega Johnson."
+],
+"r": "El riesgo: que sus compañeros en duda no jueguen y le toque más juego."
+}
 }
 ]
