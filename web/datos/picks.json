@@ -2286,11 +2286,11 @@
 "minE": 22.4,
 "mu": 9.3,
 "precios": {
-"DraftKings": 1.29
+"DraftKings": 1.3
 },
-"cierre": 1.29,
+"cierre": 1.3,
 "cierreP": 0.753,
-"cierreVisto": "2026-12-27T02:55Z"
+"cierreVisto": "2026-12-27T03:15Z"
 },
 {
 "fecha": "2026-12-26",
@@ -2575,6 +2575,6 @@
 },
 "cierre": 1.86,
 "cierreP": 0.505,
-"cierreVisto": "2026-12-27T02:55Z"
+"cierreVisto": "2026-12-27T03:15Z"
 }
 ]
