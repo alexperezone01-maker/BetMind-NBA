@@ -2286,11 +2286,11 @@
 "minE": 22.4,
 "mu": 9.3,
 "precios": {
-"DraftKings": 1.35
+"DraftKings": 1.29
 },
-"cierre": 1.35,
-"cierreP": 0.727,
-"cierreVisto": "2026-12-27T02:35Z"
+"cierre": 1.29,
+"cierreP": 0.753,
+"cierreVisto": "2026-12-27T02:55Z"
 },
 {
 "fecha": "2026-12-26",
@@ -2571,10 +2571,10 @@
 "pata": 6,
 "juntas": 60.03,
 "precios": {
-"DraftKings": 1.89
+"DraftKings": 1.86
 },
-"cierre": 1.89,
-"cierreP": 0.497,
-"cierreVisto": "2026-12-27T02:35Z"
+"cierre": 1.86,
+"cierreP": 0.505,
+"cierreVisto": "2026-12-27T02:55Z"
 }
 ]
