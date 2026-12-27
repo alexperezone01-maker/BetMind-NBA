@@ -2627,8 +2627,8 @@
 "DraftKings": 1.29
 },
 "cierre": 1.29,
-"cierreP": 0.737,
-"cierreVisto": "2026-12-27T11:35Z"
+"cierreP": 0.732,
+"cierreVisto": "2026-12-27T11:55Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2660,7 +2660,7 @@
 },
 "cierre": 1.33,
 "cierreP": 0.698,
-"cierreVisto": "2026-12-27T11:35Z"
+"cierreVisto": "2026-12-27T11:55Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2690,12 +2690,12 @@
 "dif": 0.192,
 "abre": 2.11,
 "abreP": 0.443,
-"precios": {
-"DraftKings": 2.15
-},
-"cierre": 2.15,
-"cierreP": 0.436,
-"cierreVisto": "2026-12-27T11:35Z"
+"cierre": 2.169,
+"cierreP": 0.431,
+"cierreVisto": "2026-12-27T11:55Z",
+"est": true,
+"lineaHoy": 6.5,
+"cuotaHoy": 1.68
 },
 {
 "fecha": "2026-12-27",
@@ -2725,12 +2725,12 @@
 "dif": 0.127,
 "abre": 1.84,
 "abreP": 0.511,
-"precios": {
-"DraftKings": 1.85
-},
-"cierre": 1.85,
-"cierreP": 0.508,
-"cierreVisto": "2026-12-27T11:35Z"
+"cierre": 1.798,
+"cierreP": 0.522,
+"cierreVisto": "2026-12-27T11:55Z",
+"est": true,
+"lineaHoy": 16.5,
+"cuotaHoy": 1.95
 },
 {
 "fecha": "2026-12-27",
@@ -2765,7 +2765,7 @@
 },
 "cierre": 2.39,
 "cierreP": 0.392,
-"cierreVisto": "2026-12-27T11:35Z"
+"cierreVisto": "2026-12-27T11:55Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2800,7 +2800,7 @@
 },
 "cierre": 1.93,
 "cierreP": 0.484,
-"cierreVisto": "2026-12-27T11:35Z"
+"cierreVisto": "2026-12-27T11:55Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2835,7 +2835,7 @@
 },
 "cierre": 1.85,
 "cierreP": 0.505,
-"cierreVisto": "2026-12-27T11:35Z"
+"cierreVisto": "2026-12-27T11:55Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2863,11 +2863,11 @@
 "minE": 28.2,
 "mu": 13.6,
 "precios": {
-"DraftKings": 1.31
+"DraftKings": 1.3
 },
-"cierre": 1.31,
+"cierre": 1.3,
 "cierreP": 0.721,
-"cierreVisto": "2026-12-27T11:35Z"
+"cierreVisto": "2026-12-27T11:55Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2899,7 +2899,7 @@
 },
 "cierre": 1.34,
 "cierreP": 0.731,
-"cierreVisto": "2026-12-27T11:35Z"
+"cierreVisto": "2026-12-27T11:55Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2931,7 +2931,7 @@
 },
 "cierre": 1.33,
 "cierreP": 0.701,
-"cierreVisto": "2026-12-27T11:35Z"
+"cierreVisto": "2026-12-27T11:55Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2963,7 +2963,7 @@
 },
 "cierre": 1.32,
 "cierreP": 0.723,
-"cierreVisto": "2026-12-27T11:35Z"
+"cierreVisto": "2026-12-27T11:55Z"
 },
 {
 "fecha": "2026-12-27",
@@ -2995,7 +2995,7 @@
 },
 "cierre": 1.29,
 "cierreP": 0.734,
-"cierreVisto": "2026-12-27T11:35Z"
+"cierreVisto": "2026-12-27T11:55Z"
 },
 {
 "fecha": "2026-12-27",
@@ -3027,7 +3027,7 @@
 },
 "cierre": 1.43,
 "cierreP": 0.656,
-"cierreVisto": "2026-12-27T11:35Z"
+"cierreVisto": "2026-12-27T11:55Z"
 },
 {
 "fecha": "2026-12-27",
@@ -3055,11 +3055,11 @@
 "minE": 33.2,
 "mu": 10.4,
 "precios": {
-"DraftKings": 1.35
+"DraftKings": 1.34
 },
-"cierre": 1.35,
-"cierreP": 0.731,
-"cierreVisto": "2026-12-27T11:35Z"
+"cierre": 1.34,
+"cierreP": 0.739,
+"cierreVisto": "2026-12-27T11:55Z"
 },
 {
 "fecha": "2026-12-27",
@@ -3085,6 +3085,322 @@
 "forma": 3,
 "k": 13.0,
 "minE": 30.9,
-"mu": 4.2
+"mu": 4.2,
+"precios": {
+"DraftKings": 1.29
+},
+"cierre": 1.29,
+"cierreP": 0.728,
+"cierreVisto": "2026-12-27T11:55Z"
+},
+{
+"fecha": "2026-12-27",
+"clase": "dia",
+"sello": "2026-12-27T11:55Z",
+"partido": "401910198",
+"juego": "BKN @ NY",
+"inicio": "2026-12-27T23:00Z",
+"txt": "Danny Wolf: 6 o más puntos",
+"quien": "5107173",
+"tipo": "pts",
+"lado": "llega",
+"linea": 6.0,
+"cuota": 1.4,
+"casaDe": "DraftKings",
+"p": 0.714,
+"modelo": 0.717,
+"casa": 0.714,
+"ventaja": -0.0,
+"monto": 100,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 5.2,
+"minE": 24.7,
+"mu": 9.1,
+"lectura": {
+"f": [
+"Llegó a 6 en 6 de sus últimos 10; promedia 8.6 puntos en ese tramo.",
+"Se esperan 25 minutos como titular.",
+"Su equipo jugó ayer.",
+"La casa espera una diferencia de 11.5 puntos."
+],
+"r": "El riesgo: sus minutos: sale con minutos justos y depende de cómo vaya el partido."
+}
+},
+{
+"fecha": "2026-12-27",
+"clase": "estrella",
+"sello": "2026-12-27T11:55Z",
+"partido": "401910199",
+"juego": "MIL @ ORL",
+"inicio": "2026-12-27T23:00Z",
+"txt": "Gana Magic",
+"quien": null,
+"tipo": "partido",
+"lado": "ml_local",
+"linea": -7.5,
+"cuota": 1.319,
+"casaDe": "Caliente",
+"p": 0.726,
+"modelo": 0.713,
+"casa": 0.726,
+"ventaja": -0.042,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"minE": null,
+"mu": null
+},
+{
+"fecha": "2026-12-27",
+"clase": "estrella",
+"sello": "2026-12-27T11:55Z",
+"partido": "401910200",
+"juego": "UTAH @ SAC",
+"inicio": "2026-12-27T23:00Z",
+"txt": "Domantas Sabonis: 3 o más asistencias",
+"quien": "3155942",
+"tipo": "ast",
+"lado": "llega",
+"linea": 3.0,
+"cuota": 1.31,
+"casaDe": "DraftKings",
+"p": 0.722,
+"modelo": 0.766,
+"casa": 0.715,
+"ventaja": -0.054,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 15.6,
+"minE": 30.9,
+"mu": 4.4
+},
+{
+"fecha": "2026-12-27",
+"clase": "geminis",
+"sello": "2026-12-27T11:55Z",
+"partido": "401910195",
+"juego": "OKC @ HOU",
+"inicio": "2026-12-27T20:30Z",
+"txt": "Marcus Smart: 6 o más puntos",
+"quien": "2990992",
+"tipo": "pts",
+"lado": "llega",
+"linea": 6.0,
+"cuota": 1.46,
+"casaDe": "DraftKings",
+"p": 0.68,
+"modelo": 0.673,
+"casa": 0.681,
+"ventaja": -0.007,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 5.2,
+"minE": 24.0,
+"mu": 8.3,
+"pata": 1,
+"juntas": 2.04
+},
+{
+"fecha": "2026-12-27",
+"clase": "geminis",
+"sello": "2026-12-27T11:55Z",
+"partido": "401910198",
+"juego": "BKN @ NY",
+"inicio": "2026-12-27T23:00Z",
+"txt": "Danny Wolf: 6 o más puntos",
+"quien": "5107173",
+"tipo": "pts",
+"lado": "llega",
+"linea": 6.0,
+"cuota": 1.4,
+"casaDe": "DraftKings",
+"p": 0.714,
+"modelo": 0.717,
+"casa": 0.714,
+"ventaja": -0.0,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 5.2,
+"minE": 24.7,
+"mu": 9.1,
+"pata": 2,
+"juntas": 2.04
+},
+{
+"fecha": "2026-12-27",
+"clase": "lucky",
+"sello": "2026-12-27T11:55Z",
+"partido": "401910196",
+"juego": "WSH @ CLE",
+"inicio": "2026-12-27T23:00Z",
+"txt": "AJ Dybantsa: menos de 18.5 puntos",
+"quien": "5142718",
+"tipo": "pts",
+"lado": "menos",
+"linea": 18.5,
+"cuota": 1.98,
+"casaDe": "DraftKings",
+"p": 0.495,
+"modelo": 0.604,
+"casa": 0.476,
+"ventaja": -0.02,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 4,
+"minE": 33.5,
+"mu": 17.3,
+"pata": 1,
+"juntas": 60.2
+},
+{
+"fecha": "2026-12-27",
+"clase": "lucky",
+"sello": "2026-12-27T11:55Z",
+"partido": "401910198",
+"juego": "BKN @ NY",
+"inicio": "2026-12-27T23:00Z",
+"txt": "Karl-Anthony Towns: menos de 1.5 triples",
+"quien": "3136195",
+"tipo": "tpm",
+"lado": "menos",
+"linea": 1.5,
+"cuota": 1.99,
+"casaDe": "DraftKings",
+"p": 0.491,
+"modelo": 0.615,
+"casa": 0.469,
+"ventaja": -0.023,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 8,
+"minE": 33.9,
+"mu": 1.4,
+"pata": 2,
+"juntas": 60.2
+},
+{
+"fecha": "2026-12-27",
+"clase": "lucky",
+"sello": "2026-12-27T11:55Z",
+"partido": "401910201",
+"juego": "POR @ DET",
+"inicio": "2026-12-28T00:00Z",
+"txt": "Ausar Thompson: menos de 12.5 puntos",
+"quien": "4684742",
+"tipo": "pts",
+"lado": "menos",
+"linea": 12.5,
+"cuota": 1.83,
+"casaDe": "DraftKings",
+"p": 0.534,
+"modelo": 0.643,
+"casa": 0.515,
+"ventaja": -0.023,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 4,
+"minE": 28.3,
+"mu": 11.0,
+"pata": 3,
+"juntas": 60.2
+},
+{
+"fecha": "2026-12-27",
+"clase": "lucky",
+"sello": "2026-12-27T11:55Z",
+"partido": "401910202",
+"juego": "ATL @ SA",
+"inicio": "2026-12-28T00:00Z",
+"txt": "Stephon Castle: menos de 20.5 puntos",
+"quien": "4845367",
+"tipo": "pts",
+"lado": "menos",
+"linea": 20.5,
+"cuota": 1.93,
+"casaDe": "DraftKings",
+"p": 0.509,
+"modelo": 0.629,
+"casa": 0.488,
+"ventaja": -0.018,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 4,
+"minE": 33.8,
+"mu": 18.6,
+"pata": 4,
+"juntas": 60.2
+},
+{
+"fecha": "2026-12-27",
+"clase": "lucky",
+"sello": "2026-12-27T11:55Z",
+"partido": "401910203",
+"juego": "IND @ DEN",
+"inicio": "2026-12-28T01:00Z",
+"txt": "Cameron Johnson: menos de 14.5 puntos",
+"quien": "3138196",
+"tipo": "pts",
+"lado": "menos",
+"linea": 14.5,
+"cuota": 1.81,
+"casaDe": "DraftKings",
+"p": 0.542,
+"modelo": 0.669,
+"casa": 0.52,
+"ventaja": -0.019,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 4,
+"minE": 27.0,
+"mu": 12.3,
+"pata": 5,
+"juntas": 60.2
+},
+{
+"fecha": "2026-12-27",
+"clase": "lucky",
+"sello": "2026-12-27T11:55Z",
+"partido": "401910204",
+"juego": "MIN @ GS",
+"inicio": "2026-12-28T01:30Z",
+"txt": "Rudy Gobert: más de 2.5 asistencias",
+"quien": "3032976",
+"tipo": "ast",
+"lado": "mas",
+"linea": 2.5,
+"cuota": 2.39,
+"casaDe": "DraftKings",
+"p": 0.412,
+"modelo": 0.525,
+"casa": 0.392,
+"ventaja": -0.015,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 12,
+"minE": 37.6,
+"mu": 2.9,
+"pata": 6,
+"juntas": 60.2
 }
 ]
