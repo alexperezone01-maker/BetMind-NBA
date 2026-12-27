@@ -1897,11 +1897,11 @@
 "minE": 34.6,
 "mu": 5.2,
 "precios": {
-"DraftKings": 1.33
+"DraftKings": 1.34
 },
-"cierre": 1.33,
-"cierreP": 0.702,
-"cierreVisto": "2026-12-27T00:35Z"
+"cierre": 1.34,
+"cierreP": 0.708,
+"cierreVisto": "2026-12-27T00:55Z"
 },
 {
 "fecha": "2026-12-26",
@@ -1933,7 +1933,7 @@
 "abreP": 0.481,
 "cierre": 1.86,
 "cierreP": 0.501,
-"cierreVisto": "2026-12-27T00:35Z",
+"cierreVisto": "2026-12-27T00:55Z",
 "precios": {
 "DraftKings": 1.86
 }
@@ -1966,11 +1966,11 @@
 "dif": 0.127,
 "abre": 1.84,
 "abreP": 0.507,
-"cierre": 1.86,
-"cierreP": 0.501,
-"cierreVisto": "2026-12-27T00:35Z",
+"cierre": 1.9,
+"cierreP": 0.492,
+"cierreVisto": "2026-12-27T00:55Z",
 "precios": {
-"DraftKings": 1.86
+"DraftKings": 1.9
 }
 },
 {
@@ -2207,7 +2207,7 @@
 },
 "cierre": 1.25,
 "cierreP": 0.755,
-"cierreVisto": "2026-12-27T00:35Z"
+"cierreVisto": "2026-12-27T00:55Z"
 },
 {
 "fecha": "2026-12-26",
@@ -2244,11 +2244,11 @@
 "r": "El riesgo: una mala noche de tiro; no hay una señal en contra."
 },
 "precios": {
-"DraftKings": 1.62
+"DraftKings": 1.63
 },
-"cierre": 1.62,
+"cierre": 1.63,
 "cierreP": 0.6,
-"cierreVisto": "2026-12-27T00:35Z"
+"cierreVisto": "2026-12-27T00:55Z"
 },
 {
 "fecha": "2026-12-26",
@@ -2280,7 +2280,7 @@
 },
 "cierre": 1.34,
 "cierreP": 0.733,
-"cierreVisto": "2026-12-27T00:35Z"
+"cierreVisto": "2026-12-27T00:55Z"
 },
 {
 "fecha": "2026-12-26",
@@ -2346,11 +2346,11 @@
 "pata": 2,
 "juntas": 2.02,
 "precios": {
-"DraftKings": 1.62
+"DraftKings": 1.63
 },
-"cierre": 1.62,
+"cierre": 1.63,
 "cierreP": 0.6,
-"cierreVisto": "2026-12-27T00:35Z"
+"cierreVisto": "2026-12-27T00:55Z"
 },
 {
 "fecha": "2026-12-26",
@@ -2561,6 +2561,6 @@
 },
 "cierre": 1.82,
 "cierreP": 0.516,
-"cierreVisto": "2026-12-27T00:35Z"
+"cierreVisto": "2026-12-27T00:55Z"
 }
 ]
