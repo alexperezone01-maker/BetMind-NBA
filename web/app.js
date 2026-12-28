@@ -802,12 +802,22 @@ function vistaEuro() {
       <tr><td>${esc(p.visita.corto)}</td><td class="num">${pct(1 - p.modelo.pLocal)}</td><td class="num">${p.mercado ? pct(1 - p.mercado.p) : "—"}</td><td class="num">${p.mercado ? cu(empata(1 - p.mercado.p)) : "—"}</td></tr></tbody></table>
       <p class="sub">El modelo espera ${esc(p.local.abr)} por ${p.modelo.margen > 0 ? "" : "−"}${Math.abs(p.modelo.margen)} y ${p.modelo.total} puntos en total.${p.mercado ? " Si tu casa paga más que “Empatas con”, el precio es bueno." : " Todavía sin precio de mercado."}</p></section>`).join("") || `<p class="vacio">No hay partidos en los próximos 7 días.</p>`}`;
 }
+// Ya resueltos: los dias anteriores, plegados, con cada partido y como le fue a sus picks (el mismo pick en dos secciones cuenta una vez)
+function resueltos() {
+  const F = {}; for (const x of PICKS) if (x.fecha < D.fecha && x.estado !== "pendiente") { const d = F[x.fecha] || (F[x.fecha] = {}), g = d[x.partido] || (d[x.partido] = { juego: x.juego, inicio: x.inicio, P: {} }); (g.P[x.txt] || (g.P[x.txt] = [])).push(x); }
+  const dias = Object.keys(F).sort().reverse(); if (!dias.length) return "";
+  const cl = L => [...new Set(L.map(x => CLASE[x.clase] || x.clase))].join(" · ");
+  return `<h2>Ya resueltos · ${dias.length} ${dias.length === 1 ? "día" : "días"}</h2>` + dias.slice(0, 30).map(f => {
+    const J = Object.values(F[f]).sort((a, b) => a.inicio < b.inicio ? -1 : 1), U = J.flatMap(g => Object.values(g.P).map(L => L[0])), ya = U.filter(x => x.estado === "gano" || x.estado === "perdio"), g = ya.filter(x => x.estado === "gano").length;
+    return `<details class="res"><summary><b>${new Date(f + "T12:00").toLocaleDateString("es-MX", { weekday: "short", day: "numeric", month: "short" })}</b><span>${plural(J.length, "partido", "partidos")}</span><span class="num ${g * 2 >= ya.length ? "pos" : "neg"}">${g} de ${ya.length} aciertos</span></summary>${J.map(j => { const P = Object.values(j.P), a = P.filter(L => L[0].estado === "gano").length, n = P.filter(L => L[0].estado === "gano" || L[0].estado === "perdio").length;
+      return `<div class="resj"><div class="pkt"><b>${esc(j.juego)}</b><span class="sub num">${a} de ${n}</span></div>${P.map(L => `<div class="resp"><span>${L[0].estado === "gano" ? "✅" : L[0].estado === "perdio" ? "❌" : "➖"}</span><span>${esc(L[0].txt)}<small>${cl(L)} · cuota ${cu(L[0].cuota)}${L[0].real != null ? " · hizo " + L[0].real : ""}${L[0].estado === "nula" ? " · anulado" : ""}</small></span></div>`).join("")}</div>`; }).join("")}</details>`; }).join("");
+}
 function vistaPartidos() {
   if (E.partido && partidoDe(E.partido)) return vistaPartido(partidoDe(E.partido));
   const ligas = `<div class="tabs">${[["nba", "NBA"], ["ncaa", "Universitario"], ["euro", "Euroliga"]].map(([k, n]) => `<button data-liga="${k}" aria-pressed="${E.liga === k}">${n}</button>`).join("")}</div>`;
   if (E.liga === "ncaa") return ligas + vistaNcaa();
   if (E.liga === "euro") return ligas + vistaEuro();
-  return ligas + (E.partido ? `<p class="nota">Ese partido ya no está en los de este día. Su pick y su resultado siguen en Historial.</p>` : "") + ((D.apartados || []).length ? `<p class="nota"><b>${D.apartados.length === 1 ? "Un partido apartado" : D.apartados.length + " partidos apartados"} por un dato raro:</b> ${D.apartados.map(a => esc(a.juego) + " (" + esc(a.motivo) + ")").join("; ")}. Vuelve solo cuando el dato se arregle.</p>` : "") + `<h2>${new Date(D.fecha + "T12:00").toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" })} · ${D.partidos.length === 1 ? "1 partido" : D.partidos.length + " partidos"}</h2>` + (listaJuegos() || `<p class="vacio">Hoy no hay partidos.</p>`);
+  return ligas + (E.partido ? `<p class="nota">Ese partido ya no está en los de este día. Su pick y su resultado siguen en Historial.</p>` : "") + ((D.apartados || []).length ? `<p class="nota"><b>${D.apartados.length === 1 ? "Un partido apartado" : D.apartados.length + " partidos apartados"} por un dato raro:</b> ${D.apartados.map(a => esc(a.juego) + " (" + esc(a.motivo) + ")").join("; ")}. Vuelve solo cuando el dato se arregle.</p>` : "") + `<h2>${new Date(D.fecha + "T12:00").toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" })} · ${D.partidos.length === 1 ? "1 partido" : D.partidos.length + " partidos"}</h2>` + (listaJuegos() || `<p class="vacio">Hoy no hay partidos.</p>`) + resueltos();
 }
 // con partidos empezados: primero los que se juegan, luego los que faltan y al final los terminados
 function listaJuegos() {

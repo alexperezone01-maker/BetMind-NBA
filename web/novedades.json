@@ -1,5 +1,12 @@
 [
  {
+  "id": "2026-12-27-claude-2",
+  "fecha": "2026-12-27",
+  "ts": "2026-12-28T04:23:17Z",
+  "t": "Ya resueltos y página más clara",
+  "txt": "En Partidos hay una sección nueva, «Ya resueltos»: cada día anterior plegado, con sus partidos y qué picks entraron. Arriba de Mejor sale cómo va el día con lo que lleva dinero. Además: el mismo pick ya no se repite en el partido, la tabla de entrenamiento cabe completa, las fechas se leen «22 dic», los mercados con pocos picks van aparte y Vivo enseña los partidos aunque el marcador no conteste."
+ },
+ {
   "id": "2026-12-27-claude-1",
   "fecha": "2026-12-27",
   "ts": "2026-12-27T16:54:26Z",
