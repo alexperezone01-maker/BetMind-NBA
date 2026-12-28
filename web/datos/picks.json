@@ -3642,7 +3642,7 @@
 },
 "cierre": 1.57,
 "cierreP": 0.595,
-"cierreVisto": "2026-12-28T22:35Z"
+"cierreVisto": "2026-12-28T22:55Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3677,7 +3677,7 @@
 },
 "cierre": 2.1,
 "cierreP": 0.444,
-"cierreVisto": "2026-12-28T22:35Z"
+"cierreVisto": "2026-12-28T22:55Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3712,7 +3712,7 @@
 },
 "cierre": 2.07,
 "cierreP": 0.451,
-"cierreVisto": "2026-12-28T22:35Z"
+"cierreVisto": "2026-12-28T22:55Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3744,7 +3744,7 @@
 "abreP": 0.507,
 "cierre": 1.84,
 "cierreP": 0.508,
-"cierreVisto": "2026-12-28T22:35Z",
+"cierreVisto": "2026-12-28T22:55Z",
 "precios": {
 "DraftKings": 1.84
 }
@@ -3779,7 +3779,7 @@
 },
 "cierre": 1.29,
 "cierreP": 0.721,
-"cierreVisto": "2026-12-28T22:35Z"
+"cierreVisto": "2026-12-28T22:55Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3811,7 +3811,7 @@
 },
 "cierre": 1.33,
 "cierreP": 0.73,
-"cierreVisto": "2026-12-28T22:35Z"
+"cierreVisto": "2026-12-28T22:55Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3843,7 +3843,7 @@
 "abreP": 0.525,
 "cierre": 1.524,
 "cierreP": 0.613,
-"cierreVisto": "2026-12-28T22:35Z",
+"cierreVisto": "2026-12-28T22:55Z",
 "est": true,
 "lineaHoy": 16.5,
 "cuotaHoy": 1.78
@@ -3877,8 +3877,8 @@
 "DraftKings": 1.26
 },
 "cierre": 1.26,
-"cierreP": 0.763,
-"cierreVisto": "2026-12-28T22:35Z"
+"cierreP": 0.758,
+"cierreVisto": "2026-12-28T22:55Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3918,7 +3918,7 @@
 },
 "cierre": 1.45,
 "cierreP": 0.652,
-"cierreVisto": "2026-12-28T22:35Z"
+"cierreVisto": "2026-12-28T22:55Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3950,7 +3950,7 @@
 },
 "cierre": 1.35,
 "cierreP": 0.694,
-"cierreVisto": "2026-12-28T22:35Z"
+"cierreVisto": "2026-12-28T22:55Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3984,7 +3984,7 @@
 },
 "cierre": 1.31,
 "cierreP": 0.72,
-"cierreVisto": "2026-12-28T22:35Z"
+"cierreVisto": "2026-12-28T22:55Z"
 },
 {
 "fecha": "2026-12-28",
@@ -4017,8 +4017,8 @@
 "Caliente": 1.439
 },
 "cierre": 1.439,
-"cierreP": 0.666,
-"cierreVisto": "2026-12-28T22:35Z"
+"cierreP": 0.668,
+"cierreVisto": "2026-12-28T22:55Z"
 },
 {
 "fecha": "2026-12-28",
@@ -4049,7 +4049,7 @@
 "f": [
 "Se quedó abajo de 2.5 en 4 de sus últimos 10; promedia 2.7 triples en ese tramo.",
 "Se esperan 31 minutos como titular.",
-"La casa espera una diferencia de 10.5 puntos.",
+"La casa espera una diferencia de 9.5 puntos.",
 "El mercado le daba 55% cuando se anotó y ahora 58%."
 ],
 "r": "El riesgo: que el partido salga cerrado y juegue más minutos de lo esperado."
@@ -4059,6 +4059,6 @@
 },
 "cierre": 1.61,
 "cierreP": 0.581,
-"cierreVisto": "2026-12-28T22:35Z"
+"cierreVisto": "2026-12-28T22:55Z"
 }
 ]
