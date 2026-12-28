@@ -3642,7 +3642,7 @@
 },
 "cierre": 1.55,
 "cierreP": 0.603,
-"cierreVisto": "2026-12-28T08:15Z"
+"cierreVisto": "2026-12-28T08:35Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3673,11 +3673,11 @@
 "abre": 2.07,
 "abreP": 0.451,
 "precios": {
-"DraftKings": 2.06
+"DraftKings": 2.1
 },
-"cierre": 2.06,
-"cierreP": 0.454,
-"cierreVisto": "2026-12-28T08:15Z"
+"cierre": 2.1,
+"cierreP": 0.444,
+"cierreVisto": "2026-12-28T08:35Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3712,7 +3712,7 @@
 },
 "cierre": 2.1,
 "cierreP": 0.444,
-"cierreVisto": "2026-12-28T08:15Z"
+"cierreVisto": "2026-12-28T08:35Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3744,7 +3744,7 @@
 "abreP": 0.507,
 "cierre": 1.8,
 "cierreP": 0.52,
-"cierreVisto": "2026-12-28T08:15Z",
+"cierreVisto": "2026-12-28T08:35Z",
 "est": true,
 "lineaHoy": 16.5,
 "cuotaHoy": 1.97
@@ -3779,6 +3779,61 @@
 },
 "cierre": 1.28,
 "cierreP": 0.734,
-"cierreVisto": "2026-12-28T08:15Z"
+"cierreVisto": "2026-12-28T08:35Z"
+},
+{
+"fecha": "2026-12-28",
+"clase": "estrella",
+"sello": "2026-12-28T08:35Z",
+"partido": "401910209",
+"juego": "GS @ PHX",
+"inicio": "2026-12-29T02:00Z",
+"txt": "Collin Gillespie: 8 o más puntos",
+"quien": "4278585",
+"tipo": "pts",
+"lado": "llega",
+"linea": 8.0,
+"cuota": 1.31,
+"casaDe": "DraftKings",
+"p": 0.731,
+"modelo": 0.711,
+"casa": 0.734,
+"ventaja": -0.043,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 5.2,
+"minE": 28.0,
+"mu": 11.9
+},
+{
+"fecha": "2026-12-28",
+"clase": "apertura",
+"sello": "2026-12-28T08:35Z",
+"partido": "401910209",
+"juego": "GS @ PHX",
+"inicio": "2026-12-29T02:00Z",
+"txt": "Dejounte Murray: menos de 18.5 puntos + rebotes",
+"quien": "3907497",
+"tipo": "pr",
+"lado": "menos",
+"linea": 18.5,
+"cuota": 1.78,
+"casaDe": "DraftKings",
+"p": 0.548,
+"modelo": 0.675,
+"casa": 0.525,
+"ventaja": -0.025,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 5,
+"minE": 24.8,
+"mu": 16.0,
+"dif": 0.15,
+"abre": 1.78,
+"abreP": 0.525
 }
 ]
