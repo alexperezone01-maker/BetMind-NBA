@@ -2864,8 +2864,8 @@
 "casa": 0.713,
 "ventaja": -0.076,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "gano",
+"revisada": true,
 "forma": 3,
 "k": 5.2,
 "minE": 28.2,
@@ -2875,7 +2875,9 @@
 "cierreVisto": "2026-12-28T00:55Z",
 "precios": {
 "DraftKings": 1.12
-}
+},
+"real": 14,
+"minReal": 29
 },
 {
 "fecha": "2026-12-27",
@@ -3462,8 +3464,8 @@
 "casa": 0.52,
 "ventaja": -0.019,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "gano",
+"revisada": true,
 "forma": 3,
 "k": 4,
 "minE": 27.0,
@@ -3475,7 +3477,9 @@
 "cierreVisto": "2026-12-28T00:55Z",
 "est": true,
 "lineaHoy": 13.5,
-"cuotaHoy": 1.98
+"cuotaHoy": 1.98,
+"real": 6,
+"minReal": 28
 },
 {
 "fecha": "2026-12-27",
