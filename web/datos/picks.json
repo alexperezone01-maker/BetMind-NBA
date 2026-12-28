@@ -3642,7 +3642,7 @@
 },
 "cierre": 1.55,
 "cierreP": 0.603,
-"cierreVisto": "2026-12-28T19:55Z"
+"cierreVisto": "2026-12-28T20:35Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3677,7 +3677,7 @@
 },
 "cierre": 2.07,
 "cierreP": 0.452,
-"cierreVisto": "2026-12-28T19:55Z"
+"cierreVisto": "2026-12-28T20:35Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3712,7 +3712,7 @@
 },
 "cierre": 2.03,
 "cierreP": 0.46,
-"cierreVisto": "2026-12-28T19:55Z"
+"cierreVisto": "2026-12-28T20:35Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3744,7 +3744,7 @@
 "abreP": 0.507,
 "cierre": 1.84,
 "cierreP": 0.508,
-"cierreVisto": "2026-12-28T19:55Z",
+"cierreVisto": "2026-12-28T20:35Z",
 "precios": {
 "DraftKings": 1.84
 }
@@ -3779,7 +3779,7 @@
 },
 "cierre": 1.29,
 "cierreP": 0.728,
-"cierreVisto": "2026-12-28T19:55Z"
+"cierreVisto": "2026-12-28T20:35Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3811,7 +3811,7 @@
 },
 "cierre": 1.33,
 "cierreP": 0.726,
-"cierreVisto": "2026-12-28T19:55Z"
+"cierreVisto": "2026-12-28T20:35Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3841,12 +3841,12 @@
 "dif": 0.15,
 "abre": 1.78,
 "abreP": 0.525,
-"cierre": 1.611,
-"cierreP": 0.579,
-"cierreVisto": "2026-12-28T19:55Z",
+"cierre": 1.64,
+"cierreP": 0.569,
+"cierreVisto": "2026-12-28T20:35Z",
 "est": true,
 "lineaHoy": 16.5,
-"cuotaHoy": 1.9
+"cuotaHoy": 1.94
 },
 {
 "fecha": "2026-12-28",
@@ -3877,8 +3877,8 @@
 "DraftKings": 1.25
 },
 "cierre": 1.25,
-"cierreP": 0.765,
-"cierreVisto": "2026-12-28T19:55Z"
+"cierreP": 0.767,
+"cierreVisto": "2026-12-28T20:35Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3918,7 +3918,7 @@
 },
 "cierre": 1.47,
 "cierreP": 0.649,
-"cierreVisto": "2026-12-28T19:55Z"
+"cierreVisto": "2026-12-28T20:35Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3949,8 +3949,8 @@
 "DraftKings": 1.34
 },
 "cierre": 1.34,
-"cierreP": 0.69,
-"cierreVisto": "2026-12-28T19:55Z"
+"cierreP": 0.701,
+"cierreVisto": "2026-12-28T20:35Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3984,7 +3984,7 @@
 },
 "cierre": 1.3,
 "cierreP": 0.719,
-"cierreVisto": "2026-12-28T19:55Z"
+"cierreVisto": "2026-12-28T20:35Z"
 },
 {
 "fecha": "2026-12-28",
@@ -4013,12 +4013,12 @@
 "pata": 2,
 "juntas": 2.01,
 "precios": {
-"DraftKings": 1.463,
+"DraftKings": 1.439,
 "Caliente": 1.448
 },
-"cierre": 1.463,
-"cierreP": 0.656,
-"cierreVisto": "2026-12-28T19:55Z"
+"cierre": 1.439,
+"cierreP": 0.659,
+"cierreVisto": "2026-12-28T20:35Z"
 },
 {
 "fecha": "2026-12-28",
@@ -4054,10 +4054,10 @@
 "r": "El riesgo: que el partido salga cerrado y juegue más minutos de lo esperado."
 },
 "precios": {
-"DraftKings": 1.68
+"DraftKings": 1.7
 },
-"cierre": 1.68,
-"cierreP": 0.557,
-"cierreVisto": "2026-12-28T19:55Z"
+"cierre": 1.7,
+"cierreP": 0.549,
+"cierreVisto": "2026-12-28T20:35Z"
 }
 ]
