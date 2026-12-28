@@ -448,10 +448,15 @@ function tarjetaPick(x, clase) {
       ${x.estado !== "pendiente" && x.lectura ? `<div class="sub" style="margin-top:10px"><b style="color:var(--texto)">Lo que se leía antes del partido</b></div>${lectHtml(x, true)}` : ""}
       ${j && x.linea != null ? barras(j, x.tipo, x.linea, x.lado) : ""}${porJugar(x) ? calc(clase + x.fecha, pAhora(x)) : ""}</div>`;
   }
+  if ((x.estado === "gano" || x.estado === "perdio") && E.mas !== clase) return `<section class="tarjeta chica ${x.estado === "gano" ? "ok" : "mal"}">
+    <div class="ceja" style="color:var(--tenue)"><span>${clase === "elite" ? "Élite · cuota alta" : "La del día"}</span>${estadoPick(x)}</div>
+    <div class="pick" style="font-size:18px">${esc(x.txt)}</div>
+    <div class="sub">${x.real != null ? `Hizo <b style="color:var(--texto)">${x.real}</b> · ` : ""}cuota ${cu(x.cuota)} · <b class="${x.estado === "gano" ? "pos" : "neg"}">${dinero(Math.round(x.estado === "gano" ? (x.cuota - 1) * (x.monto || 100) : -(x.monto || 100)))}</b> simulados</div>
+    <div class="fila"><button class="boton" data-mas="${clase}">Ver detalle</button>${tomeBoton(x)}</div>${tomeForm(x)}</section>`;
   return `<section class="tarjeta ${clase === "elite" ? "elite" : "dia"}">
     <div class="ceja"><span>${clase === "elite" ? "Élite · cuota alta" : "La del día"}</span>${estadoPick(x)}</div>
     <div class="pick">${esc(x.txt)}</div>
-    <div class="sub"><b style="color:var(--texto)">${dia(x.inicio)}, ${hora(x.inicio)}</b> · ${enJuego(x)}anotada ${dLocal(x.sello) === dLocal(x.inicio) ? aLas(x.sello) : "el " + fcorta(x.sello) + " " + aLas(x.sello)} · precio de ${esc((x.casaDe || "DraftKings").replace(" (referencia)", ""))}${/DraftKings/.test(x.casaDe || "DraftKings") ? " (referencia, no es casa mexicana)" : ""}</div>
+    <div class="datos"><span><b>${dia(x.inicio)}</b> · ${hora(x.inicio)}</span>${x.juego ? `<span>${esc(x.juego)}</span>` : ""}</div>
     ${fallaCon(x) ? `<div class="sub">${fallaCon(x)}.</div>` : ""}
     ${cierreTxt(x) ? `<div class="sub" style="margin-top:4px">${cierreTxt(x)}</div>` : ""}
     ${revTxt(x) ? `<div class="nota">${revTxt(x)}</div>` : ""}
@@ -460,12 +465,13 @@ function tarjetaPick(x, clase) {
     ${conDinero(x) ? `<div class="nota">${conDinero(x)}</div>` : ""}
     <div class="cifras">
       <div class="cifra"><b class="num">${pct(x.p)}</b><span>acierto</span></div>
-      <div class="cifra"><b class="num">${cu(x.cuota)}</b><span>cuota fija</span></div>
-      <div class="cifra"><b class="num">${cu(empata(x.p))}</b><span>empatas con</span></div>
+      <div class="cifra"><b class="num">${cu(x.cuota)}</b><span>cuota</span></div>
+      <div class="cifra"><b class="num">${cu(empata(x.p))}</b><span>empata en</span></div>
       <div class="cifra"><b class="num ${clsV(x.ventaja)}">${vent(x.ventaja)}</b><span>ventaja</span></div>
     </div>
     ${x.nota ? `<div class="nota">${esc(x.nota)}</div>` : ""}
     ${tomeNota(x)}
+    <div class="sub pie">Anotada ${dLocal(x.sello) === dLocal(x.inicio) ? aLas(x.sello) : "el " + fcorta(x.sello) + " " + aLas(x.sello)} · precio de ${esc((x.casaDe || "DraftKings").replace(" (referencia)", ""))}${/DraftKings/.test(x.casaDe || "DraftKings") ? ", de referencia (no es casa mexicana)" : ""}</div>
     <div class="fila"><button class="boton" data-mas="${clase}">${E.mas === clase ? "Ver menos" : "Ver más"}</button>${enVivo([x])}${p ? `<button class="boton" data-abrir="${p.id}" data-jug="${x.quien || ""}">Abrir el partido</button>` : ""}${tomeBoton(x)}${clase === "dia" && porJugar(x) ? `<button class="boton" data-cambio="1">${E.cambio ? "Cerrar" : "Ver otra"}</button>` : ""}</div>${tomeForm(x)}${clase === "dia" ? otraHtml(x) : ""}${extra}
   </section>`;
 }
@@ -586,13 +592,14 @@ function vistaMejor() {
   const sub = `<div class="tabs">${MJ.map(([k, n]) => `<button data-mj="${k}" aria-pressed="${E.mj === k}">${n}</button>`).join("")}</div>`;
   return sub + (E.mj === "apertura" ? vistaApertura() : E.mj === "geminis" ? vistaGeminis() : E.mj === "lucky" ? vistaLucky() : vistaHoy());
 }
-// arriba de todo: como va el dia con lo que lleva dinero (Geminis y Lucky cuentan como una cada una)
+// arriba de todo: el tablero del dia. Lo que lleva dinero, un renglon cada cosa (Geminis y Lucky cuentan como una)
 function tiraHoy(hoy) {
-  const U = hoy.filter(x => ["dia", "elite", "plan"].includes(x.clase)).map(x => ({ e: x.estado, d: x.estado === "gano" ? (x.cuota - 1) * (x.monto || 0) : x.estado === "perdio" ? -(x.monto || 0) : 0 }));
-  for (const [k, m] of [["geminis", 100], ["lucky", 20]]) { const s = series(k).find(s => s.fecha === D.fecha); if (s) U.push({ e: s.e, d: s.e === "gano" ? m * (s.paga - 1) : s.e === "perdio" ? -m : 0 }); }
+  const ico = e => e === "gano" ? "✅" : e === "perdio" ? "❌" : e === "nula" ? "➖" : "⏳", pick = x => apellido(x) + ": " + String(x.txt).split(": ").slice(1).join(": ");
+  const U = hoy.filter(x => ["dia", "elite", "plan"].includes(x.clase)).sort((a, b) => Object.keys(CLASE).indexOf(a.clase) - Object.keys(CLASE).indexOf(b.clase)).map(x => ({ e: x.estado, n: CLASE[x.clase], t: pick(x), c: x.cuota, d: x.estado === "gano" ? (x.cuota - 1) * (x.monto || 0) : x.estado === "perdio" ? -(x.monto || 0) : 0 }));
+  for (const [k, m] of [["geminis", 100], ["lucky", 20]]) { const s = series(k).find(s => s.fecha === D.fecha); if (s) U.push({ e: s.e, n: CLASE[k], mj: k, t: k === "lucky" ? `${s.L.filter(x => x.estado === "gano").length} de ${s.L.length} entraron` : s.L.map(apellido).join(" + "), c: s.L.reduce((a, x) => a * x.cuota, 1), d: s.e === "gano" ? m * (s.paga - 1) : s.e === "perdio" ? -m : 0 }); }
+  if (!U.length) return "";
   const ya = U.filter(u => u.e === "gano" || u.e === "perdio"), g = ya.filter(u => u.e === "gano").length, din = Math.round(ya.reduce((a, u) => a + u.d, 0)), fal = U.filter(u => u.e === "pendiente").length;
-  if (!ya.length) return "";
-  return `<div class="tira"><b>Hoy: ${g} de ${ya.length} con dinero</b><span class="num ${clsV(din)}">${dinero(din)}</span><small>${fal ? "faltan " + fal : "simulados"}</small></div>`;
+  return `<section class="tablero"><div class="tb0"><b>${ya.length ? `Hoy · ${g} de ${ya.length} con dinero` : `Hoy · ${plural(U.length, "pick", "picks")} con dinero`}</b>${ya.length ? `<span class="num ${clsV(din)}">${dinero(din)}</span>` : ""}<small>${fal ? "faltan " + fal : "simulados"}</small></div>${U.map(u => `<div class="tb"><span>${ico(u.e)}</span><span class="tbn">${u.n}<small>${esc(u.t)}</small></span><span class="num">${cu(u.c)}</span><span class="num tbd ${u.d ? clsV(u.d) : ""}">${u.e === "gano" || u.e === "perdio" ? dinero(Math.round(u.d)) : "—"}</span></div>`).join("")}</section>`;
 }
 function vistaHoy() {
   const hoy = PICKS.filter(x => x.fecha === D.fecha), dias = PICKS.filter(x => x.clase === "dia"), ultDia = dias.slice(-1)[0], N = D.conteo.opciones;
@@ -628,7 +635,7 @@ function vistaHoy() {
   h += plan.length ? `<div class="lista">${plan.map(x => `<button class="renglon" data-abrir="${x.partido}"><span class="t">${esc(x.txt)}</span><span class="num">${cu(x.cuota)}</span><span class="d">${enJuego(x)}${dia(x.inicio)}, ${hora(x.inicio)} · ${pct(x.p)}${falla(x)} · ventaja ${vent(x.ventaja)} · $${x.monto} simulados${friaTxt(x) || precioTxt(x)} ${estadoPick(x)}</span></button>`).join("")}</div>`
     : `<p class="vacio">${falta ? falta + " El plan solo toma cuotas de 1.40 a 1.70 que paguen 2% o más sobre lo justo." : acabo ? "No hubo. El plan solo toma cuotas de 1.40 a 1.70 que paguen 2% o más sobre lo justo, y con el precio de la casa de referencia ninguna lo cumplió." : "Hoy no hay. El plan solo toma cuotas de 1.40 a 1.70 que paguen 2% o más sobre lo justo, y con el precio de la casa de referencia ninguna lo cumple. Puede cumplirlo tu casa: mira la lista de abajo."}</p>`;
   const ap = hoy.filter(x => x.clase === "apertura");
-  h += `<h2>Apertura · en observación</h2>` + (ap.length ? `<div class="lista">${ap.map(filaApertura).join("")}</div>`
+  h += `<h2>Apertura · en observación</h2>` + (ap.length && ap.every(x => x.estado !== "pendiente") && !E.apv ? `<div class="tb1"><span>${ap.map(x => x.estado === "gano" ? "✅" : x.estado === "perdio" ? "❌" : "➖").join(" ")}</span><b>${ap.filter(x => x.estado === "gano").length} de ${ap.filter(x => x.estado === "gano" || x.estado === "perdio").length} entraron</b><button class="enl" data-apv="1">Ver las ${ap.length}</button></div>` : ap.length ? `<div class="lista">${ap.map(filaApertura).join("")}</div>`
     : acabo ? `<p class="vacio">No hubo ninguna.</p>` : `<p class="vacio">Todavía ninguna. Se anotan solas, sin dinero, cuando una línea acaba de abrir y el modelo ve de 10 a 20 puntos más que la apertura.</p>`) + `<div class="fila" style="margin-top:0"><button class="boton" data-mj="apertura">Abrir Apertura</button></div>`;
   if (plan.length || ap.length) h += `<p class="sub">Toca un pick para ver su lectura y anotar si lo tomaste.</p>`;
   // si una de estas ya es un pick de hoy, lleva el mismo porcentaje y el mismo «desde» que su tarjeta
@@ -900,7 +907,7 @@ function vistaHistorial() {
     h += `<h2>Géminis · ${cg.g} de ${cg.n}${cgp ? " · " + plural(cgp, "pendiente", "pendientes") : ""}</h2><div class="fila" style="margin-top:0"><button class="boton" data-mj="geminis">Abrir Géminis</button><button class="boton" data-mj="apertura">Abrir Apertura</button></div>`;
     const cl_ = cuentaLucky(), clp = cl_.S.filter(s => s.e === "pendiente").length;
     h += `<h2>Lucky · ${cl_.g} de ${cl_.n}${clp ? " · " + plural(clp, "pendiente", "pendientes") : ""}</h2><div class="fila" style="margin-top:0"><button class="boton" data-mj="lucky">Abrir Lucky</button></div>`;
-    h += cl.map(([k, n]) => { const m = marcador(k), todos = PICKS.filter(x => x.clase === k).slice().reverse(), r = todos.filter(x => F === "todos" || x.estado === F), ver = E.hn[k] || 10;
+    h += cl.map(([k, n]) => { const m = marcador(k), todos = PICKS.filter(x => x.clase === k).slice().reverse(), r = todos.filter(x => F === "todos" || x.estado === F), ver = E.hn[k] || 3;
       return `<h2>${n} · ${m.g} de ${m.n}${m.esp ? " · se esperaba " + pct(m.esp) : ""}${m.pend ? " · " + plural(m.pend, "pendiente", "pendientes") : ""}${m.nulas ? " · " + plural(m.nulas, "anulada", "anuladas") : ""}</h2>${F === "todos" ? balance(k) : ""}<div class="lista">${r.slice(0, ver).map(x => `<div class="renglon"><span class="t">${esc(x.txt)}</span>${estadoPick(x)}<span class="d">${fcorta(x.fecha)} · ${enJuego(x)}${pct(x.p)} a cuota ${cu(x.cuota)}${falla(x)}${x.motivo === "aplazado" ? " · no se jugó ese día" : hizo(x)}${precioTxt(x)}${tomada(x) ? " · la tomaste a " + cu(tomada(x).cuota) : ""}</span></div>`).join("") || `<p class="vacio">${todos.length ? "Ninguna con ese filtro." : "Todavía ninguna."}</p>`}</div>${r.length > ver ? `<button class="boton" data-hn="${k}">Ver ${Math.min(20, r.length - ver)} más (quedan ${r.length - ver})</button>` : ""}`; }).join("");
     const cc = PICKS.filter(x => x.cierre != null && new Date(x.inicio) <= new Date()), mejor = cc.filter(x => x.cuota > x.cierre + 0.004).length, peor = cc.filter(x => x.cuota < x.cierre - 0.004).length;
     const term = PICKS.filter(x => x.quien && (x.estado === "gano" || x.estado === "perdio")), fall = term.filter(x => x.estado === "perdio"), pm = fall.filter(porMin).length;
@@ -1097,9 +1104,10 @@ function pinta() {
   $("#menu").innerHTML = TABS.map(([k, n, d]) => `<button data-tab="${k}" ${E.tab === k ? 'aria-current="page"' : ""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>${n}</button>`).join("");
   if (!D) return;
   const viejo = (Date.now() - new Date(D.generado)) / 60000, otroDia = dLocal(D.generado) !== dLocal(Date.now());
-  $("#sello").innerHTML = `${viejo > 95 ? `<b class="neg">Datos en pausa desde ${otroDia ? fcorta(D.generado) + ", " : ""}${hora(D.generado)}</b>` : "Actualizado " + hora(D.generado)}${FALLA ? ` · <b class="neg">sin conexión</b>` : ""}${SRV ? ` · <span class="nw">tu compu</span>` : ""}<br>${plural(D.partidos.length, "partido", "partidos")} · ${plural(D.conteo.opciones, "opción", "opciones")}`;
+  $("#sello").innerHTML = `${viejo > 95 ? `<b class="neg">Datos en pausa desde ${otroDia ? fcorta(D.generado) + ", " : ""}${hora(D.generado)}</b>` : `<i class="pt${SRV ? "" : " gris"}"></i>Actualizado ${hora(D.generado)}`}${FALLA ? ` · <b class="neg">sin conexión</b>` : ""}<br>${plural(D.partidos.length, "partido", "partidos")} · ${plural(D.conteo.opciones, "opción", "opciones")}`;
   $("#vista").innerHTML = { mejor: vistaMejor, partidos: vistaPartidos, jugadores: vistaJugadores, vivo: vistaVivo, historial: vistaHistorial }[E.tab]();
-  for (const c of document.querySelectorAll(".tabs")) { const a = c.querySelector("[aria-pressed=true]"); if (a) c.scrollLeft = a.offsetLeft - c.offsetLeft - (c.clientWidth - a.offsetWidth) / 2; }
+  for (const c of document.querySelectorAll(".tabs")) { const a = c.querySelector("[aria-pressed=true]"); if (a) c.scrollLeft = a.offsetLeft - c.offsetLeft - (c.clientWidth - a.offsetWidth) / 2;
+    const f = () => c.classList.toggle("sigue", c.scrollWidth - c.clientWidth - c.scrollLeft > 8); f(); c.onscroll = f; }
 }
 // la direccion guarda la pestaña y el partido abierto, para que el boton Atras del celular regrese a donde estabas
 const HIST = [["resumen", "Resumen"], ["avisos", "Avisos"], ["modelo", "Modelo"], ["sim", "Simulación"], ["reglas", "Reglas"], ["cuidado", "Juego responsable"]];
@@ -1140,6 +1148,7 @@ document.addEventListener("click", e => {
   else if (d.instala) { const i = INST; INST = null; try { i && i.prompt(); } catch { } }
   else if (d.abrir) { E.tab = "partidos"; E.partido = d.abrir; if (d.jug) { const [p, j] = jugadorDe(d.jug); if (j) { E.sub = "jugadores"; E.lado = j.lado; E.jug = j.id; } } else if (!b.classList.contains("boton")) E.sub = "resumen"; }
   else if (d.cambio) E.cambio = !E.cambio;
+  else if (d.apv) E.apv = true;
   else if (d.volver) E.partido = null;
   else if (d.sub) E.sub = d.sub;
   else if (d.lado) E.lado = d.lado;
