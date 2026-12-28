@@ -2907,8 +2907,8 @@
 "casa": 0.731,
 "ventaja": -0.013,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "gano",
+"revisada": true,
 "forma": 3,
 "k": 5.2,
 "minE": 22.7,
@@ -2918,7 +2918,9 @@
 },
 "cierre": 1.37,
 "cierreP": 0.719,
-"cierreVisto": "2026-12-28T01:55Z"
+"cierreVisto": "2026-12-28T01:55Z",
+"real": 8,
+"minReal": 22
 },
 {
 "fecha": "2026-12-27",

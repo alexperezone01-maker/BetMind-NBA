@@ -123,5 +123,42 @@
 "Mala noche, pero de las normales: no se cambia ninguna regla."
 ],
 "hecho": "2026-12-27T05:54Z"
+},
+{
+"fecha": "2026-12-27",
+"dia": "dom 27 de dic",
+"t": "Lectura de la noche · mala, pero normal",
+"ver": "normal-mala",
+"dinero": -57.0,
+"cada": null,
+"cortos": [
+{
+"n": "Smart",
+"min": 16,
+"minE": 24.0
+}
+],
+"grupo": {
+"k": "medio",
+"menos": false,
+"n": 2516,
+"dice": 0.73,
+"paso": 0.804,
+"de": 0.018,
+"a": 0.115
+},
+"txt": [
+"Con dinero entraron 2 de 5: la del día y el plan (Shamet) sí; la Élite, Géminis y Lucky no. Dinero simulado: −$57.",
+"Estrellas 8 de 12 (se esperaban 8.6); Apertura 3 de 5 (se esperaban 2.4): dentro de lo normal.",
+"Smart (16 de 24 min) jugó bastante menos de lo esperado.",
+"Es de los que a veces abren y a veces no. En la temporada, a los que a veces abren y a veces no la página les da 73% y cumplen 80% (2,516 opciones): cumplen de más, así que no es la regla. Juegan bastante menos de lo esperado 1 de cada 6 veces (los titulares, 1 de cada 7).",
+"Mala noche, pero de las normales: no se cambia ninguna regla."
+],
+"corto": [
+"Con dinero entraron 2 de 5: la del día y el plan (Shamet) sí; la Élite, Géminis y Lucky no. Dinero simulado: −$57.",
+"Por minutos: Smart.",
+"Mala noche, pero de las normales: no se cambia ninguna regla."
+],
+"hecho": "2026-12-28T04:29Z"
 }
 ]
