@@ -124,5 +124,70 @@
 "sello": "2026-12-22T18:32Z",
 "estado": "perdio",
 "real": "94-103"
+},
+{
+"fecha": "2026-12-27",
+"partido": "E2026_193",
+"juego": "PAO @ FBT",
+"inicio": "2026-12-29T17:45:00Z",
+"clave": "ml_local",
+"txt": "Gana Fenerbahce",
+"p": 0.52,
+"modelo": 0.629,
+"cuota": 1.85,
+"sello": "2026-12-28T00:15Z",
+"estado": "pendiente"
+},
+{
+"fecha": "2026-12-27",
+"partido": "E2026_191",
+"juego": "MTA @ HTA",
+"inicio": "2026-12-29T19:00:00Z",
+"clave": "ml_local",
+"txt": "Gana Hapoel",
+"p": 0.7,
+"modelo": 0.839,
+"cuota": 1.37,
+"sello": "2026-12-28T00:15Z",
+"estado": "pendiente"
+},
+{
+"fecha": "2026-12-27",
+"partido": "E2026_192",
+"juego": "VBC @ KBA",
+"inicio": "2026-12-29T19:30:00Z",
+"clave": "ml_local",
+"txt": "Gana Baskonia",
+"p": 0.335,
+"modelo": 0.387,
+"cuota": 2.94,
+"sello": "2026-12-28T00:15Z",
+"estado": "pendiente"
+},
+{
+"fecha": "2026-12-27",
+"partido": "E2026_194",
+"juego": "ZAL @ PAR",
+"inicio": "2026-12-29T19:45:00Z",
+"clave": "ml_local",
+"txt": "Gana Partizan",
+"p": 0.555,
+"modelo": 0.607,
+"cuota": 1.69,
+"sello": "2026-12-28T00:15Z",
+"estado": "pendiente"
+},
+{
+"fecha": "2026-12-27",
+"partido": "E2026_195",
+"juego": "DUB @ RMB",
+"inicio": "2026-12-29T20:00:00Z",
+"clave": "ml_local",
+"txt": "Gana Real",
+"p": 0.68,
+"modelo": 0.728,
+"cuota": 1.41,
+"sello": "2026-12-28T00:15Z",
+"estado": "pendiente"
 }
 ]
