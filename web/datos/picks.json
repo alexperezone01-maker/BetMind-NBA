@@ -3642,7 +3642,7 @@
 },
 "cierre": 1.53,
 "cierreP": 0.612,
-"cierreVisto": "2026-12-28T23:36Z"
+"cierreVisto": "2026-12-28T23:47Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3677,7 +3677,7 @@
 },
 "cierre": 1.88,
 "cierreP": 0.497,
-"cierreVisto": "2026-12-28T23:36Z"
+"cierreVisto": "2026-12-28T23:47Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3712,7 +3712,7 @@
 },
 "cierre": 1.91,
 "cierreP": 0.488,
-"cierreVisto": "2026-12-28T23:36Z"
+"cierreVisto": "2026-12-28T23:47Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3744,7 +3744,7 @@
 "abreP": 0.507,
 "cierre": 1.84,
 "cierreP": 0.508,
-"cierreVisto": "2026-12-28T23:36Z",
+"cierreVisto": "2026-12-28T23:47Z",
 "precios": {
 "DraftKings": 1.84
 }
@@ -3779,7 +3779,7 @@
 },
 "cierre": 1.29,
 "cierreP": 0.726,
-"cierreVisto": "2026-12-28T23:36Z"
+"cierreVisto": "2026-12-28T23:47Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3810,8 +3810,8 @@
 "DraftKings": 1.33
 },
 "cierre": 1.33,
-"cierreP": 0.73,
-"cierreVisto": "2026-12-28T23:36Z"
+"cierreP": 0.729,
+"cierreVisto": "2026-12-28T23:47Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3843,7 +3843,7 @@
 "abreP": 0.525,
 "cierre": 1.524,
 "cierreP": 0.613,
-"cierreVisto": "2026-12-28T23:36Z",
+"cierreVisto": "2026-12-28T23:47Z",
 "est": true,
 "lineaHoy": 16.5,
 "cuotaHoy": 1.78
@@ -3877,8 +3877,8 @@
 "DraftKings": 1.27
 },
 "cierre": 1.27,
-"cierreP": 0.757,
-"cierreVisto": "2026-12-28T23:36Z"
+"cierreP": 0.762,
+"cierreVisto": "2026-12-28T23:47Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3918,7 +3918,7 @@
 },
 "cierre": 1.46,
 "cierreP": 0.652,
-"cierreVisto": "2026-12-28T23:36Z"
+"cierreVisto": "2026-12-28T23:47Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3950,7 +3950,7 @@
 },
 "cierre": 1.36,
 "cierreP": 0.694,
-"cierreVisto": "2026-12-28T23:36Z"
+"cierreVisto": "2026-12-28T23:47Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3984,7 +3984,7 @@
 },
 "cierre": 1.32,
 "cierreP": 0.714,
-"cierreVisto": "2026-12-28T23:36Z"
+"cierreVisto": "2026-12-28T23:47Z"
 },
 {
 "fecha": "2026-12-28",
@@ -4014,11 +4014,11 @@
 "juntas": 2.01,
 "precios": {
 "DraftKings": 1.418,
-"Caliente": 1.439
+"Caliente": 1.429
 },
 "cierre": 1.418,
 "cierreP": 0.681,
-"cierreVisto": "2026-12-28T23:36Z"
+"cierreVisto": "2026-12-28T23:47Z"
 },
 {
 "fecha": "2026-12-28",
@@ -4059,6 +4059,6 @@
 },
 "cierre": 1.61,
 "cierreP": 0.581,
-"cierreVisto": "2026-12-28T23:36Z"
+"cierreVisto": "2026-12-28T23:47Z"
 }
 ]
