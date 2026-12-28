@@ -362,5 +362,158 @@
 "a": 4
 }
 ]
+},
+"2026-12-27": {
+"t": "2026-12-28T15:35Z",
+"partidos": 12,
+"cambios": [
+{
+"juego": "OKC @ HOU",
+"n": "Kenrich Williams",
+"s": "ast",
+"de": 3,
+"a": 2
+},
+{
+"juego": "MIL @ ORL",
+"n": "Cormac Ryan",
+"s": "ast",
+"de": 1,
+"a": 2
+},
+{
+"juego": "MIL @ ORL",
+"n": "Colin Castleton",
+"s": "tap",
+"de": 1,
+"a": 0
+},
+{
+"juego": "UTAH @ SAC",
+"n": "Malik Monk",
+"s": "per",
+"de": 0,
+"a": 1
+},
+{
+"juego": "UTAH @ SAC",
+"n": "Emanuel Sharp",
+"s": "per",
+"de": 2,
+"a": 1
+},
+{
+"juego": "CHA @ MIA",
+"n": "Giannis Antetokounmpo",
+"s": "reb",
+"de": 11,
+"a": 10
+},
+{
+"juego": "CHA @ MIA",
+"n": "Bam Adebayo",
+"s": "reb",
+"de": 9,
+"a": 10
+},
+{
+"juego": "ATL @ SA",
+"n": "Rafael Castro",
+"s": "pts",
+"de": 2,
+"a": 3
+},
+{
+"juego": "ATL @ SA",
+"n": "RayJ Dennis",
+"s": "pts",
+"de": 10,
+"a": 9
+},
+{
+"juego": "ATL @ SA",
+"n": "Harrison Barnes",
+"s": "reb",
+"de": 1,
+"a": 2
+},
+{
+"juego": "ATL @ SA",
+"n": "Carter Bryant",
+"s": "reb",
+"de": 3,
+"a": 2
+},
+{
+"juego": "IND @ DEN",
+"n": "Blake Wesley",
+"s": "ast",
+"de": 2,
+"a": 1
+},
+{
+"juego": "IND @ DEN",
+"n": "Larry Nance Jr.",
+"s": "reb",
+"de": 0,
+"a": 1
+},
+{
+"juego": "IND @ DEN",
+"n": "Kobe Brown",
+"s": "pts",
+"de": 7,
+"a": 5
+},
+{
+"juego": "IND @ DEN",
+"n": "Braden Smith",
+"s": "pts",
+"de": 2,
+"a": 4
+},
+{
+"juego": "IND @ DEN",
+"n": "Christian Braun",
+"s": "tap",
+"de": 0,
+"a": 1
+},
+{
+"juego": "IND @ DEN",
+"n": "Ryan Nembhard",
+"s": "ast",
+"de": 2,
+"a": 1
+},
+{
+"juego": "MIN @ GS",
+"n": "Rudy Gobert",
+"s": "reb",
+"de": 15,
+"a": 14
+},
+{
+"juego": "MIN @ GS",
+"n": "Trey Lyles",
+"s": "ast",
+"de": 1,
+"a": 2
+},
+{
+"juego": "MEM @ LAL",
+"n": "Jake LaRavia",
+"s": "tap",
+"de": 1,
+"a": 2
+},
+{
+"juego": "MEM @ LAL",
+"n": "Sandro Mamukelashvili",
+"s": "tap",
+"de": 1,
+"a": 0
+}
+]
 }
 }
