@@ -610,12 +610,15 @@ function vistaHoy() {
   const W = D.espera || { con: 0, de: 0, listo: true }, espera = W.de > 0 && !W.listo, van = `van ${W.con} de ${W.de} partidos`;
   const limite = W.limite ? punto(` Si alguno no abre, sale de todos modos ${dLocal(W.limite) === dLocal(Date.now()) ? "hoy" : "el " + fcorta(W.limite)} ${aLas(W.limite)}`) : "";
   const acabo = yaEmpezo(), sigue = !D.partidos.length ? "No hay partidos próximos." : acabo ? `Ya empezaron todos los partidos del ${deQue} y ninguna opción cumplió. La siguiente sale cuando terminen.` : espera ? `Se escoge entre todos los partidos del ${deQue}, así que espera a que la casa abra las líneas de jugadores: ${van}.${limite}` : `Revisé ${plural(N, "opción", "opciones")}${deQue ? " del " + deQue : ""} y ninguna cumple todavía. Si una cumple antes del partido, se anota sola.`;
-  let h = novedad() + (SINP ? "" : tiraHoy(hoy));
+  // la del dia por jugarse va grande y arriba de todo; el tablero sube cuando ya tiene resultado
+  const grande = ld && ld.estado === "pendiente", tab = SINP ? "" : tiraHoy(hoy);
+  let h = novedad() + (grande ? "" : tab);
   if (sinGuardar()) h += `<p class="nota" style="border-color:var(--ambar)"><b style="color:var(--ambar)">Falta guardar.</b> ${sinGuardar()}</p>`;
   h += SINP ? `<section class="tarjeta dia"><div class="ceja"><span>La del día</span><span class="pildora gris">Sin conexión</span></div><div class="pick">No pude leer los picks</div><p class="sub">Los partidos sí cargaron. Reintento solo en medio minuto; también puedes recargar la página.</p></section>`
     : ld ? tarjetaPick(ld, "dia") + laAnterior(dias.filter(x => x.fecha < D.fecha).slice(-1)[0])
     : ultDia ? tarjetaPick(ultDia, "dia") + `<p class="nota"><b>La siguiente.</b> ${sigue}</p>`
     : `<section class="tarjeta dia"><div class="ceja"><span>La del día</span><span class="pildora gris">${acabo ? "No hubo" : espera ? "Esperando líneas" : "Hoy no hay"}</span></div><div class="pick">${acabo ? "Ninguna opción cumplió" : espera ? "Todavía no abren todas las líneas" : "Ninguna opción cumple hoy"}</div><p class="sub">${sigue} Para ser la del día tiene que entrar entre 65% y 80%, pagar 1.40 o más y no costar más de 4% a la larga.${acabo ? "" : " Abajo está lo más cercano y el precio al que sí valdría."}</p></section>`;
+  h += grande ? tab : "";
   h += SINP ? "" : ultimaNoche();
   h += `<div class="mini cuatro">
     <div class="cifra"><b class="num">${md.g} de ${md.n}</b><span>la del día<br><i class="nw ${clsV(md.saldo)}">${dinero(Math.round(md.saldo))}</i></span></div>

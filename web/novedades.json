@@ -1,5 +1,12 @@
 [
  {
+  "id": "2026-12-27-claude-3",
+  "fecha": "2026-12-27",
+  "ts": "2026-12-28T04:46:47Z",
+  "t": "Portada más corta y clara",
+  "txt": "La del día sale grande y arriba de todo mientras no se juega. Debajo hay un tablero con cada pick que lleva dinero: si entró, su cuota y cuánto dejó. Cuando un pick ya tiene resultado se achica y se abre con «Ver detalle». Las de Apertura ya resueltas se pliegan en un renglón, la tarjeta trae fecha y partido en etiquetas, y en Historial salen 3 picks de cada tipo con botón para ver más."
+ },
+ {
   "id": "2026-12-27-claude-2",
   "fecha": "2026-12-27",
   "ts": "2026-12-28T04:23:17Z",
