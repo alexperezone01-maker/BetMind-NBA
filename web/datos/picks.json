@@ -3042,8 +3042,8 @@
 "casa": 0.66,
 "ventaja": -0.041,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "gano",
+"revisada": true,
 "forma": 3,
 "k": 8,
 "minE": 26.0,
@@ -3053,7 +3053,9 @@
 "cierreVisto": "2026-12-28T01:55Z",
 "precios": {
 "DraftKings": 1.44
-}
+},
+"real": 1,
+"minReal": 30
 },
 {
 "fecha": "2026-12-27",
