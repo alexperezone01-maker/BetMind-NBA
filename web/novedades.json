@@ -1,5 +1,12 @@
 [
  {
+  "id": "2026-12-28-claude-1",
+  "fecha": "2026-12-28",
+  "ts": "2026-12-28T15:51:50Z",
+  "t": "El modelo entrena el domingo en la noche",
+  "txt": "El entrenamiento de la semana pasa al domingo a las 10:33 p.m., antes de que se anote el primer pick del lunes. Además, los picks del lunes esperan a que termine, para salir ya con lo aprendido; si a las 7 a.m. no ha corrido, salen igual. Hoy la del día se anotó una hora antes del entrenamiento y por eso salió con los números de antes. El resumen de la semana sigue llegando el lunes a las 9 a.m."
+ },
+ {
   "id": "2026-12-27-claude-3",
   "fecha": "2026-12-27",
   "ts": "2026-12-28T04:46:47Z",

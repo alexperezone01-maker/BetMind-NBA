@@ -1,7 +1,7 @@
 name: Entrenar el modelo
 on:
   schedule:
-    - cron: "33 9 * * 1"   # lunes 3:33 a.m. hora del centro de Mexico. Si no corre, lo pide la actualizacion una hora despues
+    - cron: "33 4 * * 1"   # domingo 10:33 p.m. hora del centro de Mexico (lunes 4:33 UTC), antes del primer pick del lunes. Si no corre, lo pide la actualizacion 20 minutos despues
   workflow_dispatch:
 permissions:
   contents: write

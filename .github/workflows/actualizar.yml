@@ -84,7 +84,7 @@ jobs:
           git add -A datos web/datos
           git diff --cached --quiet || git commit -m "Datos $(date -u +%Y-%m-%dT%H:%MZ)"
           git push
-      # El horario de GitHub falla seguido (del 22 al 23 de diciembre cumplio 2 de 40). Si el entrenamiento del lunes no corrio, lo pide la
+      # El horario de GitHub falla seguido (del 22 al 23 de diciembre cumplio 2 de 40). Si el entrenamiento del domingo en la noche no corrio, lo pide la
       # primera actualizacion que lo note. Dos intentos como mucho por semana: si falla, no estorba a las demas.
       - name: Entrenamiento de la semana
         if: ${{ steps.toca.outputs.si == 'si' }}

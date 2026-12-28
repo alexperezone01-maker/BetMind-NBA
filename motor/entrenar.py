@@ -24,9 +24,10 @@ DIAS_JUEZ = 21
 RAPIDO = "--rapido" in sys.argv
 
 
-def toca(reg, ahora, gracia=60):
-    """-> desde cuando falta el entrenamiento de esta semana (lunes 9:33 UTC), o None. Se le da una hora al horario de GitHub para que lo corra el."""
-    lunes = (ahora - dt.timedelta(days=ahora.weekday())).replace(hour=9, minute=33, second=0, microsecond=0)
+def toca(reg, ahora, gracia=20):
+    """-> desde cuando falta el entrenamiento de esta semana (lunes 4:33 UTC = domingo 10:33 p.m. de Mexico, antes de que se anote
+    el primer pick del lunes), o None. Se le dan 20 minutos al horario de GitHub para que lo corra el."""
+    lunes = (ahora - dt.timedelta(days=ahora.weekday())).replace(hour=4, minute=33, second=0, microsecond=0)
     if lunes > ahora:
         lunes -= dt.timedelta(days=7)
     ult = max((e["fecha"] for e in reg), default="")
@@ -256,7 +257,7 @@ FIJOS = ("w_jug", "w_eq", "cal", "k_forma", "k_casa", "abajo", "abajoBanca")    
 def main():
     if "--toca" in sys.argv:
         rr = os.path.join(RAIZ, "web", "datos", "entrenamiento.json")
-        print(toca(json.load(open(rr, encoding="utf-8")) if os.path.exists(rr) else [], dt.datetime.now(dt.timezone.utc), 0 if "--ya" in sys.argv else 60) or "")
+        print(toca(json.load(open(rr, encoding="utf-8")) if os.path.exists(rr) else [], dt.datetime.now(dt.timezone.utc), 0 if "--ya" in sys.argv else 20) or "")
         return
     juegos = cargar(os.path.join(RAIZ, "datos", "juegos"))
     rp = os.path.join(AQUI, "params.json")

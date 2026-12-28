@@ -29,7 +29,7 @@ def toca(ahora, semanas, reg, ent):
     desde, hasta = (lunes - dt.timedelta(days=7)).date().isoformat(), (lunes - dt.timedelta(days=1)).date().isoformat()
     if any(s.get("hasta") == hasta for s in semanas):
         return None
-    ya = any(e["fecha"] >= lunes.strftime("%Y-%m-%dT09:00Z") for e in ent)
+    ya = any(e["fecha"] >= lunes.strftime("%Y-%m-%dT04:00Z") for e in ent)      # el entrenamiento es el domingo 10:33 p.m. de Mexico (lunes 4:33 UTC)
     falta = any(x["estado"] == "pendiente" and x["fecha"] <= hasta for x in reg)
     if (falta or not ya) and ahora < lunes + dt.timedelta(hours=2):
         return None

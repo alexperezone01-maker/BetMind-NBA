@@ -422,7 +422,21 @@ def main():
     reg = json.load(open(ruta, encoding="utf-8")) if os.path.exists(ruta) else []
     tiene = {(x["fecha"], x["clase"], x.get("partido") if x["clase"] in ("estrella",) else "") for x in reg}
 
+    # los picks del lunes esperan al entrenamiento del domingo en la noche, para salir ya con lo aprendido. Si a las 7 a.m. de Mexico no ha
+    # corrido, salen igual: la pagina no depende de el.
+    lun = dt.date.fromisoformat(fecha)
+    if lun.weekday() == 0 and ahora < lun.isoformat() + "T13:00Z":
+        re_ = os.path.join(RAIZ, "web", "datos", "entrenamiento.json")
+        ent = json.load(open(re_, encoding="utf-8")) if os.path.exists(re_) else []
+        espera_ent = not any(e["fecha"] >= lun.isoformat() + "T04:00Z" for e in ent)
+    else:
+        espera_ent = False
+    if espera_ent:
+        print("los picks del lunes esperan al entrenamiento de esta semana", flush=True)
+
     def anotar(clase, c, monto):
+        if espera_ent:
+            return
         llave = (fecha, clase, c["partido"] if clase == "estrella" else "")
         if llave in tiene and clase not in ("plan", "apertura", "geminis", "lucky"):
             return
