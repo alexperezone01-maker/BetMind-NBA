@@ -79,5 +79,44 @@
 "queCambio": {},
 "pesoModelo": 0.15,
 "lineasPeso": 0
+},
+{
+"fecha": "2026-12-28T11:18Z",
+"partidos": 7083,
+"ajuste": 6938,
+"juez": 145,
+"lineasJuez": 2696,
+"actual": {
+"jugadores": 3.5582,
+"margen": 15.18,
+"total": 16.747
+},
+"nuevo": {
+"jugadores": 3.5582,
+"margen": 15.18,
+"total": 16.747
+},
+"cambio": false,
+"queCambio": {},
+"pesoModelo": 0.15,
+"pesoAntes": 0.15,
+"pesoMejor": 0.2,
+"pesoSeguro": 0.58,
+"lineasPeso": 14161,
+"diasPeso": 64,
+"abajo": 1.4,
+"abajoAntes": 1.3,
+"abajoMejor": 1.8,
+"abajoSeguro": 0.99,
+"abajoOpciones": 61102,
+"abajoPuntos": 2.1,
+"abajoPuntosAntes": 1.6,
+"banca": 0.7,
+"bancaAntes": 1.3,
+"bancaMejor": 0.7,
+"bancaSeguro": null,
+"bancaOpciones": 11270,
+"bancaPuntos": -2.1,
+"bancaPuntosAntes": 1.4
 }
 ]
