@@ -3642,7 +3642,7 @@
 },
 "cierre": 1.55,
 "cierreP": 0.603,
-"cierreVisto": "2026-12-28T08:35Z"
+"cierreVisto": "2026-12-28T08:55Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3677,7 +3677,7 @@
 },
 "cierre": 2.1,
 "cierreP": 0.444,
-"cierreVisto": "2026-12-28T08:35Z"
+"cierreVisto": "2026-12-28T08:55Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3708,11 +3708,11 @@
 "abre": 2.13,
 "abreP": 0.439,
 "precios": {
-"DraftKings": 2.1
+"DraftKings": 2.07
 },
-"cierre": 2.1,
-"cierreP": 0.444,
-"cierreVisto": "2026-12-28T08:35Z"
+"cierre": 2.07,
+"cierreP": 0.452,
+"cierreVisto": "2026-12-28T08:55Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3742,12 +3742,12 @@
 "dif": 0.151,
 "abre": 1.84,
 "abreP": 0.507,
-"cierre": 1.8,
-"cierreP": 0.52,
-"cierreVisto": "2026-12-28T08:35Z",
-"est": true,
-"lineaHoy": 16.5,
-"cuotaHoy": 1.97
+"cierre": 1.77,
+"cierreP": 0.528,
+"cierreVisto": "2026-12-28T08:55Z",
+"precios": {
+"DraftKings": 1.77
+}
 },
 {
 "fecha": "2026-12-28",
@@ -3775,11 +3775,11 @@
 "minE": 31.7,
 "mu": 2.7,
 "precios": {
-"DraftKings": 1.28
+"DraftKings": 1.27
 },
-"cierre": 1.28,
+"cierre": 1.27,
 "cierreP": 0.734,
-"cierreVisto": "2026-12-28T08:35Z"
+"cierreVisto": "2026-12-28T08:55Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3805,7 +3805,13 @@
 "forma": 3,
 "k": 5.2,
 "minE": 28.0,
-"mu": 11.9
+"mu": 11.9,
+"precios": {
+"DraftKings": 1.33
+},
+"cierre": 1.33,
+"cierreP": 0.729,
+"cierreVisto": "2026-12-28T08:55Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3834,6 +3840,38 @@
 "mu": 16.0,
 "dif": 0.15,
 "abre": 1.78,
-"abreP": 0.525
+"abreP": 0.525,
+"cierre": 1.782,
+"cierreP": 0.524,
+"cierreVisto": "2026-12-28T08:55Z",
+"est": true,
+"lineaHoy": 17.5,
+"cuotaHoy": 1.94
+},
+{
+"fecha": "2026-12-28",
+"clase": "estrella",
+"sello": "2026-12-28T08:55Z",
+"partido": "401910208",
+"juego": "CLE @ BOS",
+"inicio": "2026-12-29T01:00Z",
+"txt": "Baylor Scheierman: 1 o más triples",
+"quien": "4593841",
+"tipo": "tpm",
+"lado": "llega",
+"linea": 1.0,
+"cuota": 1.32,
+"casaDe": "DraftKings",
+"p": 0.737,
+"modelo": 0.791,
+"casa": 0.727,
+"ventaja": -0.028,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 10.4,
+"minE": 22.0,
+"mu": 1.7
 }
 ]
