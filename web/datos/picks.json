@@ -3636,7 +3636,13 @@
 "mu": 2.2,
 "dif": 0.133,
 "abre": 1.83,
-"abreP": 0.511
+"abreP": 0.511,
+"precios": {
+"DraftKings": 1.58
+},
+"cierre": 1.58,
+"cierreP": 0.592,
+"cierreVisto": "2026-12-28T05:35Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3665,7 +3671,13 @@
 "mu": 2.5,
 "dif": 0.122,
 "abre": 2.07,
-"abreP": 0.451
+"abreP": 0.451,
+"precios": {
+"DraftKings": 2.1
+},
+"cierre": 2.1,
+"cierreP": 0.444,
+"cierreVisto": "2026-12-28T05:35Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3694,6 +3706,41 @@
 "mu": 1.6,
 "dif": 0.109,
 "abre": 2.13,
-"abreP": 0.439
+"abreP": 0.439,
+"precios": {
+"DraftKings": 2.07
+},
+"cierre": 2.07,
+"cierreP": 0.451,
+"cierreVisto": "2026-12-28T05:35Z"
+},
+{
+"fecha": "2026-12-28",
+"clase": "apertura",
+"sello": "2026-12-28T05:35Z",
+"partido": "401910207",
+"juego": "NO @ TOR",
+"inicio": "2026-12-29T00:30Z",
+"txt": "Collin Murray-Boyles: menos de 17.5 puntos + asistencias",
+"quien": "5093267",
+"tipo": "pa",
+"lado": "menos",
+"linea": 17.5,
+"cuota": 1.81,
+"casaDe": "DraftKings",
+"p": 0.537,
+"modelo": 0.658,
+"casa": 0.516,
+"ventaja": -0.027,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 5,
+"minE": 26.9,
+"mu": 15.2,
+"dif": 0.151,
+"abre": 1.84,
+"abreP": 0.507
 }
 ]
