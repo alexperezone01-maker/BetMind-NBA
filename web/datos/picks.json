@@ -3642,7 +3642,7 @@
 },
 "cierre": 1.55,
 "cierreP": 0.603,
-"cierreVisto": "2026-12-28T09:55Z"
+"cierreVisto": "2026-12-28T10:15Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3677,7 +3677,7 @@
 },
 "cierre": 2.1,
 "cierreP": 0.444,
-"cierreVisto": "2026-12-28T09:55Z"
+"cierreVisto": "2026-12-28T10:15Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3712,7 +3712,7 @@
 },
 "cierre": 2.07,
 "cierreP": 0.452,
-"cierreVisto": "2026-12-28T09:55Z"
+"cierreVisto": "2026-12-28T10:15Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3744,7 +3744,7 @@
 "abreP": 0.507,
 "cierre": 1.77,
 "cierreP": 0.528,
-"cierreVisto": "2026-12-28T09:55Z",
+"cierreVisto": "2026-12-28T10:15Z",
 "precios": {
 "DraftKings": 1.77
 }
@@ -3779,7 +3779,7 @@
 },
 "cierre": 1.27,
 "cierreP": 0.734,
-"cierreVisto": "2026-12-28T09:55Z"
+"cierreVisto": "2026-12-28T10:15Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3810,8 +3810,8 @@
 "DraftKings": 1.34
 },
 "cierre": 1.34,
-"cierreP": 0.721,
-"cierreVisto": "2026-12-28T09:55Z"
+"cierreP": 0.724,
+"cierreVisto": "2026-12-28T10:15Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3841,12 +3841,12 @@
 "dif": 0.15,
 "abre": 1.78,
 "abreP": 0.525,
-"cierre": 1.739,
-"cierreP": 0.536,
-"cierreVisto": "2026-12-28T09:55Z",
+"cierre": 1.653,
+"cierreP": 0.564,
+"cierreVisto": "2026-12-28T10:15Z",
 "est": true,
 "lineaHoy": 17.5,
-"cuotaHoy": 1.89
+"cuotaHoy": 1.79
 },
 {
 "fecha": "2026-12-28",
@@ -3878,6 +3878,155 @@
 },
 "cierre": 1.32,
 "cierreP": 0.728,
-"cierreVisto": "2026-12-28T09:55Z"
+"cierreVisto": "2026-12-28T10:15Z"
+},
+{
+"fecha": "2026-12-28",
+"clase": "dia",
+"sello": "2026-12-28T10:15Z",
+"partido": "401910207",
+"juego": "NO @ TOR",
+"inicio": "2026-12-29T00:30Z",
+"txt": "Saddiq Bey: 3 o más rebotes",
+"quien": "4397136",
+"tipo": "reb",
+"lado": "llega",
+"linea": 3.0,
+"cuota": 1.48,
+"casaDe": "DraftKings",
+"p": 0.653,
+"modelo": 0.727,
+"casa": 0.64,
+"ventaja": -0.033,
+"monto": 100,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 13.0,
+"minE": 25.6,
+"mu": 4.2,
+"lectura": {
+"f": [
+"Llegó a 3 en 9 de sus últimos 10; promedia 4.2 rebotes en ese tramo.",
+"Se esperan 26 minutos desde la banca.",
+"Del rival no juega Barnes."
+],
+"r": "El riesgo: sus minutos: sale de la banca y depende de cómo vaya el partido."
+}
+},
+{
+"fecha": "2026-12-28",
+"clase": "estrella",
+"sello": "2026-12-28T10:15Z",
+"partido": "401910210",
+"juego": "MIN @ DEN",
+"inicio": "2026-12-29T03:30Z",
+"txt": "LaMelo Ball: 4 o más rebotes",
+"quien": "4432816",
+"tipo": "reb",
+"lado": "llega",
+"linea": 4.0,
+"cuota": 1.3,
+"casaDe": "DraftKings",
+"p": 0.72,
+"modelo": 0.725,
+"casa": 0.719,
+"ventaja": -0.065,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 13.0,
+"minE": 35.7,
+"mu": 5.5
+},
+{
+"fecha": "2026-12-28",
+"clase": "geminis",
+"sello": "2026-12-28T10:15Z",
+"partido": "401910207",
+"juego": "NO @ TOR",
+"inicio": "2026-12-29T00:30Z",
+"txt": "Jeremiah Fears: 3 o más rebotes",
+"quien": "5144091",
+"tipo": "reb",
+"lado": "llega",
+"linea": 3.0,
+"cuota": 1.37,
+"casaDe": "DraftKings",
+"p": 0.702,
+"modelo": 0.781,
+"casa": 0.688,
+"ventaja": -0.038,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 13.0,
+"minE": 33.4,
+"mu": 4.7,
+"pata": 1,
+"juntas": 2.01
+},
+{
+"fecha": "2026-12-28",
+"clase": "geminis",
+"sello": "2026-12-28T10:15Z",
+"partido": "401910210",
+"juego": "MIN @ DEN",
+"inicio": "2026-12-29T03:30Z",
+"txt": "Gana Nuggets",
+"quien": null,
+"tipo": "partido",
+"lado": "ml_local",
+"linea": -5.5,
+"cuota": 1.465,
+"casaDe": "DraftKings",
+"p": 0.655,
+"modelo": 0.57,
+"casa": 0.655,
+"ventaja": -0.04,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"minE": null,
+"mu": null,
+"pata": 2,
+"juntas": 2.01
+},
+{
+"fecha": "2026-12-28",
+"clase": "elite",
+"sello": "2026-12-28T10:15Z",
+"partido": "401910208",
+"juego": "CLE @ BOS",
+"inicio": "2026-12-29T01:00Z",
+"txt": "Derrick White: menos de 2.5 triples",
+"quien": "3078576",
+"tipo": "tpm",
+"lado": "menos",
+"linea": 2.5,
+"cuota": 1.7,
+"casaDe": "DraftKings",
+"p": 0.563,
+"modelo": 0.643,
+"casa": 0.549,
+"ventaja": -0.043,
+"monto": 100,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 8,
+"minE": 30.8,
+"mu": 2.2,
+"lectura": {
+"f": [
+"Se quedó abajo de 2.5 en 4 de sus últimos 10; promedia 2.7 triples en ese tramo.",
+"Se esperan 31 minutos como titular.",
+"La casa espera una diferencia de 10.5 puntos."
+],
+"r": "El riesgo: que el partido salga cerrado y juegue más minutos de lo esperado."
+}
 }
 ]
