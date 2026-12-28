@@ -3642,7 +3642,7 @@
 },
 "cierre": 1.57,
 "cierreP": 0.595,
-"cierreVisto": "2026-12-28T22:15Z"
+"cierreVisto": "2026-12-28T22:35Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3673,11 +3673,11 @@
 "abre": 2.07,
 "abreP": 0.451,
 "precios": {
-"DraftKings": 2.07
+"DraftKings": 2.1
 },
-"cierre": 2.07,
-"cierreP": 0.452,
-"cierreVisto": "2026-12-28T22:15Z"
+"cierre": 2.1,
+"cierreP": 0.444,
+"cierreVisto": "2026-12-28T22:35Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3712,7 +3712,7 @@
 },
 "cierre": 2.07,
 "cierreP": 0.451,
-"cierreVisto": "2026-12-28T22:15Z"
+"cierreVisto": "2026-12-28T22:35Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3744,7 +3744,7 @@
 "abreP": 0.507,
 "cierre": 1.84,
 "cierreP": 0.508,
-"cierreVisto": "2026-12-28T22:15Z",
+"cierreVisto": "2026-12-28T22:35Z",
 "precios": {
 "DraftKings": 1.84
 }
@@ -3775,11 +3775,11 @@
 "minE": 31.7,
 "mu": 2.7,
 "precios": {
-"DraftKings": 1.28
+"DraftKings": 1.29
 },
-"cierre": 1.28,
-"cierreP": 0.728,
-"cierreVisto": "2026-12-28T22:15Z"
+"cierre": 1.29,
+"cierreP": 0.721,
+"cierreVisto": "2026-12-28T22:35Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3807,11 +3807,11 @@
 "minE": 28.0,
 "mu": 11.9,
 "precios": {
-"DraftKings": 1.34
+"DraftKings": 1.33
 },
-"cierre": 1.34,
-"cierreP": 0.729,
-"cierreVisto": "2026-12-28T22:15Z"
+"cierre": 1.33,
+"cierreP": 0.73,
+"cierreVisto": "2026-12-28T22:35Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3843,7 +3843,7 @@
 "abreP": 0.525,
 "cierre": 1.524,
 "cierreP": 0.613,
-"cierreVisto": "2026-12-28T22:15Z",
+"cierreVisto": "2026-12-28T22:35Z",
 "est": true,
 "lineaHoy": 16.5,
 "cuotaHoy": 1.78
@@ -3874,11 +3874,11 @@
 "minE": 22.0,
 "mu": 1.7,
 "precios": {
-"DraftKings": 1.25
+"DraftKings": 1.26
 },
-"cierre": 1.25,
-"cierreP": 0.767,
-"cierreVisto": "2026-12-28T22:15Z"
+"cierre": 1.26,
+"cierreP": 0.763,
+"cierreVisto": "2026-12-28T22:35Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3914,11 +3914,11 @@
 "r": "El riesgo: sus minutos: sale de la banca y depende de cómo vaya el partido."
 },
 "precios": {
-"DraftKings": 1.46
+"DraftKings": 1.45
 },
-"cierre": 1.46,
-"cierreP": 0.647,
-"cierreVisto": "2026-12-28T22:15Z"
+"cierre": 1.45,
+"cierreP": 0.652,
+"cierreVisto": "2026-12-28T22:35Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3946,11 +3946,11 @@
 "minE": 35.7,
 "mu": 5.5,
 "precios": {
-"DraftKings": 1.34
+"DraftKings": 1.35
 },
-"cierre": 1.34,
+"cierre": 1.35,
 "cierreP": 0.694,
-"cierreVisto": "2026-12-28T22:15Z"
+"cierreVisto": "2026-12-28T22:35Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3983,8 +3983,8 @@
 "DraftKings": 1.31
 },
 "cierre": 1.31,
-"cierreP": 0.712,
-"cierreVisto": "2026-12-28T22:15Z"
+"cierreP": 0.72,
+"cierreVisto": "2026-12-28T22:35Z"
 },
 {
 "fecha": "2026-12-28",
@@ -4017,8 +4017,8 @@
 "Caliente": 1.439
 },
 "cierre": 1.439,
-"cierreP": 0.662,
-"cierreVisto": "2026-12-28T22:15Z"
+"cierreP": 0.666,
+"cierreVisto": "2026-12-28T22:35Z"
 },
 {
 "fecha": "2026-12-28",
@@ -4049,15 +4049,16 @@
 "f": [
 "Se quedó abajo de 2.5 en 4 de sus últimos 10; promedia 2.7 triples en ese tramo.",
 "Se esperan 31 minutos como titular.",
-"La casa espera una diferencia de 10.5 puntos."
+"La casa espera una diferencia de 10.5 puntos.",
+"El mercado le daba 55% cuando se anotó y ahora 58%."
 ],
 "r": "El riesgo: que el partido salga cerrado y juegue más minutos de lo esperado."
 },
 "precios": {
-"DraftKings": 1.66
+"DraftKings": 1.61
 },
-"cierre": 1.66,
-"cierreP": 0.564,
-"cierreVisto": "2026-12-28T22:15Z"
+"cierre": 1.61,
+"cierreP": 0.581,
+"cierreVisto": "2026-12-28T22:35Z"
 }
 ]
