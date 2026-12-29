@@ -515,5 +515,60 @@
 "a": 0
 }
 ]
+},
+"2026-12-28": {
+"t": "2026-12-29T15:15Z",
+"partidos": 4,
+"cambios": [
+{
+"juego": "NO @ TOR",
+"n": "Jalen Green",
+"s": "tap",
+"de": 1,
+"a": 0
+},
+{
+"juego": "NO @ TOR",
+"n": "Derik Queen",
+"s": "tap",
+"de": 2,
+"a": 1
+},
+{
+"juego": "NO @ TOR",
+"n": "Immanuel Quickley",
+"s": "ast",
+"de": 11,
+"a": 10
+},
+{
+"juego": "GS @ PHX",
+"n": "Charles Bassey",
+"s": "reb",
+"de": 13,
+"a": 12
+},
+{
+"juego": "GS @ PHX",
+"n": "Georges Niang",
+"s": "reb",
+"de": 4,
+"a": 5
+},
+{
+"juego": "GS @ PHX",
+"n": "Miles Bridges",
+"s": "reb",
+"de": 9,
+"a": 8
+},
+{
+"juego": "GS @ PHX",
+"n": "Ryan Dunn",
+"s": "reb",
+"de": 6,
+"a": 7
+}
+]
 }
 }
