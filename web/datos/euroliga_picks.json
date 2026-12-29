@@ -189,5 +189,70 @@
 "cuota": 1.41,
 "sello": "2026-12-28T00:15Z",
 "estado": "pendiente"
+},
+{
+"fecha": "2026-12-28",
+"partido": "E2026_197",
+"juego": "BAR @ EFS",
+"inicio": "2026-12-30T17:30:00Z",
+"clave": "ml_local",
+"txt": "Gana Efes",
+"p": 0.58,
+"modelo": 0.589,
+"cuota": 1.64,
+"sello": "2026-12-29T00:15Z",
+"estado": "pendiente"
+},
+{
+"fecha": "2026-12-28",
+"partido": "E2026_198",
+"juego": "BJK @ BAY",
+"inicio": "2026-12-30T19:00:00Z",
+"clave": "ml_visita",
+"txt": "Gana Besiktas",
+"p": 0.31,
+"modelo": 0.419,
+"cuota": 2.86,
+"sello": "2026-12-29T00:15Z",
+"estado": "pendiente"
+},
+{
+"fecha": "2026-12-28",
+"partido": "E2026_196",
+"juego": "OLY @ ASV",
+"inicio": "2026-12-30T19:00:00Z",
+"clave": "ml_local",
+"txt": "Gana ASVEL",
+"p": 0.135,
+"modelo": 0.159,
+"cuota": 6.67,
+"sello": "2026-12-29T00:15Z",
+"estado": "pendiente"
+},
+{
+"fecha": "2026-12-28",
+"partido": "E2026_199",
+"juego": "MIL @ VIR",
+"inicio": "2026-12-30T19:30:00Z",
+"clave": "ml_local",
+"txt": "Gana Virtus",
+"p": 0.53,
+"modelo": 0.638,
+"cuota": 1.79,
+"sello": "2026-12-29T00:15Z",
+"estado": "pendiente"
+},
+{
+"fecha": "2026-12-28",
+"partido": "E2026_200",
+"juego": "CZV @ PBB",
+"inicio": "2026-12-30T19:45:00Z",
+"clave": "ml_visita",
+"txt": "Gana Crvena",
+"p": 0.495,
+"modelo": 0.5,
+"cuota": 1.96,
+"sello": "2026-12-29T00:15Z",
+"estado": "pendiente"
 }
 ]
