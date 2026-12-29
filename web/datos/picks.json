@@ -4116,11 +4116,11 @@
 "minE": 27.0,
 "mu": 16.0,
 "precios": {
-"DraftKings": 1.33
+"DraftKings": 1.34
 },
-"cierre": 1.33,
-"cierreP": 0.721,
-"cierreVisto": "2026-12-29T06:15Z"
+"cierre": 1.34,
+"cierreP": 0.718,
+"cierreVisto": "2026-12-29T06:35Z"
 },
 {
 "fecha": "2026-12-29",
@@ -4152,7 +4152,7 @@
 },
 "cierre": 1.3,
 "cierreP": 0.717,
-"cierreVisto": "2026-12-29T06:15Z"
+"cierreVisto": "2026-12-29T06:35Z"
 },
 {
 "fecha": "2026-12-29",
@@ -4184,7 +4184,7 @@
 },
 "cierre": 1.33,
 "cierreP": 0.716,
-"cierreVisto": "2026-12-29T06:15Z"
+"cierreVisto": "2026-12-29T06:35Z"
 },
 {
 "fecha": "2026-12-29",
@@ -4216,7 +4216,7 @@
 },
 "cierre": 1.31,
 "cierreP": 0.737,
-"cierreVisto": "2026-12-29T06:15Z"
+"cierreVisto": "2026-12-29T06:35Z"
 },
 {
 "fecha": "2026-12-29",
@@ -4248,7 +4248,7 @@
 },
 "cierre": 1.3,
 "cierreP": 0.738,
-"cierreVisto": "2026-12-29T06:15Z"
+"cierreVisto": "2026-12-29T06:35Z"
 },
 {
 "fecha": "2026-12-29",
@@ -4283,7 +4283,7 @@
 },
 "cierre": 1.92,
 "cierreP": 0.485,
-"cierreVisto": "2026-12-29T06:15Z"
+"cierreVisto": "2026-12-29T06:35Z"
 },
 {
 "fecha": "2026-12-29",
@@ -4318,7 +4318,7 @@
 },
 "cierre": 1.88,
 "cierreP": 0.497,
-"cierreVisto": "2026-12-29T06:15Z"
+"cierreVisto": "2026-12-29T06:35Z"
 },
 {
 "fecha": "2026-12-29",
@@ -4353,7 +4353,7 @@
 },
 "cierre": 1.67,
 "cierreP": 0.561,
-"cierreVisto": "2026-12-29T06:15Z"
+"cierreVisto": "2026-12-29T06:35Z"
 },
 {
 "fecha": "2026-12-29",
@@ -4388,7 +4388,7 @@
 },
 "cierre": 1.86,
 "cierreP": 0.501,
-"cierreVisto": "2026-12-29T06:15Z"
+"cierreVisto": "2026-12-29T06:35Z"
 },
 {
 "fecha": "2026-12-29",
@@ -4423,7 +4423,7 @@
 },
 "cierre": 2.26,
 "cierreP": 0.415,
-"cierreVisto": "2026-12-29T06:15Z"
+"cierreVisto": "2026-12-29T06:35Z"
 },
 {
 "fecha": "2026-12-29",
@@ -4449,6 +4449,38 @@
 "forma": 3,
 "k": 5.6,
 "minE": 23.8,
-"mu": 10.0
+"mu": 10.0,
+"precios": {
+"DraftKings": 1.34
+},
+"cierre": 1.34,
+"cierreP": 0.751,
+"cierreVisto": "2026-12-29T06:35Z"
+},
+{
+"fecha": "2026-12-29",
+"clase": "estrella",
+"sello": "2026-12-29T06:35Z",
+"partido": "401910219",
+"juego": "HOU @ LAL",
+"inicio": "2026-12-30T03:30Z",
+"txt": "Fred VanVleet: 8 o más puntos",
+"quien": "2991230",
+"tipo": "pts",
+"lado": "llega",
+"linea": 8.0,
+"cuota": 1.32,
+"casaDe": "DraftKings",
+"p": 0.733,
+"modelo": 0.71,
+"casa": 0.737,
+"ventaja": -0.033,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 5.6,
+"minE": 28.9,
+"mu": 11.9
 }
 ]
