@@ -4120,7 +4120,7 @@
 },
 "cierre": 1.33,
 "cierreP": 0.718,
-"cierreVisto": "2026-12-29T07:35Z"
+"cierreVisto": "2026-12-29T07:55Z"
 },
 {
 "fecha": "2026-12-29",
@@ -4152,7 +4152,7 @@
 },
 "cierre": 1.3,
 "cierreP": 0.717,
-"cierreVisto": "2026-12-29T07:35Z"
+"cierreVisto": "2026-12-29T07:55Z"
 },
 {
 "fecha": "2026-12-29",
@@ -4184,7 +4184,7 @@
 },
 "cierre": 1.33,
 "cierreP": 0.716,
-"cierreVisto": "2026-12-29T07:35Z"
+"cierreVisto": "2026-12-29T07:55Z"
 },
 {
 "fecha": "2026-12-29",
@@ -4216,7 +4216,7 @@
 },
 "cierre": 1.3,
 "cierreP": 0.737,
-"cierreVisto": "2026-12-29T07:35Z"
+"cierreVisto": "2026-12-29T07:55Z"
 },
 {
 "fecha": "2026-12-29",
@@ -4248,7 +4248,7 @@
 },
 "cierre": 1.3,
 "cierreP": 0.738,
-"cierreVisto": "2026-12-29T07:35Z"
+"cierreVisto": "2026-12-29T07:55Z"
 },
 {
 "fecha": "2026-12-29",
@@ -4283,7 +4283,7 @@
 },
 "cierre": 1.9,
 "cierreP": 0.492,
-"cierreVisto": "2026-12-29T07:35Z"
+"cierreVisto": "2026-12-29T07:55Z"
 },
 {
 "fecha": "2026-12-29",
@@ -4318,7 +4318,7 @@
 },
 "cierre": 1.88,
 "cierreP": 0.497,
-"cierreVisto": "2026-12-29T07:35Z"
+"cierreVisto": "2026-12-29T07:55Z"
 },
 {
 "fecha": "2026-12-29",
@@ -4353,7 +4353,7 @@
 },
 "cierre": 1.67,
 "cierreP": 0.561,
-"cierreVisto": "2026-12-29T07:35Z"
+"cierreVisto": "2026-12-29T07:55Z"
 },
 {
 "fecha": "2026-12-29",
@@ -4388,7 +4388,7 @@
 },
 "cierre": 1.86,
 "cierreP": 0.501,
-"cierreVisto": "2026-12-29T07:35Z"
+"cierreVisto": "2026-12-29T07:55Z"
 },
 {
 "fecha": "2026-12-29",
@@ -4423,7 +4423,7 @@
 },
 "cierre": 2.26,
 "cierreP": 0.415,
-"cierreVisto": "2026-12-29T07:35Z"
+"cierreVisto": "2026-12-29T07:55Z"
 },
 {
 "fecha": "2026-12-29",
@@ -4455,7 +4455,7 @@
 },
 "cierre": 1.34,
 "cierreP": 0.751,
-"cierreVisto": "2026-12-29T07:35Z"
+"cierreVisto": "2026-12-29T07:55Z"
 },
 {
 "fecha": "2026-12-29",
@@ -4483,11 +4483,11 @@
 "minE": 28.9,
 "mu": 11.9,
 "precios": {
-"DraftKings": 1.32
+"DraftKings": 1.33
 },
-"cierre": 1.32,
-"cierreP": 0.737,
-"cierreVisto": "2026-12-29T07:35Z"
+"cierre": 1.33,
+"cierreP": 0.728,
+"cierreVisto": "2026-12-29T07:55Z"
 },
 {
 "fecha": "2026-12-29",
@@ -4519,6 +4519,6 @@
 },
 "cierre": 1.4,
 "cierreP": 0.664,
-"cierreVisto": "2026-12-29T07:35Z"
+"cierreVisto": "2026-12-29T07:55Z"
 }
 ]
