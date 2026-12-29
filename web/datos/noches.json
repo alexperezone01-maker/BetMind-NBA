@@ -160,5 +160,42 @@
 "Mala noche, pero de las normales: no se cambia ninguna regla."
 ],
 "hecho": "2026-12-28T04:29Z"
+},
+{
+"fecha": "2026-12-28",
+"dia": "lun 28 de dic",
+"t": "Lectura de la noche · noche normal",
+"ver": "normal",
+"dinero": 18.0,
+"cada": null,
+"cortos": [
+{
+"n": "Ball",
+"min": 27,
+"minE": 35.7
+}
+],
+"grupo": {
+"k": "titular",
+"menos": false,
+"n": 30825,
+"dice": 0.73,
+"paso": 0.738,
+"de": -0.012,
+"a": 0.029
+},
+"txt": [
+"Con dinero entraron 2 de 3: la del día y la Élite sí; Géminis no. Dinero simulado: +$18.",
+"Estrellas 3 de 4 (se esperaban 2.9); Apertura 2 de 5 (se esperaban 2.5): dentro de lo normal.",
+"Ball (27 de 36 min) jugó bastante menos de lo esperado.",
+"Es titular. En la temporada, a los titulares la página les da 73% y cumplen 74% (30,825 opciones): se cumple, así que la regla se queda como está. Juegan bastante menos de lo esperado 1 de cada 7 veces (los de banca, 1 de cada 5).",
+"Noche normal: no hay nada que cambiar."
+],
+"corto": [
+"Con dinero entraron 2 de 3: la del día y la Élite sí; Géminis no. Dinero simulado: +$18.",
+"Por minutos: Ball.",
+"Noche normal: no hay nada que cambiar."
+],
+"hecho": "2026-12-29T06:08Z"
 }
 ]
