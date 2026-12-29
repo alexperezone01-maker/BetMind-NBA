@@ -3811,7 +3811,7 @@
 },
 "cierre": 1.34,
 "cierreP": 0.726,
-"cierreVisto": "2026-12-29T00:55Z"
+"cierreVisto": "2026-12-29T01:15Z"
 },
 {
 "fecha": "2026-12-28",
@@ -3843,7 +3843,7 @@
 "abreP": 0.525,
 "cierre": 1.524,
 "cierreP": 0.613,
-"cierreVisto": "2026-12-29T00:55Z",
+"cierreVisto": "2026-12-29T01:15Z",
 "est": true,
 "lineaHoy": 16.5,
 "cuotaHoy": 1.78
@@ -3950,7 +3950,7 @@
 },
 "cierre": 1.35,
 "cierreP": 0.694,
-"cierreVisto": "2026-12-29T00:55Z"
+"cierreVisto": "2026-12-29T01:15Z"
 },
 {
 "fecha": "2026-12-28",
@@ -4017,8 +4017,8 @@
 "Caliente": 1.429
 },
 "cierre": 1.4,
-"cierreP": 0.686,
-"cierreVisto": "2026-12-29T00:55Z"
+"cierreP": 0.685,
+"cierreVisto": "2026-12-29T01:15Z"
 },
 {
 "fecha": "2026-12-28",
