@@ -60,6 +60,24 @@ def cada(q):
     return f"más o menos 1 de cada {math.floor(n)} o {math.ceil(n)} noches"
 
 
+def juntas(U, entran):
+    """la probabilidad de que entren todas (o de que fallen todas) las apuestas de la noche. U: [{pick: probabilidad}], una por apuesta. El mismo pick
+    en dos secciones es uno solo: si falla en la del dia, tambien falla en Geminis. Los picks distintos se cuentan como independientes."""
+    P = {}
+    for u in U:
+        for k, p in u.items():
+            P.setdefault(k, p)
+    if entran:
+        return math.prod(P.values())
+    K = list(P)
+    I = [sum(1 << K.index(k) for k in u) for u in U]
+    q = 0.0
+    for m in range(1 << len(K)):                      # cada manera en que pudo salir la noche
+        if all(m & i != i for i in I):
+            q += math.prod(P[k] if m >> n & 1 else 1 - P[k] for n, k in enumerate(K))
+    return q
+
+
 def titulares(hasta):
     """-> {jugador: que tan titular venia siendo (0 a 1)} con los partidos de esta temporada anteriores a esa hora. La misma cuenta del modelo."""
     T = {}
@@ -88,24 +106,26 @@ def lee_noche(reg, fecha, tem=None, tit=None):
         return None
     txt = []
     # ---- lo que se aposto: cada apuesta es una unidad (Geminis y Lucky cuentan como una, con el porcentaje de que entren todas)
-    U, din = [], 0.0
+    U, din, de, llave = [], 0.0, [], lambda x: (x["partido"], x["txt"])
     for x in S:
         if x["clase"] in ("dia", "elite", "plan") and x["estado"] in ("gano", "perdio"):
             U.append((ROT[x["clase"]] + (f' ({apellido(x)})' if x["clase"] == "plan" else ""), x["p"], x["estado"] == "gano"))
+            de.append({llave(x): x["p"]})
             din += (x["cuota"] - 1) * (x.get("monto") or 0) if x["estado"] == "gano" else -(x.get("monto") or 0)
     for k, monto in (("geminis", MONTO_X2), ("lucky", MONTO_LUCKY)):
         L = (series(S, k).get(fecha) or [])
         e, paga = x2(L) if L else (None, None)
         if e in ("gano", "perdio"):
             U.append((ROT[k], math.prod(x["p"] for x in L if x["estado"] != "nula"), e == "gano"))
+            de.append({llave(x): x["p"] for x in L if x["estado"] != "nula"})
             din += monto * (paga - 1)
     h, q = sum(u[2] for u in U), None
     nom = lambda L: en_lista(u[0] for u in L)
     if U and h == 0:
-        q = math.prod(1 - u[1] for u in U)
+        q = juntas(de, False)
         txt.append((f"Falló {U[0][0]}, que tenía {pct(U[0][1])}: eso pasa {cada(q)}." if len(U) == 1 else f"No entró ninguna de las {len(U)} con dinero ({nom(U)}). Que fallen todas la misma noche pasa {cada(q)}."))
     elif U and h == len(U):
-        q = math.prod(u[1] for u in U)
+        q = juntas(de, True)
         txt.append(f"Entró {U[0][0]}, que tenía {pct(U[0][1])}." if len(U) == 1 else f"Entraron las {len(U)} con dinero ({nom(U)}): pasa {cada(q)}.")
     elif U:
         txt.append(f"Con dinero entraron {h} de {len(U)}: {nom(u for u in U if u[2])} sí; {nom(u for u in U if not u[2])} no.")

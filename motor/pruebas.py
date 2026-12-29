@@ -57,6 +57,14 @@ if malos and not fallas:
     json.dump(reg, open(RP, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     print("APARTADOS:", h["apartados"])
 # una Geminis recien anotada que no este bien armada (dos, de partidos distintos y de la misma casa, que juntas pagan 2.00) no se anota
+# un pick recien hecho de un partido que ya empezo no se anota (si es de Geminis o de Lucky, toda la combinada); lo demas se publica
+tarde = [x for x in reg if x["sello"] == h["generado"] and x["sello"][:16] > x["inicio"][:16]]
+if tarde and not fallas:
+    juntas = {(x["clase"], x["fecha"]) for x in tarde if x["clase"] in ("geminis", "lucky")}
+    fuera = [x for x in reg if x["sello"] == h["generado"] and (x["sello"][:16] > x["inicio"][:16] or (x["clase"], x["fecha"]) in juntas)]
+    reg = [x for x in reg if x not in fuera]
+    json.dump(reg, open(RP, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    print("el partido ya habia empezado, no se anota:", [x["txt"] for x in fuera])
 pares = {}
 for x in reg:
     if x["clase"] == "geminis" and x["sello"] == h["generado"]:

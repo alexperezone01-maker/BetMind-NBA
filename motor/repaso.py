@@ -79,7 +79,8 @@ def repasa(dias, pide, base, compactar, ahora, hechos):
             if not sano(b) or a["local"]["pts"] != b["local"]["pts"] or a["visita"]["pts"] != b["visita"]["pts"]:
                 continue                              # una hoja a medias, o un marcador distinto: no se toca nada
             dif = compara(a, b)
-            if not dif:
+            tenia = {p["id"] for p in a["jugadores"]}
+            if not dif and all(p["id"] in tenia for p in b["jugadores"] if p.get("jugo")):      # si a la hoja de anoche le faltaba alguien que jugo, tambien se cambia
                 continue
             nuevos[a["id"]] = dict(a, jugadores=b["jugadores"], equipos=b["equipos"] or a.get("equipos"))      # la linea y las bajas se quedan como estaban ese dia
             juego = f"{a['visita']['abr']} @ {a['local']['abr']}"

@@ -29,6 +29,9 @@ jobs:
       cola: ${{ steps.avisos.outputs.cola }}      # los avisos de esta corrida (texto publico: lo mismo que sale en la pagina)
     steps:
       - uses: actions/checkout@v4
+        with:      # lo ultimo de la rama, no lo de cuando se pidio: si dos partidos acaban juntos, la segunda vuelta espera su turno y antes trabajaba con la copia vieja
+          ref: ${{ github.ref_name }}
+          fetch-depth: 20
       # La compu de Alex pide una vuelta cada 20 minutos. Con partidos cerca, picks por calificar o lineas por abrir se hacen todas; si no hay
       # nada nuevo que mirar, cada 40 minutos de dia y cada hora de noche (motor/seguimiento.py, hace_falta). Las demas terminan aqui, sin guardar nada.
       - name: Hay algo nuevo que mirar
@@ -83,7 +86,14 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add -A datos web/datos
           git diff --cached --quiet || git commit -m "Datos $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push
+          if ! git push; then      # alguien subio algo mientras tanto: si fue solo codigo, se pone encima; si fueron datos, no se mezclan (los trae la vuelta que sigue)
+            git fetch -q origin "$GITHUB_REF_NAME"
+            if [ -z "$(git diff --name-only "$(git merge-base HEAD "origin/$GITHUB_REF_NAME")" "origin/$GITHUB_REF_NAME" -- datos web/datos motor/params.json)" ]; then
+              git rebase "origin/$GITHUB_REF_NAME" && git push
+            else
+              echo "otra vuelta ya guardo datos: esta no se encima"; exit 1
+            fi
+          fi
       # El horario de GitHub falla seguido (del 22 al 23 de diciembre cumplio 2 de 40). Si el entrenamiento del domingo en la noche no corrio, lo pide la
       # primera actualizacion que lo note. Dos intentos como mucho por semana: si falla, no estorba a las demas.
       - name: Entrenamiento de la semana

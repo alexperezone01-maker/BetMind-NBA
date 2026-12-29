@@ -14,6 +14,9 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:      # lo ultimo de la rama, no lo de cuando se pidio: si dos partidos acaban juntos, la segunda vuelta espera su turno y antes trabajaba con la copia vieja
+          ref: ${{ github.ref_name }}
+          fetch-depth: 20
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -40,4 +43,11 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add -A motor/params.json web/datos
           git diff --cached --quiet || git commit -m "Entrenamiento $(date -u +%Y-%m-%d)"
-          git push
+          if ! git push; then      # alguien subio algo mientras tanto: si fue solo codigo, se pone encima; si fueron datos, no se mezclan (los trae la vuelta que sigue)
+            git fetch -q origin "$GITHUB_REF_NAME"
+            if [ -z "$(git diff --name-only "$(git merge-base HEAD "origin/$GITHUB_REF_NAME")" "origin/$GITHUB_REF_NAME" -- datos web/datos motor/params.json)" ]; then
+              git rebase "origin/$GITHUB_REF_NAME" && git push
+            else
+              echo "otra vuelta ya guardo datos: esta no se encima"; exit 1
+            fi
+          fi

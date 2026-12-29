@@ -21,6 +21,17 @@ def anula(x, motivo):
     x.update(estado="nula", real=None, motivo=motivo, revisada=True)
 
 
+def completa(j):
+    """la hoja del partido trae a todos: en cada equipo los puntos de los jugadores suman el marcador y los minutos llegan a los 240 (mas 25 por cada
+    tiempo extra). En los 482 partidos de la temporada hasta el 29-dic-2026 se cumple siempre; los minutos quedan a 3 como mucho, por el redondeo."""
+    for k in ("local", "visita"):
+        L = [p for p in j["jugadores"] if p.get("eq") == j[k]["id"]]
+        toca = 240 + 25 * max(0, len(j[k].get("cuartos") or []) - 4)
+        if sum(p.get("pts") or 0 for p in L) != j[k]["pts"] or sum(p.get("min") or 0 for p in L) < toca - 5:
+            return False
+    return True
+
+
 def caidos(reg, pedir, base, ahora=None):
     """anula los picks pendientes de partidos que ese dia ya no se juegan -> cuantos"""
     n, ahora = 0, ahora or dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
@@ -46,7 +57,8 @@ def caidos(reg, pedir, base, ahora=None):
     return n
 
 
-def calificar(pedir=None, base=None):
+def calificar(pedir=None, base=None, ahora=None):
+    ahora = ahora or dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
     ruta = os.path.join(RAIZ, "web", "datos", "picks.json")
     if not os.path.exists(ruta):
         return 0
@@ -70,6 +82,8 @@ def calificar(pedir=None, base=None):
         lado, lin = x.get("lado"), x.get("linea")
         if x.get("quien"):
             p = next((p for p in j["jugadores"] if p["id"] == x["quien"]), None)
+            if not p and not completa(j) and ahora < _hora(x["inicio"]) + dt.timedelta(hours=30):
+                continue                              # a la hoja le falta gente: no se anula todavia. A las 9 a.m. se vuelve a bajar (motor/repaso.py)
             if not p or not p.get("jugo"):
                 x["estado"] = "nula"; x["real"] = None
             else:
