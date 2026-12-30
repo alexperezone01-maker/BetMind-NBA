@@ -570,5 +570,74 @@
 "a": 7
 }
 ]
+},
+"2026-12-29": {
+"t": "2026-12-30T15:35Z",
+"partidos": 9,
+"cambios": [
+{
+"juego": "LAC @ IND",
+"n": "Obi Toppin",
+"s": "ast",
+"de": 3,
+"a": 4
+},
+{
+"juego": "MIL @ OKC",
+"n": "Isaiah Hartenstein",
+"s": "rob",
+"de": 2,
+"a": 1
+},
+{
+"juego": "MIL @ OKC",
+"n": "Alex Caruso",
+"s": "rob",
+"de": 3,
+"a": 4
+},
+{
+"juego": "MIA @ DAL",
+"n": "Bam Adebayo",
+"s": "rob",
+"de": 1,
+"a": 2
+},
+{
+"juego": "MIA @ DAL",
+"n": "Nikola Jovic",
+"s": "rob",
+"de": 1,
+"a": 0
+},
+{
+"juego": "PHI @ SAC",
+"n": "Dylan Cardwell",
+"s": "reb",
+"de": 10,
+"a": 9
+},
+{
+"juego": "PHI @ SAC",
+"n": "Daeqwon Plowden",
+"s": "reb",
+"de": 3,
+"a": 4
+},
+{
+"juego": "HOU @ LAL",
+"n": "Alperen Sengun",
+"s": "pts",
+"de": 30,
+"a": 28
+},
+{
+"juego": "HOU @ LAL",
+"n": "Amen Thompson",
+"s": "pts",
+"de": 13,
+"a": 15
+}
+]
 }
 }
