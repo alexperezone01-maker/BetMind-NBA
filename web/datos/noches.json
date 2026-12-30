@@ -197,5 +197,42 @@
 "Noche normal: no hay nada que cambiar."
 ],
 "hecho": "2026-12-29T06:08Z"
+},
+{
+"fecha": "2026-12-29",
+"dia": "mar 29 de dic",
+"t": "Lectura de la noche · noche normal",
+"ver": "normal",
+"dinero": 205.26,
+"cada": null,
+"cortos": [
+{
+"n": "Wilson",
+"min": 19,
+"minE": 27.0
+}
+],
+"grupo": {
+"k": "medio",
+"menos": false,
+"n": 3026,
+"dice": 0.73,
+"paso": 0.779,
+"de": -0.008,
+"a": 0.096
+},
+"txt": [
+"Con dinero entraron 3 de 4: la del día, la Élite y Géminis sí; Lucky no. Dinero simulado: +$205.",
+"Estrellas 7 de 9 (se esperaban 6.5); Apertura 3 de 5 (se esperaban 2.6): dentro de lo normal.",
+"Wilson (19 de 27 min) jugó bastante menos de lo esperado.",
+"Es de los que a veces abren y a veces no. En la temporada, a los que a veces abren y a veces no la página les da 73% y cumplen 78% (3,026 opciones): se cumple, así que la regla se queda como está. Juegan bastante menos de lo esperado 1 de cada 5 veces (los titulares, 1 de cada 7).",
+"Noche normal: no hay nada que cambiar."
+],
+"corto": [
+"Con dinero entraron 3 de 4: la del día, la Élite y Géminis sí; Lucky no. Dinero simulado: +$205.",
+"Por minutos: Wilson.",
+"Noche normal: no hay nada que cambiar."
+],
+"hecho": "2026-12-30T06:11Z"
 }
 ]
