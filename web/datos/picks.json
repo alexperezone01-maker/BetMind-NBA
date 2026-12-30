@@ -4985,7 +4985,13 @@
 "forma": 3,
 "k": 11.2,
 "minE": 30.4,
-"mu": 2.6
+"mu": 2.6,
+"precios": {
+"DraftKings": 1.31
+},
+"cierre": 1.31,
+"cierreP": 0.717,
+"cierreVisto": "2026-12-30T06:15Z"
 },
 {
 "fecha": "2026-12-30",
@@ -5014,6 +5020,12 @@
 "mu": 11.6,
 "dif": 0.114,
 "abre": 1.9,
-"abreP": 0.495
+"abreP": 0.495,
+"precios": {
+"DraftKings": 1.87
+},
+"cierre": 1.87,
+"cierreP": 0.503,
+"cierreVisto": "2026-12-30T06:15Z"
 }
 ]
