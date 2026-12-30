@@ -4210,8 +4210,8 @@
 "casa": 0.737,
 "ventaja": -0.045,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "gano",
+"revisada": true,
 "forma": 3,
 "k": 5.6,
 "minE": 30.2,
@@ -4221,7 +4221,9 @@
 },
 "cierre": 1.41,
 "cierreP": 0.672,
-"cierreVisto": "2026-12-30T00:55Z"
+"cierreVisto": "2026-12-30T00:55Z",
+"real": 10,
+"minReal": 28
 },
 {
 "fecha": "2026-12-29",
@@ -4312,8 +4314,8 @@
 "casa": 0.497,
 "ventaja": -0.029,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "perdio",
+"revisada": true,
 "forma": 3,
 "k": 10,
 "minE": 31.0,
@@ -4326,7 +4328,10 @@
 },
 "cierre": 1.7,
 "cierreP": 0.55,
-"cierreVisto": "2026-12-30T00:55Z"
+"cierreVisto": "2026-12-30T00:55Z",
+"real": 12,
+"minReal": 33,
+"rev": "juego"
 },
 {
 "fecha": "2026-12-29",
@@ -4384,8 +4389,8 @@
 "casa": 0.501,
 "ventaja": -0.034,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "gano",
+"revisada": true,
 "forma": 3,
 "k": 10,
 "minE": 30.0,
@@ -4398,7 +4403,9 @@
 },
 "cierre": 1.81,
 "cierreP": 0.516,
-"cierreVisto": "2026-12-30T00:55Z"
+"cierreVisto": "2026-12-30T00:55Z",
+"real": 6,
+"minReal": 34
 },
 {
 "fecha": "2026-12-29",
@@ -4499,7 +4506,7 @@
 },
 "cierre": 1.28,
 "cierreP": 0.755,
-"cierreVisto": "2026-12-30T03:24Z"
+"cierreVisto": "2026-12-30T03:26Z"
 },
 {
 "fecha": "2026-12-29",
@@ -4677,7 +4684,7 @@
 },
 "cierre": 1.6,
 "cierreP": 0.611,
-"cierreVisto": "2026-12-30T03:24Z"
+"cierreVisto": "2026-12-30T03:26Z"
 },
 {
 "fecha": "2026-12-29",
@@ -4806,8 +4813,8 @@
 "casa": 0.48,
 "ventaja": -0.024,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "perdio",
+"revisada": true,
 "forma": 3,
 "k": 4,
 "minE": 31.0,
@@ -4819,7 +4826,10 @@
 "cierreVisto": "2026-12-30T00:55Z",
 "est": true,
 "lineaHoy": 18.5,
-"cuotaHoy": 1.82
+"cuotaHoy": 1.82,
+"real": 20,
+"minReal": 33,
+"rev": "juego"
 },
 {
 "fecha": "2026-12-29",
@@ -4887,7 +4897,7 @@
 },
 "cierre": 2.1,
 "cierreP": 0.446,
-"cierreVisto": "2026-12-30T03:24Z"
+"cierreVisto": "2026-12-30T03:26Z"
 },
 {
 "fecha": "2026-12-29",
