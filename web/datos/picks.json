@@ -4987,11 +4987,11 @@
 "minE": 30.4,
 "mu": 2.6,
 "precios": {
-"DraftKings": 1.31
+"DraftKings": 1.3
 },
-"cierre": 1.31,
-"cierreP": 0.717,
-"cierreVisto": "2026-12-30T08:15Z"
+"cierre": 1.3,
+"cierreP": 0.723,
+"cierreVisto": "2026-12-30T08:35Z"
 },
 {
 "fecha": "2026-12-30",
@@ -5022,11 +5022,11 @@
 "abre": 1.9,
 "abreP": 0.495,
 "precios": {
-"DraftKings": 1.87
+"DraftKings": 1.9
 },
-"cierre": 1.87,
-"cierreP": 0.503,
-"cierreVisto": "2026-12-30T08:15Z"
+"cierre": 1.9,
+"cierreP": 0.495,
+"cierreVisto": "2026-12-30T08:35Z"
 },
 {
 "fecha": "2026-12-30",
@@ -5054,11 +5054,11 @@
 "minE": 35.0,
 "mu": 1.1,
 "precios": {
-"DraftKings": 1.3
+"DraftKings": 1.29
 },
-"cierre": 1.3,
-"cierreP": 0.73,
-"cierreVisto": "2026-12-30T08:15Z"
+"cierre": 1.29,
+"cierreP": 0.736,
+"cierreVisto": "2026-12-30T08:35Z"
 },
 {
 "fecha": "2026-12-30",
@@ -5088,12 +5088,12 @@
 "dif": 0.168,
 "abre": 1.93,
 "abreP": 0.488,
-"cierre": 1.78,
-"cierreP": 0.529,
-"cierreVisto": "2026-12-30T08:15Z",
-"precios": {
-"DraftKings": 1.78
-}
+"cierre": 1.816,
+"cierreP": 0.52,
+"cierreVisto": "2026-12-30T08:35Z",
+"est": true,
+"lineaHoy": 14.5,
+"cuotaHoy": 1.99
 },
 {
 "fecha": "2026-12-30",
@@ -5124,11 +5124,11 @@
 "abre": 1.53,
 "abreP": 0.611,
 "precios": {
-"DraftKings": 1.55
+"DraftKings": 1.57
 },
-"cierre": 1.55,
-"cierreP": 0.604,
-"cierreVisto": "2026-12-30T08:15Z"
+"cierre": 1.57,
+"cierreP": 0.595,
+"cierreVisto": "2026-12-30T08:35Z"
 },
 {
 "fecha": "2026-12-30",
@@ -5160,7 +5160,7 @@
 },
 "cierre": 1.29,
 "cierreP": 0.736,
-"cierreVisto": "2026-12-30T08:15Z"
+"cierreVisto": "2026-12-30T08:35Z"
 },
 {
 "fecha": "2026-12-30",
@@ -5192,7 +5192,7 @@
 },
 "cierre": 1.35,
 "cierreP": 0.725,
-"cierreVisto": "2026-12-30T08:15Z"
+"cierreVisto": "2026-12-30T08:35Z"
 },
 {
 "fecha": "2026-12-30",
@@ -5224,7 +5224,7 @@
 },
 "cierre": 1.33,
 "cierreP": 0.747,
-"cierreVisto": "2026-12-30T08:15Z"
+"cierreVisto": "2026-12-30T08:35Z"
 },
 {
 "fecha": "2026-12-30",
@@ -5253,6 +5253,41 @@
 "mu": 3.3,
 "dif": 0.113,
 "abre": 1.84,
-"abreP": 0.508
+"abreP": 0.508,
+"precios": {
+"DraftKings": 1.84
+},
+"cierre": 1.84,
+"cierreP": 0.508,
+"cierreVisto": "2026-12-30T08:35Z"
+},
+{
+"fecha": "2026-12-30",
+"clase": "apertura",
+"sello": "2026-12-30T08:35Z",
+"partido": "401910221",
+"juego": "WSH @ TOR",
+"inicio": "2026-12-31T00:30Z",
+"txt": "RJ Barrett: menos de 4.5 asistencias",
+"quien": "4395625",
+"tipo": "ast",
+"lado": "menos",
+"linea": 4.5,
+"cuota": 2.13,
+"casaDe": "DraftKings",
+"p": 0.462,
+"modelo": 0.588,
+"casa": 0.439,
+"ventaja": -0.016,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 12,
+"minE": 34.6,
+"mu": 4.3,
+"dif": 0.146,
+"abre": 2.12,
+"abreP": 0.442
 }
 ]
