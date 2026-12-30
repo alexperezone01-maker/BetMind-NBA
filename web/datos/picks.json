@@ -4109,8 +4109,8 @@
 "casa": 0.721,
 "ventaja": -0.036,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "perdio",
+"revisada": true,
 "forma": 3,
 "k": 5.6,
 "minE": 27.0,
@@ -4120,7 +4120,10 @@
 },
 "cierre": 1.27,
 "cierreP": 0.749,
-"cierreVisto": "2026-12-29T23:55Z"
+"cierreVisto": "2026-12-29T23:55Z",
+"real": 8,
+"minReal": 19,
+"rev": "min"
 },
 {
 "fecha": "2026-12-29",
@@ -4250,7 +4253,7 @@
 },
 "cierre": 1.4,
 "cierreP": 0.683,
-"cierreVisto": "2026-12-30T02:29Z"
+"cierreVisto": "2026-12-30T02:33Z"
 },
 {
 "fecha": "2026-12-29",
@@ -4271,8 +4274,8 @@
 "casa": 0.485,
 "ventaja": -0.024,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "perdio",
+"revisada": true,
 "forma": 3,
 "k": 5,
 "minE": 31.6,
@@ -4285,7 +4288,10 @@
 "cierreVisto": "2026-12-29T23:55Z",
 "precios": {
 "DraftKings": 1.89
-}
+},
+"real": 31,
+"minReal": 32,
+"rev": "juego"
 },
 {
 "fecha": "2026-12-29",
@@ -4425,7 +4431,7 @@
 },
 "cierre": 1.96,
 "cierreP": 0.477,
-"cierreVisto": "2026-12-30T02:29Z"
+"cierreVisto": "2026-12-30T02:33Z"
 },
 {
 "fecha": "2026-12-29",
@@ -4489,7 +4495,7 @@
 },
 "cierre": 1.28,
 "cierreP": 0.755,
-"cierreVisto": "2026-12-30T02:29Z"
+"cierreVisto": "2026-12-30T02:33Z"
 },
 {
 "fecha": "2026-12-29",
@@ -4517,11 +4523,11 @@
 "minE": 34.5,
 "mu": 2.3,
 "precios": {
-"DraftKings": 1.27
+"DraftKings": 1.29
 },
-"cierre": 1.27,
+"cierre": 1.29,
 "cierreP": 0.732,
-"cierreVisto": "2026-12-30T02:29Z"
+"cierreVisto": "2026-12-30T02:33Z"
 },
 {
 "fecha": "2026-12-29",
@@ -4629,8 +4635,8 @@
 "Caliente": 1.27
 },
 "cierre": 1.279,
-"cierreP": 0.774,
-"cierreVisto": "2026-12-30T02:29Z"
+"cierreP": 0.783,
+"cierreVisto": "2026-12-30T02:33Z"
 },
 {
 "fecha": "2026-12-29",
@@ -4664,7 +4670,7 @@
 },
 "cierre": 1.59,
 "cierreP": 0.611,
-"cierreVisto": "2026-12-30T02:29Z"
+"cierreVisto": "2026-12-30T02:33Z"
 },
 {
 "fecha": "2026-12-29",
@@ -4719,8 +4725,8 @@
 "casa": 0.381,
 "ventaja": -0.013,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "gano",
+"revisada": true,
 "forma": 3,
 "k": 12,
 "minE": 25.8,
@@ -4732,7 +4738,9 @@
 },
 "cierre": 2.31,
 "cierreP": 0.405,
-"cierreVisto": "2026-12-29T12:15Z"
+"cierreVisto": "2026-12-29T12:15Z",
+"real": 2,
+"minReal": 22
 },
 {
 "fecha": "2026-12-29",
@@ -4868,7 +4876,7 @@
 },
 "cierre": 2.09,
 "cierreP": 0.447,
-"cierreVisto": "2026-12-30T02:29Z"
+"cierreVisto": "2026-12-30T02:33Z"
 },
 {
 "fecha": "2026-12-29",
