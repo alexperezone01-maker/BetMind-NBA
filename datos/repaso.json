@@ -639,5 +639,137 @@
 "a": 15
 }
 ]
+},
+"2026-12-30": {
+"t": "2026-12-31T15:15Z",
+"partidos": 6,
+"cambios": [
+{
+"juego": "NO @ DET",
+"n": "Zion Williamson",
+"s": "reb",
+"de": 6,
+"a": 5
+},
+{
+"juego": "NO @ DET",
+"n": "Jalen Duren",
+"s": "tap",
+"de": 1,
+"a": 0
+},
+{
+"juego": "WSH @ TOR",
+"n": "John Ukomadu",
+"s": "ast",
+"de": 1,
+"a": 2
+},
+{
+"juego": "BOS @ CHI",
+"n": "Neemias Queta",
+"s": "reb",
+"de": 4,
+"a": 5
+},
+{
+"juego": "BOS @ CHI",
+"n": "Derrick White",
+"s": "tap",
+"de": 0,
+"a": 1
+},
+{
+"juego": "BOS @ CHI",
+"n": "Nic Claxton",
+"s": "ast",
+"de": 4,
+"a": 3
+},
+{
+"juego": "PHI @ PHX",
+"n": "Dominick Barlow",
+"s": "tap",
+"de": 2,
+"a": 1
+},
+{
+"juego": "PHI @ PHX",
+"n": "Adem Bona",
+"s": "reb",
+"de": 7,
+"a": 6
+},
+{
+"juego": "PHI @ PHX",
+"n": "Adem Bona",
+"s": "per",
+"de": 1,
+"a": 0
+},
+{
+"juego": "PHI @ PHX",
+"n": "Jaylen Brown",
+"s": "reb",
+"de": 7,
+"a": 6
+},
+{
+"juego": "PHI @ PHX",
+"n": "Miles Bridges",
+"s": "rob",
+"de": 3,
+"a": 1
+},
+{
+"juego": "PHI @ PHX",
+"n": "Ryan Dunn",
+"s": "rob",
+"de": 0,
+"a": 1
+},
+{
+"juego": "PHI @ PHX",
+"n": "Devin Booker",
+"s": "tap",
+"de": 1,
+"a": 0
+},
+{
+"juego": "PHI @ PHX",
+"n": "Luke Kennard",
+"s": "tap",
+"de": 1,
+"a": 0
+},
+{
+"juego": "NY @ UTAH",
+"n": "Karl-Anthony Towns",
+"s": "reb",
+"de": 14,
+"a": 13
+},
+{
+"juego": "NY @ UTAH",
+"n": "Josh Hart",
+"s": "ast",
+"de": 5,
+"a": 6
+},
+{
+"juego": "HOU @ GS",
+"n": "Jabari Smith Jr.",
+"s": "reb",
+"de": 3,
+"a": 2
+},
+{
+"juego": "HOU @ GS",
+"n": "Charles Bassey",
+"s": "tap",
+"de": 0,
+"a": 1
+}
+]
 }
 }
