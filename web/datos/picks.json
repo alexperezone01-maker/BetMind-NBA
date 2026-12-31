@@ -6010,8 +6010,8 @@
 "casa": 0.737,
 "ventaja": -0.033,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "gano",
+"revisada": true,
 "forma": 3,
 "k": 5.6,
 "minE": 24.0,
@@ -6021,7 +6021,9 @@
 },
 "cierre": 1.39,
 "cierreP": 0.71,
-"cierreVisto": "2026-12-31T19:55Z"
+"cierreVisto": "2026-12-31T19:55Z",
+"real": 9,
+"minReal": 18
 },
 {
 "fecha": "2026-12-31",
@@ -6085,7 +6087,7 @@
 },
 "cierre": 1.39,
 "cierreP": 0.696,
-"cierreVisto": "2026-12-31T22:17Z"
+"cierreVisto": "2026-12-31T22:23Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6117,7 +6119,7 @@
 },
 "cierre": 1.36,
 "cierreP": 0.719,
-"cierreVisto": "2026-12-31T22:17Z"
+"cierreVisto": "2026-12-31T22:23Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6149,7 +6151,7 @@
 },
 "cierre": 1.17,
 "cierreP": 0.838,
-"cierreVisto": "2026-12-31T22:17Z"
+"cierreVisto": "2026-12-31T22:23Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6181,7 +6183,7 @@
 },
 "cierre": 1.27,
 "cierreP": 0.738,
-"cierreVisto": "2026-12-31T22:17Z"
+"cierreVisto": "2026-12-31T22:23Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6327,7 +6329,7 @@
 },
 "cierre": 1.17,
 "cierreP": 0.838,
-"cierreVisto": "2026-12-31T22:17Z"
+"cierreVisto": "2026-12-31T22:23Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6384,8 +6386,8 @@
 "casa": 0.485,
 "ventaja": -0.018,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "gano",
+"revisada": true,
 "forma": 3,
 "k": 4,
 "minE": 29.3,
@@ -6397,7 +6399,9 @@
 "cierreVisto": "2026-12-31T19:55Z",
 "precios": {
 "DraftKings": 1.87
-}
+},
+"real": 10,
+"minReal": 24
 },
 {
 "fecha": "2026-12-31",
@@ -6499,7 +6503,7 @@
 "juntas": 60.21,
 "cierre": 1.786,
 "cierreP": 0.523,
-"cierreVisto": "2026-12-31T22:17Z",
+"cierreVisto": "2026-12-31T22:23Z",
 "est": true,
 "lineaHoy": 13.5,
 "cuotaHoy": 2.05
@@ -6533,7 +6537,7 @@
 "juntas": 60.21,
 "cierre": 1.556,
 "cierreP": 0.606,
-"cierreVisto": "2026-12-31T22:17Z",
+"cierreVisto": "2026-12-31T22:23Z",
 "est": true,
 "lineaHoy": 10.5,
 "cuotaHoy": 1.99
@@ -6557,8 +6561,8 @@
 "casa": 0.485,
 "ventaja": -0.018,
 "monto": 100,
-"estado": "pendiente",
-"revisada": false,
+"estado": "gano",
+"revisada": true,
 "forma": 3,
 "k": 4,
 "minE": 29.3,
@@ -6577,6 +6581,8 @@
 "cierreVisto": "2026-12-31T19:55Z",
 "precios": {
 "DraftKings": 1.87
-}
+},
+"real": 10,
+"minReal": 24
 }
 ]
