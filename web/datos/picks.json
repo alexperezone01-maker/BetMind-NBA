@@ -5763,7 +5763,7 @@
 },
 "cierre": 1.31,
 "cierreP": 0.727,
-"cierreVisto": "2026-12-31T07:15Z"
+"cierreVisto": "2026-12-31T07:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5795,7 +5795,7 @@
 },
 "cierre": 1.37,
 "cierreP": 0.714,
-"cierreVisto": "2026-12-31T07:15Z"
+"cierreVisto": "2026-12-31T07:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5830,7 +5830,7 @@
 },
 "cierre": 1.81,
 "cierreP": 0.516,
-"cierreVisto": "2026-12-31T07:15Z"
+"cierreVisto": "2026-12-31T07:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5865,7 +5865,7 @@
 },
 "cierre": 2.03,
 "cierreP": 0.46,
-"cierreVisto": "2026-12-31T07:15Z"
+"cierreVisto": "2026-12-31T07:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5900,7 +5900,7 @@
 },
 "cierre": 1.82,
 "cierreP": 0.517,
-"cierreVisto": "2026-12-31T07:15Z"
+"cierreVisto": "2026-12-31T07:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5935,7 +5935,7 @@
 },
 "cierre": 1.88,
 "cierreP": 0.497,
-"cierreVisto": "2026-12-31T07:15Z"
+"cierreVisto": "2026-12-31T07:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5967,7 +5967,7 @@
 "abreP": 0.503,
 "cierre": 1.841,
 "cierreP": 0.511,
-"cierreVisto": "2026-12-31T07:15Z",
+"cierreVisto": "2026-12-31T07:35Z",
 "est": true,
 "lineaHoy": 20.5,
 "cuotaHoy": 1.97
@@ -5996,7 +5996,13 @@
 "forma": 3,
 "k": 5.6,
 "minE": 24.0,
-"mu": 11.7
+"mu": 11.7,
+"precios": {
+"DraftKings": 1.32
+},
+"cierre": 1.32,
+"cierreP": 0.737,
+"cierreVisto": "2026-12-31T07:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6022,6 +6028,38 @@
 "forma": 3,
 "k": 11.2,
 "minE": 29.7,
-"mu": 1.4
+"mu": 1.4,
+"precios": {
+"DraftKings": 1.31
+},
+"cierre": 1.31,
+"cierreP": 0.733,
+"cierreVisto": "2026-12-31T07:35Z"
+},
+{
+"fecha": "2026-12-31",
+"clase": "estrella",
+"sello": "2026-12-31T07:35Z",
+"partido": "401910232",
+"juego": "LAL @ NO",
+"inicio": "2027-01-01T01:00Z",
+"txt": "Jeremiah Fears: 1 o más triples",
+"quien": "5144091",
+"tipo": "tpm",
+"lado": "llega",
+"linea": 1.0,
+"cuota": 1.4,
+"casaDe": "DraftKings",
+"p": 0.682,
+"modelo": 0.659,
+"casa": 0.686,
+"ventaja": -0.046,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 11.2,
+"minE": 31.5,
+"mu": 1.2
 }
 ]
