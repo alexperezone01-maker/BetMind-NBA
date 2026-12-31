@@ -5763,7 +5763,7 @@
 },
 "cierre": 1.31,
 "cierreP": 0.724,
-"cierreVisto": "2026-12-31T09:15Z"
+"cierreVisto": "2026-12-31T09:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5794,8 +5794,8 @@
 "DraftKings": 1.39
 },
 "cierre": 1.39,
-"cierreP": 0.714,
-"cierreVisto": "2026-12-31T09:15Z"
+"cierreP": 0.707,
+"cierreVisto": "2026-12-31T09:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5830,7 +5830,7 @@
 },
 "cierre": 1.86,
 "cierreP": 0.501,
-"cierreVisto": "2026-12-31T09:15Z"
+"cierreVisto": "2026-12-31T09:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5865,7 +5865,7 @@
 },
 "cierre": 2.03,
 "cierreP": 0.46,
-"cierreVisto": "2026-12-31T09:15Z"
+"cierreVisto": "2026-12-31T09:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5900,7 +5900,7 @@
 },
 "cierre": 1.82,
 "cierreP": 0.516,
-"cierreVisto": "2026-12-31T09:15Z"
+"cierreVisto": "2026-12-31T09:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5935,7 +5935,7 @@
 },
 "cierre": 1.84,
 "cierreP": 0.508,
-"cierreVisto": "2026-12-31T09:15Z"
+"cierreVisto": "2026-12-31T09:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5967,7 +5967,7 @@
 "abreP": 0.503,
 "cierre": 1.84,
 "cierreP": 0.511,
-"cierreVisto": "2026-12-31T09:15Z",
+"cierreVisto": "2026-12-31T09:35Z",
 "precios": {
 "DraftKings": 1.84
 }
@@ -6002,7 +6002,7 @@
 },
 "cierre": 1.33,
 "cierreP": 0.737,
-"cierreVisto": "2026-12-31T09:15Z"
+"cierreVisto": "2026-12-31T09:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6034,7 +6034,7 @@
 },
 "cierre": 1.3,
 "cierreP": 0.728,
-"cierreVisto": "2026-12-31T09:15Z"
+"cierreVisto": "2026-12-31T09:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6066,7 +6066,7 @@
 },
 "cierre": 1.39,
 "cierreP": 0.696,
-"cierreVisto": "2026-12-31T09:15Z"
+"cierreVisto": "2026-12-31T09:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6094,11 +6094,11 @@
 "minE": 24.3,
 "mu": 13.0,
 "precios": {
-"DraftKings": 1.35
+"DraftKings": 1.34
 },
-"cierre": 1.35,
+"cierre": 1.34,
 "cierreP": 0.727,
-"cierreVisto": "2026-12-31T09:15Z"
+"cierreVisto": "2026-12-31T09:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6126,11 +6126,11 @@
 "minE": 34.3,
 "mu": 10.7,
 "precios": {
-"DraftKings": 1.35
+"DraftKings": 1.34
 },
-"cierre": 1.35,
+"cierre": 1.34,
 "cierreP": 0.737,
-"cierreVisto": "2026-12-31T09:15Z"
+"cierreVisto": "2026-12-31T09:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6158,11 +6158,11 @@
 "minE": 27.2,
 "mu": 3.7,
 "precios": {
-"DraftKings": 1.33
+"DraftKings": 1.32
 },
-"cierre": 1.33,
+"cierre": 1.32,
 "cierreP": 0.706,
-"cierreVisto": "2026-12-31T09:15Z"
+"cierreVisto": "2026-12-31T09:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6188,6 +6188,307 @@
 "forma": 3,
 "k": 5.6,
 "minE": 30.6,
-"mu": 11.9
+"mu": 11.9,
+"precios": {
+"DraftKings": 1.33
+},
+"cierre": 1.33,
+"cierreP": 0.713,
+"cierreVisto": "2026-12-31T09:35Z"
+},
+{
+"fecha": "2026-12-31",
+"clase": "dia",
+"sello": "2026-12-31T09:35Z",
+"partido": "401910227",
+"juego": "MIL @ ATL",
+"inicio": "2026-12-31T20:00Z",
+"txt": "AJ Green: 10 o más puntos + asistencias",
+"quien": "4397475",
+"tipo": "pa",
+"lado": "llega",
+"linea": 10.0,
+"cuota": 1.41,
+"casaDe": "DraftKings",
+"p": 0.689,
+"modelo": 0.649,
+"casa": 0.696,
+"ventaja": -0.028,
+"monto": 100,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 7.0,
+"minE": 26.9,
+"mu": 12.8,
+"lectura": {
+"f": [
+"Llegó a 10 en 4 de sus últimos 10; promedia 9.2 puntos + asistencias en ese tramo.",
+"Se esperan 27 minutos; suben por las bajas de su equipo.",
+"No juegan Rollins, Jaquez Jr. y Kuzma. Sin Rollins promedia 7.7 puntos + asistencias en 3 partidos; con él, 8.3.",
+"Del rival no juega Johnson.",
+"La casa espera una diferencia de 10.5 puntos."
+],
+"r": "El riesgo: su racha reciente no acompaña."
+}
+},
+{
+"fecha": "2026-12-31",
+"clase": "geminis",
+"sello": "2026-12-31T09:35Z",
+"partido": "401910229",
+"juego": "ORL @ IND",
+"inicio": "2026-12-31T20:00Z",
+"txt": "Nikola Vucevic: menos de 1.5 triples",
+"quien": "6478",
+"tipo": "tpm",
+"lado": "menos",
+"linea": 1.5,
+"cuota": 1.5,
+"casaDe": "DraftKings",
+"p": 0.644,
+"modelo": 0.747,
+"casa": 0.626,
+"ventaja": -0.034,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 8,
+"minE": 24.3,
+"mu": 1.0,
+"pata": 1,
+"juntas": 2.01
+},
+{
+"fecha": "2026-12-31",
+"clase": "geminis",
+"sello": "2026-12-31T09:35Z",
+"partido": "401910234",
+"juego": "NY @ PHX",
+"inicio": "2027-01-01T02:00Z",
+"txt": "Josh Hart: 6 o más puntos",
+"quien": "3062679",
+"tipo": "pts",
+"lado": "llega",
+"linea": 6.0,
+"cuota": 1.34,
+"casaDe": "DraftKings",
+"p": 0.746,
+"modelo": 0.792,
+"casa": 0.737,
+"ventaja": -0.0,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 5.6,
+"minE": 34.3,
+"mu": 10.7,
+"pata": 2,
+"juntas": 2.01
+},
+{
+"fecha": "2026-12-31",
+"clase": "lucky",
+"sello": "2026-12-31T09:35Z",
+"partido": "401910226",
+"juego": "SA @ CHA",
+"inicio": "2026-12-31T18:00Z",
+"txt": "Dylan Harper: menos de 18.5 puntos",
+"quien": "5037871",
+"tipo": "pts",
+"lado": "menos",
+"linea": 18.5,
+"cuota": 1.97,
+"casaDe": "DraftKings",
+"p": 0.496,
+"modelo": 0.601,
+"casa": 0.477,
+"ventaja": -0.023,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 4,
+"minE": 31.5,
+"mu": 17.5,
+"pata": 1,
+"juntas": 60.21
+},
+{
+"fecha": "2026-12-31",
+"clase": "lucky",
+"sello": "2026-12-31T09:35Z",
+"partido": "401910228",
+"juego": "LAC @ CLE",
+"inicio": "2026-12-31T20:00Z",
+"txt": "Brandon Ingram: menos de 18.5 puntos",
+"quien": "3913176",
+"tipo": "pts",
+"lado": "menos",
+"linea": 18.5,
+"cuota": 1.94,
+"casaDe": "DraftKings",
+"p": 0.506,
+"modelo": 0.625,
+"casa": 0.485,
+"ventaja": -0.018,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 4,
+"minE": 29.3,
+"mu": 16.9,
+"pata": 2,
+"juntas": 60.21
+},
+{
+"fecha": "2026-12-31",
+"clase": "lucky",
+"sello": "2026-12-31T09:35Z",
+"partido": "401910227",
+"juego": "MIL @ ATL",
+"inicio": "2026-12-31T20:00Z",
+"txt": "Onyeka Okongwu: menos de 10.5 rebotes + asistencias",
+"quien": "4431680",
+"tipo": "ra",
+"lado": "menos",
+"linea": 10.5,
+"cuota": 2.03,
+"casaDe": "DraftKings",
+"p": 0.484,
+"modelo": 0.609,
+"casa": 0.462,
+"ventaja": -0.017,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 10,
+"minE": 29.4,
+"mu": 10.1,
+"pata": 3,
+"juntas": 60.21
+},
+{
+"fecha": "2026-12-31",
+"clase": "lucky",
+"sello": "2026-12-31T09:35Z",
+"partido": "401910230",
+"juego": "DEN @ MIN",
+"inicio": "2026-12-31T21:00Z",
+"txt": "Nikola Jokic: menos de 1.5 triples",
+"quien": "3112335",
+"tipo": "tpm",
+"lado": "menos",
+"linea": 1.5,
+"cuota": 1.98,
+"casaDe": "DraftKings",
+"p": 0.493,
+"modelo": 0.617,
+"casa": 0.471,
+"ventaja": -0.024,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 8,
+"minE": 35.9,
+"mu": 1.4,
+"pata": 4,
+"juntas": 60.21
+},
+{
+"fecha": "2026-12-31",
+"clase": "lucky",
+"sello": "2026-12-31T09:35Z",
+"partido": "401910232",
+"juego": "LAL @ NO",
+"inicio": "2027-01-01T01:00Z",
+"txt": "Luka Doncic: menos de 14.5 rebotes + asistencias",
+"quien": "3945274",
+"tipo": "ra",
+"lado": "menos",
+"linea": 14.5,
+"cuota": 1.95,
+"casaDe": "DraftKings",
+"p": 0.499,
+"modelo": 0.605,
+"casa": 0.48,
+"ventaja": -0.027,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 10,
+"minE": 34.2,
+"mu": 14.0,
+"pata": 5,
+"juntas": 60.21
+},
+{
+"fecha": "2026-12-31",
+"clase": "lucky",
+"sello": "2026-12-31T09:35Z",
+"partido": "401910234",
+"juego": "NY @ PHX",
+"inicio": "2027-01-01T02:00Z",
+"txt": "Josh Hart: más de 8.5 puntos",
+"quien": "3062679",
+"tipo": "pts",
+"lado": "mas",
+"linea": 8.5,
+"cuota": 2.01,
+"casaDe": "DraftKings",
+"p": 0.487,
+"modelo": 0.586,
+"casa": 0.47,
+"ventaja": -0.021,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 4,
+"minE": 34.3,
+"mu": 10.7,
+"pata": 6,
+"juntas": 60.21
+},
+{
+"fecha": "2026-12-31",
+"clase": "elite",
+"sello": "2026-12-31T09:35Z",
+"partido": "401910228",
+"juego": "LAC @ CLE",
+"inicio": "2026-12-31T20:00Z",
+"txt": "Brandon Ingram: menos de 18.5 puntos",
+"quien": "3913176",
+"tipo": "pts",
+"lado": "menos",
+"linea": 18.5,
+"cuota": 1.94,
+"casaDe": "DraftKings",
+"p": 0.506,
+"modelo": 0.625,
+"casa": 0.485,
+"ventaja": -0.018,
+"monto": 100,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 4,
+"minE": 29.3,
+"mu": 16.9,
+"lectura": {
+"f": [
+"Se quedó abajo de 18.5 en 6 de sus últimos 10; promedia 16.8 puntos en ese tramo.",
+"Se esperan 29 minutos como titular.",
+"En duda en su equipo: Garland, Wagler y Miller.",
+"La casa espera una diferencia de 11.5 puntos."
+],
+"r": "El riesgo: que sus compañeros en duda no jueguen y le toque más juego."
+}
 }
 ]
