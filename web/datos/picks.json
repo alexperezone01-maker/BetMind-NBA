@@ -5759,11 +5759,11 @@
 "minE": 23.2,
 "mu": 1.6,
 "precios": {
-"DraftKings": 1.32
+"DraftKings": 1.31
 },
-"cierre": 1.32,
-"cierreP": 0.722,
-"cierreVisto": "2026-12-31T10:35Z"
+"cierre": 1.31,
+"cierreP": 0.716,
+"cierreVisto": "2026-12-31T11:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5791,11 +5791,11 @@
 "minE": 26.9,
 "mu": 10.6,
 "precios": {
-"DraftKings": 1.4
+"DraftKings": 1.41
 },
-"cierre": 1.4,
+"cierre": 1.41,
 "cierreP": 0.668,
-"cierreVisto": "2026-12-31T10:35Z"
+"cierreVisto": "2026-12-31T11:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5826,11 +5826,11 @@
 "abre": 1.85,
 "abreP": 0.505,
 "precios": {
-"DraftKings": 1.85
+"DraftKings": 1.89
 },
-"cierre": 1.85,
-"cierreP": 0.504,
-"cierreVisto": "2026-12-31T10:35Z"
+"cierre": 1.89,
+"cierreP": 0.495,
+"cierreVisto": "2026-12-31T11:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5861,11 +5861,11 @@
 "abre": 2.07,
 "abreP": 0.452,
 "precios": {
-"DraftKings": 1.99
+"DraftKings": 1.95
 },
-"cierre": 1.99,
-"cierreP": 0.469,
-"cierreVisto": "2026-12-31T10:35Z"
+"cierre": 1.95,
+"cierreP": 0.479,
+"cierreVisto": "2026-12-31T11:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5900,7 +5900,7 @@
 },
 "cierre": 1.82,
 "cierreP": 0.516,
-"cierreVisto": "2026-12-31T10:35Z"
+"cierreVisto": "2026-12-31T11:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5931,11 +5931,11 @@
 "abre": 1.85,
 "abreP": 0.504,
 "precios": {
-"DraftKings": 1.84
+"DraftKings": 1.86
 },
-"cierre": 1.84,
-"cierreP": 0.508,
-"cierreVisto": "2026-12-31T10:35Z"
+"cierre": 1.86,
+"cierreP": 0.5,
+"cierreVisto": "2026-12-31T11:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5965,11 +5965,11 @@
 "dif": 0.115,
 "abre": 1.87,
 "abreP": 0.503,
-"cierre": 1.88,
-"cierreP": 0.5,
-"cierreVisto": "2026-12-31T10:35Z",
+"cierre": 1.84,
+"cierreP": 0.511,
+"cierreVisto": "2026-12-31T11:35Z",
 "precios": {
-"DraftKings": 1.88
+"DraftKings": 1.84
 }
 },
 {
@@ -5998,11 +5998,11 @@
 "minE": 24.0,
 "mu": 11.7,
 "precios": {
-"DraftKings": 1.33
+"DraftKings": 1.35
 },
-"cierre": 1.33,
-"cierreP": 0.737,
-"cierreVisto": "2026-12-31T10:35Z"
+"cierre": 1.35,
+"cierreP": 0.728,
+"cierreVisto": "2026-12-31T11:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6034,7 +6034,7 @@
 },
 "cierre": 1.3,
 "cierreP": 0.728,
-"cierreVisto": "2026-12-31T10:35Z"
+"cierreVisto": "2026-12-31T11:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6062,11 +6062,11 @@
 "minE": 31.5,
 "mu": 1.2,
 "precios": {
-"DraftKings": 1.41
+"DraftKings": 1.39
 },
-"cierre": 1.41,
+"cierre": 1.39,
 "cierreP": 0.696,
-"cierreVisto": "2026-12-31T10:35Z"
+"cierreVisto": "2026-12-31T11:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6098,7 +6098,7 @@
 },
 "cierre": 1.36,
 "cierreP": 0.72,
-"cierreVisto": "2026-12-31T10:35Z"
+"cierreVisto": "2026-12-31T11:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6130,7 +6130,7 @@
 },
 "cierre": 1.34,
 "cierreP": 0.737,
-"cierreVisto": "2026-12-31T10:35Z"
+"cierreVisto": "2026-12-31T11:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6161,8 +6161,8 @@
 "DraftKings": 1.3
 },
 "cierre": 1.3,
-"cierreP": 0.718,
-"cierreVisto": "2026-12-31T10:35Z"
+"cierreP": 0.723,
+"cierreVisto": "2026-12-31T11:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6190,11 +6190,11 @@
 "minE": 30.6,
 "mu": 11.9,
 "precios": {
-"DraftKings": 1.34
+"DraftKings": 1.33
 },
-"cierre": 1.34,
+"cierre": 1.33,
 "cierreP": 0.715,
-"cierreVisto": "2026-12-31T10:35Z"
+"cierreVisto": "2026-12-31T11:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6227,16 +6227,17 @@
 "Se esperan 27 minutos; suben por las bajas de su equipo.",
 "No juegan Rollins, Jaquez Jr. y Kuzma. Sin Rollins promedia 7.7 puntos + asistencias en 3 partidos; con él, 8.3.",
 "Del rival no juega Johnson.",
-"La casa espera una diferencia de 10.5 puntos."
+"La casa espera una diferencia de 10.5 puntos.",
+"El mercado le daba 70% cuando se anotó y ahora 67%."
 ],
 "r": "El riesgo: su racha reciente no acompaña."
 },
 "precios": {
-"DraftKings": 1.43
+"DraftKings": 1.44
 },
-"cierre": 1.43,
-"cierreP": 0.681,
-"cierreVisto": "2026-12-31T10:35Z"
+"cierre": 1.44,
+"cierreP": 0.667,
+"cierreVisto": "2026-12-31T11:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6270,7 +6271,7 @@
 },
 "cierre": 1.52,
 "cierreP": 0.617,
-"cierreVisto": "2026-12-31T10:35Z"
+"cierreVisto": "2026-12-31T11:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6304,7 +6305,7 @@
 },
 "cierre": 1.34,
 "cierreP": 0.737,
-"cierreVisto": "2026-12-31T10:35Z"
+"cierreVisto": "2026-12-31T11:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6334,11 +6335,11 @@
 "pata": 1,
 "juntas": 60.21,
 "precios": {
-"DraftKings": 1.97
+"DraftKings": 1.94
 },
-"cierre": 1.97,
-"cierreP": 0.477,
-"cierreVisto": "2026-12-31T10:35Z"
+"cierre": 1.94,
+"cierreP": 0.485,
+"cierreVisto": "2026-12-31T11:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6368,11 +6369,11 @@
 "pata": 2,
 "juntas": 60.21,
 "precios": {
-"DraftKings": 1.9
+"DraftKings": 1.93
 },
-"cierre": 1.9,
-"cierreP": 0.496,
-"cierreVisto": "2026-12-31T10:35Z"
+"cierre": 1.93,
+"cierreP": 0.488,
+"cierreVisto": "2026-12-31T11:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6406,7 +6407,7 @@
 },
 "cierre": 2.01,
 "cierreP": 0.465,
-"cierreVisto": "2026-12-31T10:35Z"
+"cierreVisto": "2026-12-31T11:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6436,11 +6437,11 @@
 "pata": 4,
 "juntas": 60.21,
 "precios": {
-"DraftKings": 2.03
+"DraftKings": 1.98
 },
-"cierre": 2.03,
-"cierreP": 0.462,
-"cierreVisto": "2026-12-31T10:35Z"
+"cierre": 1.98,
+"cierreP": 0.472,
+"cierreVisto": "2026-12-31T11:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6470,11 +6471,11 @@
 "pata": 5,
 "juntas": 60.21,
 "precios": {
-"DraftKings": 1.95
+"DraftKings": 1.86
 },
-"cierre": 1.95,
-"cierreP": 0.48,
-"cierreVisto": "2026-12-31T10:35Z"
+"cierre": 1.86,
+"cierreP": 0.501,
+"cierreVisto": "2026-12-31T11:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6508,7 +6509,7 @@
 },
 "cierre": 2.01,
 "cierreP": 0.47,
-"cierreVisto": "2026-12-31T10:35Z"
+"cierreVisto": "2026-12-31T11:35Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6545,10 +6546,10 @@
 "r": "El riesgo: que sus compañeros en duda no jueguen y le toque más juego."
 },
 "precios": {
-"DraftKings": 1.9
+"DraftKings": 1.93
 },
-"cierre": 1.9,
-"cierreP": 0.496,
-"cierreVisto": "2026-12-31T10:35Z"
+"cierre": 1.93,
+"cierreP": 0.488,
+"cierreVisto": "2026-12-31T11:35Z"
 }
 ]
