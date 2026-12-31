@@ -5759,11 +5759,11 @@
 "minE": 23.2,
 "mu": 1.6,
 "precios": {
-"DraftKings": 1.3
+"DraftKings": 1.31
 },
-"cierre": 1.3,
-"cierreP": 0.725,
-"cierreVisto": "2026-12-31T08:35Z"
+"cierre": 1.31,
+"cierreP": 0.724,
+"cierreVisto": "2026-12-31T08:55Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5791,11 +5791,11 @@
 "minE": 26.9,
 "mu": 10.6,
 "precios": {
-"DraftKings": 1.38
+"DraftKings": 1.39
 },
-"cierre": 1.38,
+"cierre": 1.39,
 "cierreP": 0.714,
-"cierreVisto": "2026-12-31T08:35Z"
+"cierreVisto": "2026-12-31T08:55Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5826,11 +5826,11 @@
 "abre": 1.85,
 "abreP": 0.505,
 "precios": {
-"DraftKings": 1.81
+"DraftKings": 1.86
 },
-"cierre": 1.81,
-"cierreP": 0.516,
-"cierreVisto": "2026-12-31T08:35Z"
+"cierre": 1.86,
+"cierreP": 0.501,
+"cierreVisto": "2026-12-31T08:55Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5865,7 +5865,7 @@
 },
 "cierre": 2.03,
 "cierreP": 0.46,
-"cierreVisto": "2026-12-31T08:35Z"
+"cierreVisto": "2026-12-31T08:55Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5896,11 +5896,11 @@
 "abre": 1.85,
 "abreP": 0.508,
 "precios": {
-"DraftKings": 1.8
+"DraftKings": 1.82
 },
-"cierre": 1.8,
-"cierreP": 0.524,
-"cierreVisto": "2026-12-31T08:35Z"
+"cierre": 1.82,
+"cierreP": 0.516,
+"cierreVisto": "2026-12-31T08:55Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5935,7 +5935,7 @@
 },
 "cierre": 1.84,
 "cierreP": 0.508,
-"cierreVisto": "2026-12-31T08:35Z"
+"cierreVisto": "2026-12-31T08:55Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5967,7 +5967,7 @@
 "abreP": 0.503,
 "cierre": 1.84,
 "cierreP": 0.511,
-"cierreVisto": "2026-12-31T08:35Z",
+"cierreVisto": "2026-12-31T08:55Z",
 "precios": {
 "DraftKings": 1.84
 }
@@ -5998,11 +5998,11 @@
 "minE": 24.0,
 "mu": 11.7,
 "precios": {
-"DraftKings": 1.32
+"DraftKings": 1.33
 },
-"cierre": 1.32,
+"cierre": 1.33,
 "cierreP": 0.737,
-"cierreVisto": "2026-12-31T08:24Z"
+"cierreVisto": "2026-12-31T08:55Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6034,7 +6034,7 @@
 },
 "cierre": 1.3,
 "cierreP": 0.728,
-"cierreVisto": "2026-12-31T08:35Z"
+"cierreVisto": "2026-12-31T08:55Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6062,11 +6062,11 @@
 "minE": 31.5,
 "mu": 1.2,
 "precios": {
-"DraftKings": 1.4
+"DraftKings": 1.38
 },
-"cierre": 1.4,
-"cierreP": 0.686,
-"cierreVisto": "2026-12-31T08:24Z"
+"cierre": 1.38,
+"cierreP": 0.696,
+"cierreVisto": "2026-12-31T08:55Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6094,11 +6094,11 @@
 "minE": 24.3,
 "mu": 13.0,
 "precios": {
-"DraftKings": 1.34
+"DraftKings": 1.35
 },
-"cierre": 1.34,
-"cierreP": 0.732,
-"cierreVisto": "2026-12-31T08:35Z"
+"cierre": 1.35,
+"cierreP": 0.727,
+"cierreVisto": "2026-12-31T08:55Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6131,5 +6131,31 @@
 "cierre": 1.33,
 "cierreP": 0.742,
 "cierreVisto": "2026-12-31T08:24Z"
+},
+{
+"fecha": "2026-12-31",
+"clase": "estrella",
+"sello": "2026-12-31T08:55Z",
+"partido": "401910231",
+"juego": "BKN @ SAC",
+"inicio": "2026-12-31T23:00Z",
+"txt": "Domantas Sabonis: 3 o más asistencias",
+"quien": "3155942",
+"tipo": "ast",
+"lado": "llega",
+"linea": 3.0,
+"cuota": 1.33,
+"casaDe": "DraftKings",
+"p": 0.701,
+"modelo": 0.674,
+"casa": 0.706,
+"ventaja": -0.067,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 16.8,
+"minE": 27.2,
+"mu": 3.7
 }
 ]
