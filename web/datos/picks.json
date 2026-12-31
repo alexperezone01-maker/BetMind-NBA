@@ -5191,8 +5191,8 @@
 "DraftKings": 1.38
 },
 "cierre": 1.38,
-"cierreP": 0.711,
-"cierreVisto": "2026-12-31T01:35Z"
+"cierreP": 0.71,
+"cierreVisto": "2026-12-31T01:55Z"
 },
 {
 "fecha": "2026-12-30",
@@ -5224,7 +5224,7 @@
 },
 "cierre": 1.28,
 "cierreP": 0.775,
-"cierreVisto": "2026-12-31T01:35Z"
+"cierreVisto": "2026-12-31T01:55Z"
 },
 {
 "fecha": "2026-12-30",
@@ -5329,11 +5329,11 @@
 },
 "precios": {
 "DraftKings": 1.446,
-"Caliente": 1.448
+"Caliente": 1.469
 },
-"cierre": 1.448,
-"cierreP": 0.67,
-"cierreVisto": "2026-12-31T01:35Z"
+"cierre": 1.469,
+"cierreP": 0.675,
+"cierreVisto": "2026-12-31T01:55Z"
 },
 {
 "fecha": "2026-12-30",
@@ -5364,8 +5364,8 @@
 "DraftKings": 1.32
 },
 "cierre": 1.32,
-"cierreP": 0.731,
-"cierreVisto": "2026-12-31T01:35Z"
+"cierreP": 0.732,
+"cierreVisto": "2026-12-31T01:55Z"
 },
 {
 "fecha": "2026-12-30",
@@ -5399,7 +5399,7 @@
 },
 "cierre": 1.28,
 "cierreP": 0.775,
-"cierreVisto": "2026-12-31T01:35Z"
+"cierreVisto": "2026-12-31T01:55Z"
 },
 {
 "fecha": "2026-12-30",
@@ -5433,7 +5433,7 @@
 },
 "cierre": 1.53,
 "cierreP": 0.612,
-"cierreVisto": "2026-12-31T01:35Z"
+"cierreVisto": "2026-12-31T01:55Z"
 },
 {
 "fecha": "2026-12-30",
@@ -5564,11 +5564,11 @@
 "mu": 27.4,
 "pata": 4,
 "juntas": 60.17,
-"cierre": 1.85,
-"cierreP": 0.508,
-"cierreVisto": "2026-12-31T01:35Z",
+"cierre": 1.89,
+"cierreP": 0.497,
+"cierreVisto": "2026-12-31T01:55Z",
 "precios": {
-"DraftKings": 1.85
+"DraftKings": 1.89
 }
 },
 {
@@ -5598,12 +5598,12 @@
 "mu": 4.0,
 "pata": 5,
 "juntas": 60.17,
-"cierre": 2.334,
-"cierreP": 0.4,
-"cierreVisto": "2026-12-31T01:35Z",
+"cierre": 2.38,
+"cierreP": 0.393,
+"cierreVisto": "2026-12-31T01:55Z",
 "est": true,
 "lineaHoy": 2.5,
-"cuotaHoy": 1.56
+"cuotaHoy": 1.58
 },
 {
 "fecha": "2026-12-30",
@@ -5632,12 +5632,12 @@
 "mu": 18.9,
 "pata": 6,
 "juntas": 60.17,
-"cierre": 2.182,
-"cierreP": 0.428,
-"cierreVisto": "2026-12-31T01:35Z",
+"cierre": 2.27,
+"cierreP": 0.411,
+"cierreVisto": "2026-12-31T01:55Z",
 "est": true,
-"lineaHoy": 22.5,
-"cuotaHoy": 1.87
+"lineaHoy": 23.5,
+"cuotaHoy": 1.81
 },
 {
 "fecha": "2026-12-30",
