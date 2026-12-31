@@ -5364,8 +5364,8 @@
 "DraftKings": 1.31
 },
 "cierre": 1.31,
-"cierreP": 0.723,
-"cierreVisto": "2026-12-31T02:15Z"
+"cierreP": 0.731,
+"cierreVisto": "2026-12-31T02:35Z"
 },
 {
 "fecha": "2026-12-30",
@@ -5433,7 +5433,7 @@
 },
 "cierre": 1.53,
 "cierreP": 0.612,
-"cierreVisto": "2026-12-31T02:15Z"
+"cierreVisto": "2026-12-31T02:35Z"
 },
 {
 "fecha": "2026-12-30",
@@ -5632,12 +5632,12 @@
 "mu": 18.9,
 "pata": 6,
 "juntas": 60.17,
-"cierre": 2.27,
-"cierreP": 0.411,
-"cierreVisto": "2026-12-31T02:15Z",
+"cierre": 2.345,
+"cierreP": 0.397,
+"cierreVisto": "2026-12-31T02:35Z",
 "est": true,
 "lineaHoy": 23.5,
-"cuotaHoy": 1.81
+"cuotaHoy": 1.86
 },
 {
 "fecha": "2026-12-30",
