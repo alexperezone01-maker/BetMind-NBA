@@ -5794,11 +5794,11 @@
 "minE": 26.9,
 "mu": 10.6,
 "precios": {
-"DraftKings": 1.41
+"DraftKings": 1.46
 },
-"cierre": 1.41,
-"cierreP": 0.67,
-"cierreVisto": "2026-12-31T19:35Z"
+"cierre": 1.46,
+"cierreP": 0.649,
+"cierreVisto": "2026-12-31T19:55Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5900,7 +5900,7 @@
 "abreP": 0.508,
 "cierre": 1.924,
 "cierreP": 0.49,
-"cierreVisto": "2026-12-31T19:35Z",
+"cierreVisto": "2026-12-31T19:55Z",
 "est": true,
 "lineaHoy": 23.5,
 "cuotaHoy": 1.81
@@ -6001,11 +6001,11 @@
 "minE": 24.0,
 "mu": 11.7,
 "precios": {
-"DraftKings": 1.33
+"DraftKings": 1.39
 },
-"cierre": 1.33,
-"cierreP": 0.731,
-"cierreVisto": "2026-12-31T19:35Z"
+"cierre": 1.39,
+"cierreP": 0.71,
+"cierreVisto": "2026-12-31T19:55Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6037,7 +6037,7 @@
 },
 "cierre": 1.3,
 "cierreP": 0.736,
-"cierreVisto": "2026-12-31T19:35Z"
+"cierreVisto": "2026-12-31T19:55Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6065,11 +6065,11 @@
 "minE": 31.5,
 "mu": 1.2,
 "precios": {
-"DraftKings": 1.4
+"DraftKings": 1.39
 },
-"cierre": 1.4,
+"cierre": 1.39,
 "cierreP": 0.69,
-"cierreVisto": "2026-12-31T19:35Z"
+"cierreVisto": "2026-12-31T19:55Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6101,7 +6101,7 @@
 },
 "cierre": 1.39,
 "cierreP": 0.706,
-"cierreVisto": "2026-12-31T19:35Z"
+"cierreVisto": "2026-12-31T19:55Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6133,7 +6133,7 @@
 },
 "cierre": 1.34,
 "cierreP": 0.738,
-"cierreVisto": "2026-12-31T19:35Z"
+"cierreVisto": "2026-12-31T19:55Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6165,7 +6165,7 @@
 },
 "cierre": 1.35,
 "cierreP": 0.7,
-"cierreVisto": "2026-12-31T19:35Z"
+"cierreVisto": "2026-12-31T19:55Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6193,11 +6193,11 @@
 "minE": 30.6,
 "mu": 11.9,
 "precios": {
-"DraftKings": 1.33
+"DraftKings": 1.32
 },
-"cierre": 1.33,
+"cierre": 1.32,
 "cierreP": 0.721,
-"cierreVisto": "2026-12-31T19:35Z"
+"cierreVisto": "2026-12-31T19:55Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6230,16 +6230,17 @@
 "Se esperan 27 minutos; suben por las bajas de su equipo.",
 "No juegan Rollins, Jaquez Jr. y Kuzma. Sin Rollins promedia 7.7 puntos + asistencias en 3 partidos; con él, 8.3.",
 "Del rival no juega Johnson.",
-"La casa espera una diferencia de 10.5 puntos."
+"La casa espera una diferencia de 11.5 puntos.",
+"El mercado le daba 70% cuando se anotó y ahora 67%."
 ],
 "r": "El riesgo: su racha reciente no acompaña."
 },
 "precios": {
-"DraftKings": 1.42
+"DraftKings": 1.45
 },
-"cierre": 1.42,
-"cierreP": 0.695,
-"cierreVisto": "2026-12-31T19:35Z"
+"cierre": 1.45,
+"cierreP": 0.67,
+"cierreVisto": "2026-12-31T19:55Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6273,7 +6274,7 @@
 },
 "cierre": 1.48,
 "cierreP": 0.634,
-"cierreVisto": "2026-12-31T19:35Z"
+"cierreVisto": "2026-12-31T19:55Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6307,7 +6308,7 @@
 },
 "cierre": 1.34,
 "cierreP": 0.738,
-"cierreVisto": "2026-12-31T19:35Z"
+"cierreVisto": "2026-12-31T19:55Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6370,11 +6371,11 @@
 "mu": 16.9,
 "pata": 2,
 "juntas": 60.21,
-"cierre": 1.84,
-"cierreP": 0.511,
-"cierreVisto": "2026-12-31T19:35Z",
+"cierre": 1.87,
+"cierreP": 0.503,
+"cierreVisto": "2026-12-31T19:55Z",
 "precios": {
-"DraftKings": 1.84
+"DraftKings": 1.87
 }
 },
 {
@@ -6409,7 +6410,7 @@
 },
 "cierre": 1.98,
 "cierreP": 0.472,
-"cierreVisto": "2026-12-31T19:35Z"
+"cierreVisto": "2026-12-31T19:55Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6443,7 +6444,7 @@
 },
 "cierre": 1.91,
 "cierreP": 0.488,
-"cierreVisto": "2026-12-31T19:35Z"
+"cierreVisto": "2026-12-31T19:55Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6477,7 +6478,7 @@
 },
 "cierre": 1.86,
 "cierreP": 0.501,
-"cierreVisto": "2026-12-31T19:35Z"
+"cierreVisto": "2026-12-31T19:55Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6511,7 +6512,7 @@
 },
 "cierre": 2.0,
 "cierreP": 0.471,
-"cierreVisto": "2026-12-31T19:35Z"
+"cierreVisto": "2026-12-31T19:55Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6543,17 +6544,15 @@
 "Se quedó abajo de 18.5 en 6 de sus últimos 10; promedia 16.8 puntos en ese tramo.",
 "Se esperan 30 minutos como titular.",
 "No juega Miller. Sin Miller promedia 20.0 puntos en 4 partidos; con él, 14.8.",
-"En duda en su equipo: Garland.",
-"La casa espera una diferencia de 11.5 puntos.",
-"El mercado le daba 48% cuando se anotó y ahora 51%."
+"La casa espera una diferencia de 10.5 puntos."
 ],
-"r": "El riesgo: que sus compañeros en duda no jueguen y le toque más juego."
+"r": "El riesgo: que el partido salga cerrado y juegue más minutos de lo esperado."
 },
-"cierre": 1.84,
-"cierreP": 0.511,
-"cierreVisto": "2026-12-31T19:35Z",
+"cierre": 1.87,
+"cierreP": 0.503,
+"cierreVisto": "2026-12-31T19:55Z",
 "precios": {
-"DraftKings": 1.84
+"DraftKings": 1.87
 }
 }
 ]
