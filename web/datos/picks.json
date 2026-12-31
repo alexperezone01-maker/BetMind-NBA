@@ -5361,11 +5361,11 @@
 "minE": 27.3,
 "mu": 11.4,
 "precios": {
-"DraftKings": 1.32
+"DraftKings": 1.31
 },
-"cierre": 1.32,
-"cierreP": 0.732,
-"cierreVisto": "2026-12-31T01:55Z"
+"cierre": 1.31,
+"cierreP": 0.723,
+"cierreVisto": "2026-12-31T02:15Z"
 },
 {
 "fecha": "2026-12-30",
@@ -5433,7 +5433,7 @@
 },
 "cierre": 1.53,
 "cierreP": 0.612,
-"cierreVisto": "2026-12-31T01:55Z"
+"cierreVisto": "2026-12-31T02:15Z"
 },
 {
 "fecha": "2026-12-30",
@@ -5634,7 +5634,7 @@
 "juntas": 60.17,
 "cierre": 2.27,
 "cierreP": 0.411,
-"cierreVisto": "2026-12-31T01:55Z",
+"cierreVisto": "2026-12-31T02:15Z",
 "est": true,
 "lineaHoy": 23.5,
 "cuotaHoy": 1.81
