@@ -5762,8 +5762,8 @@
 "DraftKings": 1.31
 },
 "cierre": 1.31,
-"cierreP": 0.725,
-"cierreVisto": "2026-12-31T06:55Z"
+"cierreP": 0.727,
+"cierreVisto": "2026-12-31T07:15Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5795,7 +5795,7 @@
 },
 "cierre": 1.37,
 "cierreP": 0.714,
-"cierreVisto": "2026-12-31T06:55Z"
+"cierreVisto": "2026-12-31T07:15Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5826,11 +5826,11 @@
 "abre": 1.85,
 "abreP": 0.505,
 "precios": {
-"DraftKings": 1.84
+"DraftKings": 1.81
 },
-"cierre": 1.84,
-"cierreP": 0.507,
-"cierreVisto": "2026-12-31T06:55Z"
+"cierre": 1.81,
+"cierreP": 0.516,
+"cierreVisto": "2026-12-31T07:15Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5861,11 +5861,11 @@
 "abre": 2.07,
 "abreP": 0.452,
 "precios": {
-"DraftKings": 2.06
+"DraftKings": 2.03
 },
-"cierre": 2.06,
-"cierreP": 0.454,
-"cierreVisto": "2026-12-31T06:55Z"
+"cierre": 2.03,
+"cierreP": 0.46,
+"cierreVisto": "2026-12-31T07:15Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5900,7 +5900,7 @@
 },
 "cierre": 1.82,
 "cierreP": 0.517,
-"cierreVisto": "2026-12-31T06:55Z"
+"cierreVisto": "2026-12-31T07:15Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5931,11 +5931,11 @@
 "abre": 1.85,
 "abreP": 0.504,
 "precios": {
-"DraftKings": 1.92
+"DraftKings": 1.88
 },
-"cierre": 1.92,
-"cierreP": 0.485,
-"cierreVisto": "2026-12-31T06:55Z"
+"cierre": 1.88,
+"cierreP": 0.497,
+"cierreVisto": "2026-12-31T07:15Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5965,11 +5965,63 @@
 "dif": 0.115,
 "abre": 1.87,
 "abreP": 0.503,
-"precios": {
-"DraftKings": 1.83
+"cierre": 1.841,
+"cierreP": 0.511,
+"cierreVisto": "2026-12-31T07:15Z",
+"est": true,
+"lineaHoy": 20.5,
+"cuotaHoy": 1.97
 },
-"cierre": 1.83,
-"cierreP": 0.513,
-"cierreVisto": "2026-12-31T06:55Z"
+{
+"fecha": "2026-12-31",
+"clase": "estrella",
+"sello": "2026-12-31T07:15Z",
+"partido": "401910228",
+"juego": "LAC @ CLE",
+"inicio": "2026-12-31T20:00Z",
+"txt": "Brook Lopez: 8 o más puntos",
+"quien": "3448",
+"tipo": "pts",
+"lado": "llega",
+"linea": 8.0,
+"cuota": 1.32,
+"casaDe": "DraftKings",
+"p": 0.732,
+"modelo": 0.703,
+"casa": 0.737,
+"ventaja": -0.033,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 5.6,
+"minE": 24.0,
+"mu": 11.7
+},
+{
+"fecha": "2026-12-31",
+"clase": "estrella",
+"sello": "2026-12-31T07:15Z",
+"partido": "401910230",
+"juego": "DEN @ MIN",
+"inicio": "2026-12-31T21:00Z",
+"txt": "Christian Braun: 1 o más triples",
+"quien": "4431767",
+"tipo": "tpm",
+"lado": "llega",
+"linea": 1.0,
+"cuota": 1.31,
+"casaDe": "DraftKings",
+"p": 0.73,
+"modelo": 0.712,
+"casa": 0.733,
+"ventaja": -0.043,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 11.2,
+"minE": 29.7,
+"mu": 1.4
 }
 ]
