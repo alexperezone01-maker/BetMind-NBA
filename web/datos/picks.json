@@ -5762,8 +5762,8 @@
 "DraftKings": 1.31
 },
 "cierre": 1.31,
-"cierreP": 0.727,
-"cierreVisto": "2026-12-31T07:35Z"
+"cierreP": 0.724,
+"cierreVisto": "2026-12-31T07:55Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5795,7 +5795,7 @@
 },
 "cierre": 1.37,
 "cierreP": 0.714,
-"cierreVisto": "2026-12-31T07:35Z"
+"cierreVisto": "2026-12-31T07:55Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5830,7 +5830,7 @@
 },
 "cierre": 1.81,
 "cierreP": 0.516,
-"cierreVisto": "2026-12-31T07:35Z"
+"cierreVisto": "2026-12-31T07:55Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5865,7 +5865,7 @@
 },
 "cierre": 2.03,
 "cierreP": 0.46,
-"cierreVisto": "2026-12-31T07:35Z"
+"cierreVisto": "2026-12-31T07:55Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5900,7 +5900,7 @@
 },
 "cierre": 1.82,
 "cierreP": 0.517,
-"cierreVisto": "2026-12-31T07:35Z"
+"cierreVisto": "2026-12-31T07:55Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5931,11 +5931,11 @@
 "abre": 1.85,
 "abreP": 0.504,
 "precios": {
-"DraftKings": 1.88
+"DraftKings": 1.86
 },
-"cierre": 1.88,
-"cierreP": 0.497,
-"cierreVisto": "2026-12-31T07:35Z"
+"cierre": 1.86,
+"cierreP": 0.501,
+"cierreVisto": "2026-12-31T07:55Z"
 },
 {
 "fecha": "2026-12-31",
@@ -5965,12 +5965,12 @@
 "dif": 0.115,
 "abre": 1.87,
 "abreP": 0.503,
-"cierre": 1.841,
-"cierreP": 0.511,
-"cierreVisto": "2026-12-31T07:35Z",
+"cierre": 1.823,
+"cierreP": 0.517,
+"cierreVisto": "2026-12-31T07:55Z",
 "est": true,
 "lineaHoy": 20.5,
-"cuotaHoy": 1.97
+"cuotaHoy": 1.95
 },
 {
 "fecha": "2026-12-31",
@@ -6002,7 +6002,7 @@
 },
 "cierre": 1.32,
 "cierreP": 0.737,
-"cierreVisto": "2026-12-31T07:35Z"
+"cierreVisto": "2026-12-31T07:55Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6034,7 +6034,7 @@
 },
 "cierre": 1.31,
 "cierreP": 0.733,
-"cierreVisto": "2026-12-31T07:35Z"
+"cierreVisto": "2026-12-31T07:55Z"
 },
 {
 "fecha": "2026-12-31",
@@ -6060,6 +6060,38 @@
 "forma": 3,
 "k": 11.2,
 "minE": 31.5,
-"mu": 1.2
+"mu": 1.2,
+"precios": {
+"DraftKings": 1.4
+},
+"cierre": 1.4,
+"cierreP": 0.686,
+"cierreVisto": "2026-12-31T07:55Z"
+},
+{
+"fecha": "2026-12-31",
+"clase": "estrella",
+"sello": "2026-12-31T07:55Z",
+"partido": "401910233",
+"juego": "MIA @ OKC",
+"inicio": "2027-01-01T01:00Z",
+"txt": "Klay Thompson: 10 o más puntos",
+"quien": "6475",
+"tipo": "pts",
+"lado": "llega",
+"linea": 10.0,
+"cuota": 1.35,
+"casaDe": "DraftKings",
+"p": 0.713,
+"modelo": 0.635,
+"casa": 0.727,
+"ventaja": -0.037,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 5.6,
+"minE": 24.3,
+"mu": 13.0
 }
 ]
