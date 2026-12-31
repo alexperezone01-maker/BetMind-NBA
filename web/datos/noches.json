@@ -234,5 +234,26 @@
 "Noche normal: no hay nada que cambiar."
 ],
 "hecho": "2026-12-30T06:11Z"
+},
+{
+"fecha": "2026-12-30",
+"dia": "mié 30 de dic",
+"t": "Lectura de la noche · mala, pero normal",
+"ver": "normal-mala",
+"dinero": -174.1,
+"cada": null,
+"cortos": [],
+"grupo": null,
+"txt": [
+"Con dinero entraron 1 de 4: la del día sí; la Élite, Géminis y Lucky no. Dinero simulado: −$174.",
+"Estrellas 4 de 5 (se esperaban 3.6); Apertura 2 de 5 (se esperaban 2.6): dentro de lo normal.",
+"Los que fallaron tuvieron sus minutos: fue cosa del juego, no de los minutos.",
+"Mala noche, pero de las normales: no se cambia ninguna regla."
+],
+"corto": [
+"Con dinero entraron 1 de 4: la del día sí; la Élite, Géminis y Lucky no. Dinero simulado: −$174.",
+"Mala noche, pero de las normales: no se cambia ninguna regla."
+],
+"hecho": "2026-12-31T05:30Z"
 }
 ]
