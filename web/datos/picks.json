@@ -4980,8 +4980,8 @@
 "casa": 0.717,
 "ventaja": -0.068,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "nula",
+"revisada": true,
 "forma": 3,
 "k": 11.2,
 "minE": 30.4,
@@ -4991,7 +4991,8 @@
 },
 "cierre": 1.38,
 "cierreP": 0.682,
-"cierreVisto": "2026-12-30T21:55Z"
+"cierreVisto": "2026-12-30T21:55Z",
+"real": null
 },
 {
 "fecha": "2026-12-30",
@@ -5012,8 +5013,8 @@
 "casa": 0.503,
 "ventaja": -0.03,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "gano",
+"revisada": true,
 "forma": 3,
 "k": 4,
 "minE": 29.5,
@@ -5026,7 +5027,9 @@
 "cierreVisto": "2026-12-30T23:55Z",
 "est": true,
 "lineaHoy": 11.5,
-"cuotaHoy": 1.91
+"cuotaHoy": 1.91,
+"real": 10,
+"minReal": 23
 },
 {
 "fecha": "2026-12-30",
@@ -5245,8 +5248,8 @@
 "casa": 0.508,
 "ventaja": -0.034,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "perdio",
+"revisada": true,
 "forma": 3,
 "k": 10,
 "minE": 31.3,
@@ -5259,7 +5262,10 @@
 },
 "cierre": 1.61,
 "cierreP": 0.581,
-"cierreVisto": "2026-12-30T23:55Z"
+"cierreVisto": "2026-12-30T23:55Z",
+"real": 4,
+"minReal": 33,
+"rev": "juego"
 },
 {
 "fecha": "2026-12-30",
@@ -5361,11 +5367,11 @@
 "minE": 27.3,
 "mu": 11.4,
 "precios": {
-"DraftKings": 1.31
+"DraftKings": 1.28
 },
-"cierre": 1.31,
-"cierreP": 0.731,
-"cierreVisto": "2026-12-31T02:35Z"
+"cierre": 1.28,
+"cierreP": 0.745,
+"cierreVisto": "2026-12-31T02:37Z"
 },
 {
 "fecha": "2026-12-30",
@@ -5429,11 +5435,11 @@
 "pata": 2,
 "juntas": 2.03,
 "precios": {
-"DraftKings": 1.53
+"DraftKings": 1.64
 },
-"cierre": 1.53,
-"cierreP": 0.612,
-"cierreVisto": "2026-12-31T02:35Z"
+"cierre": 1.64,
+"cierreP": 0.571,
+"cierreVisto": "2026-12-31T02:37Z"
 },
 {
 "fecha": "2026-12-30",
@@ -5454,8 +5460,8 @@
 "casa": 0.475,
 "ventaja": -0.027,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "gano",
+"revisada": true,
 "forma": 3,
 "k": 5,
 "minE": 29.5,
@@ -5467,7 +5473,9 @@
 "cierreVisto": "2026-12-30T23:55Z",
 "est": true,
 "lineaHoy": 19.5,
-"cuotaHoy": 1.89
+"cuotaHoy": 1.89,
+"real": 16,
+"minReal": 23
 },
 {
 "fecha": "2026-12-30",
@@ -5632,12 +5640,12 @@
 "mu": 18.9,
 "pata": 6,
 "juntas": 60.17,
-"cierre": 2.345,
-"cierreP": 0.397,
-"cierreVisto": "2026-12-31T02:35Z",
+"cierre": 2.241,
+"cierreP": 0.416,
+"cierreVisto": "2026-12-31T02:37Z",
 "est": true,
 "lineaHoy": 23.5,
-"cuotaHoy": 1.86
+"cuotaHoy": 1.79
 },
 {
 "fecha": "2026-12-30",
