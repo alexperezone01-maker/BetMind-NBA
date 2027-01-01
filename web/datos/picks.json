@@ -6644,7 +6644,7 @@
 },
 "cierre": 1.85,
 "cierreP": 0.505,
-"cierreVisto": "2027-01-01T21:35Z"
+"cierreVisto": "2027-01-01T21:55Z"
 },
 {
 "fecha": "2027-01-01",
@@ -6679,7 +6679,7 @@
 },
 "cierre": 1.92,
 "cierreP": 0.485,
-"cierreVisto": "2027-01-01T21:35Z"
+"cierreVisto": "2027-01-01T21:55Z"
 },
 {
 "fecha": "2027-01-01",
@@ -6714,7 +6714,7 @@
 },
 "cierre": 2.0,
 "cierreP": 0.467,
-"cierreVisto": "2027-01-01T21:35Z"
+"cierreVisto": "2027-01-01T21:55Z"
 },
 {
 "fecha": "2027-01-01",
@@ -6746,7 +6746,7 @@
 },
 "cierre": 1.32,
 "cierreP": 0.716,
-"cierreVisto": "2027-01-01T21:35Z"
+"cierreVisto": "2027-01-01T21:55Z"
 },
 {
 "fecha": "2027-01-01",
@@ -6778,7 +6778,7 @@
 "abreP": 0.557,
 "cierre": 1.567,
 "cierreP": 0.596,
-"cierreVisto": "2027-01-01T21:35Z",
+"cierreVisto": "2027-01-01T21:55Z",
 "est": true,
 "lineaHoy": 5.5,
 "cuotaHoy": 1.99
@@ -6808,12 +6808,12 @@
 "minE": null,
 "mu": null,
 "precios": {
-"DraftKings": 1.336,
+"DraftKings": 1.324,
 "Caliente": 1.319
 },
 "cierre": 1.319,
 "cierreP": 0.731,
-"cierreVisto": "2027-01-01T21:35Z"
+"cierreVisto": "2027-01-01T21:55Z"
 },
 {
 "fecha": "2027-01-01",
@@ -6845,7 +6845,7 @@
 "abreP": 0.553,
 "cierre": 1.637,
 "cierreP": 0.572,
-"cierreVisto": "2027-01-01T21:35Z",
+"cierreVisto": "2027-01-01T21:55Z",
 "est": true,
 "lineaHoy": 5.5,
 "cuotaHoy": 2.12
@@ -6876,11 +6876,11 @@
 "minE": 23.2,
 "mu": 7.7,
 "precios": {
-"DraftKings": 1.37
+"DraftKings": 1.35
 },
-"cierre": 1.37,
-"cierreP": 0.734,
-"cierreVisto": "2027-01-01T21:35Z"
+"cierre": 1.35,
+"cierreP": 0.738,
+"cierreVisto": "2027-01-01T21:55Z"
 },
 {
 "fecha": "2027-01-01",
@@ -6908,11 +6908,11 @@
 "minE": 31.1,
 "mu": 1.4,
 "precios": {
-"DraftKings": 1.27
+"DraftKings": 1.28
 },
-"cierre": 1.27,
-"cierreP": 0.728,
-"cierreVisto": "2027-01-01T21:35Z"
+"cierre": 1.28,
+"cierreP": 0.737,
+"cierreVisto": "2027-01-01T21:55Z"
 },
 {
 "fecha": "2027-01-01",
@@ -6944,7 +6944,7 @@
 },
 "cierre": 1.33,
 "cierreP": 0.702,
-"cierreVisto": "2027-01-01T21:35Z"
+"cierreVisto": "2027-01-01T21:55Z"
 },
 {
 "fecha": "2027-01-01",
@@ -6984,7 +6984,7 @@
 },
 "cierre": 1.379,
 "cierreP": 0.694,
-"cierreVisto": "2027-01-01T21:35Z"
+"cierreVisto": "2027-01-01T21:55Z"
 },
 {
 "fecha": "2027-01-01",
@@ -7012,11 +7012,11 @@
 "minE": 23.3,
 "mu": 11.5,
 "precios": {
-"DraftKings": 1.34
+"DraftKings": 1.33
 },
-"cierre": 1.34,
+"cierre": 1.33,
 "cierreP": 0.731,
-"cierreVisto": "2027-01-01T21:35Z"
+"cierreVisto": "2027-01-01T21:55Z"
 },
 {
 "fecha": "2027-01-01",
@@ -7083,8 +7083,8 @@
 "DraftKings": 1.32
 },
 "cierre": 1.32,
-"cierreP": 0.759,
-"cierreVisto": "2027-01-01T21:35Z"
+"cierreP": 0.753,
+"cierreVisto": "2027-01-01T21:55Z"
 },
 {
 "fecha": "2027-01-01",
@@ -7113,12 +7113,12 @@
 "mu": 28.6,
 "pata": 1,
 "juntas": 60.04,
-"cierre": 2.353,
-"cierreP": 0.396,
-"cierreVisto": "2027-01-01T21:35Z",
+"cierre": 2.396,
+"cierreP": 0.391,
+"cierreVisto": "2027-01-01T21:55Z",
 "est": true,
 "lineaHoy": 34.5,
-"cuotaHoy": 1.86
+"cuotaHoy": 1.89
 },
 {
 "fecha": "2027-01-01",
@@ -7152,7 +7152,7 @@
 },
 "cierre": 2.11,
 "cierreP": 0.443,
-"cierreVisto": "2027-01-01T21:35Z"
+"cierreVisto": "2027-01-01T21:55Z"
 },
 {
 "fecha": "2027-01-01",
@@ -7186,7 +7186,7 @@
 },
 "cierre": 2.13,
 "cierreP": 0.439,
-"cierreVisto": "2027-01-01T21:35Z"
+"cierreVisto": "2027-01-01T21:55Z"
 },
 {
 "fecha": "2027-01-01",
@@ -7216,11 +7216,11 @@
 "pata": 4,
 "juntas": 60.04,
 "precios": {
-"DraftKings": 1.78
+"DraftKings": 1.97
 },
-"cierre": 1.78,
-"cierreP": 0.524,
-"cierreVisto": "2027-01-01T21:35Z"
+"cierre": 1.97,
+"cierreP": 0.475,
+"cierreVisto": "2027-01-01T21:55Z"
 },
 {
 "fecha": "2027-01-01",
@@ -7254,7 +7254,7 @@
 },
 "cierre": 1.92,
 "cierreP": 0.485,
-"cierreVisto": "2027-01-01T21:35Z"
+"cierreVisto": "2027-01-01T21:55Z"
 },
 {
 "fecha": "2027-01-01",
@@ -7285,7 +7285,7 @@
 "juntas": 60.04,
 "cierre": 1.94,
 "cierreP": 0.485,
-"cierreVisto": "2027-01-01T21:35Z",
+"cierreVisto": "2027-01-01T21:55Z",
 "precios": {
 "DraftKings": 1.94
 }
@@ -7331,6 +7331,6 @@
 },
 "cierre": 1.92,
 "cierreP": 0.485,
-"cierreVisto": "2027-01-01T21:35Z"
+"cierreVisto": "2027-01-01T21:55Z"
 }
 ]
