@@ -6644,7 +6644,7 @@
 },
 "cierre": 1.84,
 "cierreP": 0.508,
-"cierreVisto": "2027-01-01T06:35Z"
+"cierreVisto": "2027-01-01T06:55Z"
 },
 {
 "fecha": "2027-01-01",
@@ -6679,7 +6679,7 @@
 },
 "cierre": 1.87,
 "cierreP": 0.499,
-"cierreVisto": "2027-01-01T06:35Z"
+"cierreVisto": "2027-01-01T06:55Z"
 },
 {
 "fecha": "2027-01-01",
@@ -6714,7 +6714,7 @@
 },
 "cierre": 2.06,
 "cierreP": 0.454,
-"cierreVisto": "2027-01-01T06:35Z"
+"cierreVisto": "2027-01-01T06:55Z"
 },
 {
 "fecha": "2027-01-01",
@@ -6746,7 +6746,7 @@
 },
 "cierre": 1.3,
 "cierreP": 0.737,
-"cierreVisto": "2027-01-01T06:35Z"
+"cierreVisto": "2027-01-01T06:55Z"
 },
 {
 "fecha": "2027-01-01",
@@ -6781,7 +6781,7 @@
 },
 "cierre": 1.68,
 "cierreP": 0.557,
-"cierreVisto": "2027-01-01T06:35Z"
+"cierreVisto": "2027-01-01T06:55Z"
 },
 {
 "fecha": "2027-01-01",
@@ -6808,12 +6808,12 @@
 "minE": null,
 "mu": null,
 "precios": {
-"DraftKings": 1.325,
+"DraftKings": 1.31,
 "Caliente": 1.319
 },
 "cierre": 1.319,
-"cierreP": 0.736,
-"cierreVisto": "2027-01-01T06:35Z"
+"cierreP": 0.739,
+"cierreVisto": "2027-01-01T06:55Z"
 },
 {
 "fecha": "2027-01-01",
@@ -6845,9 +6845,35 @@
 "abreP": 0.553,
 "cierre": 1.605,
 "cierreP": 0.582,
-"cierreVisto": "2027-01-01T06:35Z",
+"cierreVisto": "2027-01-01T06:55Z",
 "est": true,
 "lineaHoy": 5.5,
 "cuotaHoy": 2.07
+},
+{
+"fecha": "2027-01-01",
+"clase": "estrella",
+"sello": "2027-01-01T06:55Z",
+"partido": "401910235",
+"juego": "SA @ WSH",
+"inicio": "2027-01-01T22:00Z",
+"txt": "Bilal Coulibaly: 6 o más puntos",
+"quien": "5104155",
+"tipo": "pts",
+"lado": "llega",
+"linea": 6.0,
+"cuota": 1.38,
+"casaDe": "DraftKings",
+"p": 0.699,
+"modelo": 0.631,
+"casa": 0.711,
+"ventaja": -0.035,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 5.6,
+"minE": 23.2,
+"mu": 7.7
 }
 ]
