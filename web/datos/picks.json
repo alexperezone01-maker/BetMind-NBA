@@ -6113,8 +6113,8 @@
 "casa": 0.727,
 "ventaja": -0.037,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "perdio",
+"revisada": true,
 "forma": 3,
 "k": 5.6,
 "minE": 24.3,
@@ -6124,7 +6124,10 @@
 },
 "cierre": 1.39,
 "cierreP": 0.704,
-"cierreVisto": "2027-01-01T00:55Z"
+"cierreVisto": "2027-01-01T00:55Z",
+"real": 9,
+"minReal": 26,
+"rev": "juego"
 },
 {
 "fecha": "2026-12-31",
