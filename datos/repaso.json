@@ -771,5 +771,179 @@
 "a": 1
 }
 ]
+},
+"2026-12-31": {
+"t": "2027-01-01T15:35Z",
+"partidos": 9,
+"cambios": [
+{
+"juego": "SA @ CHA",
+"n": "Victor Wembanyama",
+"s": "reb",
+"de": 14,
+"a": 13
+},
+{
+"juego": "SA @ CHA",
+"n": "Victor Wembanyama",
+"s": "rob",
+"de": 0,
+"a": 1
+},
+{
+"juego": "SA @ CHA",
+"n": "Victor Wembanyama",
+"s": "per",
+"de": 3,
+"a": 4
+},
+{
+"juego": "SA @ CHA",
+"n": "Carter Bryant",
+"s": "rob",
+"de": 1,
+"a": 2
+},
+{
+"juego": "SA @ CHA",
+"n": "Ja'Kobi Gillespie",
+"s": "rob",
+"de": 1,
+"a": 0
+},
+{
+"juego": "SA @ CHA",
+"n": "Moussa Diabate",
+"s": "per",
+"de": 0,
+"a": 1
+},
+{
+"juego": "SA @ CHA",
+"n": "Naz Reid",
+"s": "reb",
+"de": 8,
+"a": 7
+},
+{
+"juego": "SA @ CHA",
+"n": "Naz Reid",
+"s": "rob",
+"de": 0,
+"a": 1
+},
+{
+"juego": "LAC @ CLE",
+"n": "Kobe Sanders",
+"s": "ast",
+"de": 2,
+"a": 3
+},
+{
+"juego": "LAC @ CLE",
+"n": "Keaton Wagler",
+"s": "ast",
+"de": 6,
+"a": 5
+},
+{
+"juego": "ORL @ IND",
+"n": "Jamal Cain",
+"s": "ast",
+"de": 1,
+"a": 2
+},
+{
+"juego": "ORL @ IND",
+"n": "Jevon Carter",
+"s": "ast",
+"de": 0,
+"a": 1
+},
+{
+"juego": "ORL @ IND",
+"n": "Alex Morales",
+"s": "ast",
+"de": 0,
+"a": 1
+},
+{
+"juego": "ORL @ IND",
+"n": "Pascal Siakam",
+"s": "tap",
+"de": 1,
+"a": 0
+},
+{
+"juego": "DEN @ MIN",
+"n": "Cody Williams",
+"s": "ast",
+"de": 4,
+"a": 5
+},
+{
+"juego": "BKN @ SAC",
+"n": "Day'Ron Sharpe",
+"s": "ast",
+"de": 4,
+"a": 5
+},
+{
+"juego": "BKN @ SAC",
+"n": "Dylan Cardwell",
+"s": "reb",
+"de": 9,
+"a": 8
+},
+{
+"juego": "BKN @ SAC",
+"n": "Daeqwon Plowden",
+"s": "reb",
+"de": 0,
+"a": 1
+},
+{
+"juego": "LAL @ NO",
+"n": "Jake LaRavia",
+"s": "ast",
+"de": 1,
+"a": 0
+},
+{
+"juego": "LAL @ NO",
+"n": "Austin Reaves",
+"s": "ast",
+"de": 7,
+"a": 8
+},
+{
+"juego": "MIA @ OKC",
+"n": "Alex Caruso",
+"s": "rob",
+"de": 0,
+"a": 1
+},
+{
+"juego": "MIA @ OKC",
+"n": "Jared McCain",
+"s": "rob",
+"de": 1,
+"a": 0
+},
+{
+"juego": "NY @ PHX",
+"n": "Devin Booker",
+"s": "per",
+"de": 1,
+"a": 2
+},
+{
+"juego": "NY @ PHX",
+"n": "Collin Gillespie",
+"s": "per",
+"de": 4,
+"a": 3
+}
+]
 }
 }
