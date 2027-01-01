@@ -6078,8 +6078,8 @@
 "casa": 0.686,
 "ventaja": -0.046,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "perdio",
+"revisada": true,
 "forma": 3,
 "k": 11.2,
 "minE": 31.5,
@@ -6089,7 +6089,10 @@
 },
 "cierre": 1.31,
 "cierreP": 0.724,
-"cierreVisto": "2027-01-01T00:55Z"
+"cierreVisto": "2027-01-01T00:55Z",
+"real": 0,
+"minReal": 39,
+"rev": "juego"
 },
 {
 "fecha": "2026-12-31",
@@ -6504,8 +6507,8 @@
 "casa": 0.48,
 "ventaja": -0.027,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "perdio",
+"revisada": true,
 "forma": 3,
 "k": 10,
 "minE": 34.2,
@@ -6517,7 +6520,10 @@
 "cierreVisto": "2027-01-01T00:55Z",
 "precios": {
 "DraftKings": 1.74
-}
+},
+"real": 19,
+"minReal": 37,
+"rev": "juego"
 },
 {
 "fecha": "2026-12-31",
