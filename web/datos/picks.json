@@ -6644,7 +6644,7 @@
 },
 "cierre": 1.84,
 "cierreP": 0.508,
-"cierreVisto": "2027-01-01T10:35Z"
+"cierreVisto": "2027-01-01T10:55Z"
 },
 {
 "fecha": "2027-01-01",
@@ -6679,7 +6679,7 @@
 },
 "cierre": 1.79,
 "cierreP": 0.521,
-"cierreVisto": "2027-01-01T10:35Z"
+"cierreVisto": "2027-01-01T10:55Z"
 },
 {
 "fecha": "2027-01-01",
@@ -6714,7 +6714,7 @@
 },
 "cierre": 2.06,
 "cierreP": 0.454,
-"cierreVisto": "2027-01-01T10:35Z"
+"cierreVisto": "2027-01-01T10:55Z"
 },
 {
 "fecha": "2027-01-01",
@@ -6746,7 +6746,7 @@
 },
 "cierre": 1.29,
 "cierreP": 0.736,
-"cierreVisto": "2027-01-01T10:35Z"
+"cierreVisto": "2027-01-01T10:55Z"
 },
 {
 "fecha": "2027-01-01",
@@ -6781,7 +6781,7 @@
 },
 "cierre": 1.66,
 "cierreP": 0.563,
-"cierreVisto": "2027-01-01T10:35Z"
+"cierreVisto": "2027-01-01T10:55Z"
 },
 {
 "fecha": "2027-01-01",
@@ -6813,7 +6813,7 @@
 },
 "cierre": 1.29,
 "cierreP": 0.753,
-"cierreVisto": "2027-01-01T10:35Z"
+"cierreVisto": "2027-01-01T10:55Z"
 },
 {
 "fecha": "2027-01-01",
@@ -6843,12 +6843,12 @@
 "dif": 0.196,
 "abre": 1.69,
 "abreP": 0.553,
-"cierre": 1.618,
-"cierreP": 0.577,
-"cierreVisto": "2027-01-01T10:35Z",
+"cierre": 1.545,
+"cierreP": 0.606,
+"cierreVisto": "2027-01-01T10:55Z",
 "est": true,
 "lineaHoy": 5.5,
-"cuotaHoy": 2.09
+"cuotaHoy": 1.97
 },
 {
 "fecha": "2027-01-01",
@@ -6880,7 +6880,7 @@
 },
 "cierre": 1.44,
 "cierreP": 0.688,
-"cierreVisto": "2027-01-01T10:35Z"
+"cierreVisto": "2027-01-01T10:55Z"
 },
 {
 "fecha": "2027-01-01",
@@ -6912,7 +6912,7 @@
 },
 "cierre": 1.28,
 "cierreP": 0.728,
-"cierreVisto": "2027-01-01T10:35Z"
+"cierreVisto": "2027-01-01T10:55Z"
 },
 {
 "fecha": "2027-01-01",
@@ -6944,6 +6944,6 @@
 },
 "cierre": 1.33,
 "cierreP": 0.705,
-"cierreVisto": "2027-01-01T10:35Z"
+"cierreVisto": "2027-01-01T10:55Z"
 }
 ]
