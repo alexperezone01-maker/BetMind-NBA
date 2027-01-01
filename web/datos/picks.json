@@ -6148,8 +6148,8 @@
 "casa": 0.742,
 "ventaja": -0.003,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "gano",
+"revisada": true,
 "forma": 3,
 "k": 5.6,
 "minE": 34.3,
@@ -6159,7 +6159,9 @@
 },
 "cierre": 1.19,
 "cierreP": 0.824,
-"cierreVisto": "2027-01-01T01:55Z"
+"cierreVisto": "2027-01-01T01:55Z",
+"real": 9,
+"minReal": 34
 },
 {
 "fecha": "2026-12-31",
@@ -6331,8 +6333,8 @@
 "casa": 0.737,
 "ventaja": -0.0,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "gano",
+"revisada": true,
 "forma": 3,
 "k": 5.6,
 "minE": 34.3,
@@ -6344,7 +6346,9 @@
 },
 "cierre": 1.19,
 "cierreP": 0.824,
-"cierreVisto": "2027-01-01T01:55Z"
+"cierreVisto": "2027-01-01T01:55Z",
+"real": 9,
+"minReal": 34
 },
 {
 "fecha": "2026-12-31",
@@ -6547,8 +6551,8 @@
 "casa": 0.47,
 "ventaja": -0.021,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "gano",
+"revisada": true,
 "forma": 3,
 "k": 4,
 "minE": 34.3,
@@ -6560,7 +6564,9 @@
 "cierreVisto": "2027-01-01T01:55Z",
 "est": true,
 "lineaHoy": 9.5,
-"cuotaHoy": 1.8
+"cuotaHoy": 1.8,
+"real": 9,
+"minReal": 34
 },
 {
 "fecha": "2026-12-31",
