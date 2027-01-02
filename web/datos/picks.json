@@ -6937,8 +6937,8 @@
 "casa": 0.707,
 "ventaja": -0.089,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "gano",
+"revisada": true,
 "forma": 3,
 "k": 11.2,
 "minE": 32.6,
@@ -6948,7 +6948,9 @@
 },
 "cierre": 1.33,
 "cierreP": 0.705,
-"cierreVisto": "2027-01-02T00:55Z"
+"cierreVisto": "2027-01-02T00:55Z",
+"real": 3,
+"minReal": 35
 },
 {
 "fecha": "2027-01-01",
@@ -7225,8 +7227,8 @@
 "casa": 0.508,
 "ventaja": -0.034,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "gano",
+"revisada": true,
 "forma": 3,
 "k": 10,
 "minE": 29.7,
@@ -7238,7 +7240,9 @@
 },
 "cierre": 1.94,
 "cierreP": 0.481,
-"cierreVisto": "2027-01-02T00:55Z"
+"cierreVisto": "2027-01-02T00:55Z",
+"real": 8,
+"minReal": 34
 },
 {
 "fecha": "2027-01-01",
