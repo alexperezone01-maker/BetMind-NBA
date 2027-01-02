@@ -7410,8 +7410,8 @@
 "DraftKings": 1.31
 },
 "cierre": 1.31,
-"cierreP": 0.719,
-"cierreVisto": "2027-01-02T15:55Z"
+"cierreP": 0.716,
+"cierreVisto": "2027-01-02T16:15Z"
 },
 {
 "fecha": "2027-01-02",
@@ -7443,7 +7443,7 @@
 },
 "cierre": 1.36,
 "cierreP": 0.686,
-"cierreVisto": "2027-01-02T15:55Z"
+"cierreVisto": "2027-01-02T16:15Z"
 },
 {
 "fecha": "2027-01-02",
@@ -7475,7 +7475,7 @@
 },
 "cierre": 1.29,
 "cierreP": 0.726,
-"cierreVisto": "2027-01-02T15:55Z"
+"cierreVisto": "2027-01-02T16:15Z"
 },
 {
 "fecha": "2027-01-02",
@@ -7507,7 +7507,7 @@
 "abreP": 0.491,
 "cierre": 1.991,
 "cierreP": 0.468,
-"cierreVisto": "2027-01-02T15:55Z",
+"cierreVisto": "2027-01-02T16:15Z",
 "est": true,
 "lineaHoy": 32.5,
 "cuotaHoy": 1.89
@@ -7542,7 +7542,7 @@
 "abreP": 0.443,
 "cierre": 2.1,
 "cierreP": 0.444,
-"cierreVisto": "2027-01-02T15:55Z",
+"cierreVisto": "2027-01-02T16:15Z",
 "precios": {
 "DraftKings": 2.1
 }
@@ -7577,7 +7577,7 @@
 "abreP": 0.507,
 "cierre": 1.75,
 "cierreP": 0.532,
-"cierreVisto": "2027-01-02T15:55Z",
+"cierreVisto": "2027-01-02T16:15Z",
 "est": true,
 "lineaHoy": 33.5,
 "cuotaHoy": 1.92
@@ -7615,7 +7615,7 @@
 },
 "cierre": 1.7,
 "cierreP": 0.55,
-"cierreVisto": "2027-01-02T15:55Z"
+"cierreVisto": "2027-01-02T16:15Z"
 },
 {
 "fecha": "2027-01-02",
@@ -7643,11 +7643,11 @@
 "minE": 25.4,
 "mu": 10.0,
 "precios": {
-"DraftKings": 1.33
+"DraftKings": 1.31
 },
-"cierre": 1.33,
-"cierreP": 0.75,
-"cierreVisto": "2027-01-02T15:55Z"
+"cierre": 1.31,
+"cierreP": 0.757,
+"cierreVisto": "2027-01-02T16:15Z"
 },
 {
 "fecha": "2027-01-02",
@@ -7679,7 +7679,7 @@
 "abreP": 0.492,
 "cierre": 1.998,
 "cierreP": 0.467,
-"cierreVisto": "2027-01-02T15:55Z",
+"cierreVisto": "2027-01-02T16:15Z",
 "est": true,
 "lineaHoy": 27.5,
 "cuotaHoy": 1.88
@@ -7714,7 +7714,7 @@
 },
 "cierre": 1.35,
 "cierreP": 0.738,
-"cierreVisto": "2027-01-02T15:55Z"
+"cierreVisto": "2027-01-02T16:15Z"
 },
 {
 "fecha": "2027-01-02",
@@ -7746,7 +7746,7 @@
 },
 "cierre": 1.35,
 "cierreP": 0.723,
-"cierreVisto": "2027-01-02T15:55Z"
+"cierreVisto": "2027-01-02T16:15Z"
 },
 {
 "fecha": "2027-01-02",
@@ -7774,11 +7774,11 @@
 "minE": 32.7,
 "mu": 3.6,
 "precios": {
-"DraftKings": 1.34
+"DraftKings": 1.35
 },
-"cierre": 1.34,
+"cierre": 1.35,
 "cierreP": 0.697,
-"cierreVisto": "2027-01-02T15:55Z"
+"cierreVisto": "2027-01-02T16:15Z"
 },
 {
 "fecha": "2027-01-02",
@@ -7810,7 +7810,7 @@
 },
 "cierre": 1.31,
 "cierreP": 0.727,
-"cierreVisto": "2027-01-02T15:55Z"
+"cierreVisto": "2027-01-02T16:15Z"
 },
 {
 "fecha": "2027-01-02",
@@ -7838,11 +7838,11 @@
 "minE": 25.3,
 "mu": 11.1,
 "precios": {
-"DraftKings": 1.4
+"DraftKings": 1.41
 },
-"cierre": 1.4,
+"cierre": 1.41,
 "cierreP": 0.692,
-"cierreVisto": "2027-01-02T15:55Z"
+"cierreVisto": "2027-01-02T16:15Z"
 },
 {
 "fecha": "2027-01-02",
@@ -7883,7 +7883,7 @@
 },
 "cierre": 1.51,
 "cierreP": 0.633,
-"cierreVisto": "2027-01-02T15:55Z"
+"cierreVisto": "2027-01-02T16:15Z"
 },
 {
 "fecha": "2027-01-02",
@@ -7911,11 +7911,11 @@
 "minE": 36.1,
 "mu": 14.8,
 "precios": {
-"DraftKings": 1.31
+"DraftKings": 1.35
 },
-"cierre": 1.31,
-"cierreP": 0.726,
-"cierreVisto": "2027-01-02T15:55Z"
+"cierre": 1.35,
+"cierreP": 0.706,
+"cierreVisto": "2027-01-02T16:15Z"
 },
 {
 "fecha": "2027-01-02",
@@ -7945,11 +7945,11 @@
 "pata": 1,
 "juntas": 2.04,
 "precios": {
-"DraftKings": 1.59
+"DraftKings": 1.58
 },
-"cierre": 1.59,
+"cierre": 1.58,
 "cierreP": 0.601,
-"cierreVisto": "2027-01-02T15:55Z"
+"cierreVisto": "2027-01-02T16:15Z"
 },
 {
 "fecha": "2027-01-02",
@@ -7979,11 +7979,11 @@
 "pata": 2,
 "juntas": 2.04,
 "precios": {
-"DraftKings": 1.33
+"DraftKings": 1.31
 },
-"cierre": 1.33,
-"cierreP": 0.75,
-"cierreVisto": "2027-01-02T15:55Z"
+"cierre": 1.31,
+"cierreP": 0.757,
+"cierreVisto": "2027-01-02T16:15Z"
 },
 {
 "fecha": "2027-01-02",
@@ -8013,11 +8013,11 @@
 "pata": 1,
 "juntas": 60.11,
 "precios": {
-"DraftKings": 1.89
+"DraftKings": 1.84
 },
-"cierre": 1.89,
-"cierreP": 0.493,
-"cierreVisto": "2027-01-02T15:55Z"
+"cierre": 1.84,
+"cierreP": 0.507,
+"cierreVisto": "2027-01-02T16:15Z"
 },
 {
 "fecha": "2027-01-02",
@@ -8048,7 +8048,7 @@
 "juntas": 60.11,
 "cierre": 2.1,
 "cierreP": 0.444,
-"cierreVisto": "2027-01-02T15:55Z",
+"cierreVisto": "2027-01-02T16:15Z",
 "precios": {
 "DraftKings": 2.1
 }
@@ -8081,11 +8081,11 @@
 "pata": 3,
 "juntas": 60.11,
 "precios": {
-"DraftKings": 1.79
+"DraftKings": 1.81
 },
-"cierre": 1.79,
-"cierreP": 0.523,
-"cierreVisto": "2027-01-02T15:55Z"
+"cierre": 1.81,
+"cierreP": 0.515,
+"cierreVisto": "2027-01-02T16:15Z"
 },
 {
 "fecha": "2027-01-02",
@@ -8119,7 +8119,7 @@
 },
 "cierre": 1.88,
 "cierreP": 0.496,
-"cierreVisto": "2027-01-02T15:55Z"
+"cierreVisto": "2027-01-02T16:15Z"
 },
 {
 "fecha": "2027-01-02",
@@ -8153,7 +8153,7 @@
 },
 "cierre": 2.0,
 "cierreP": 0.471,
-"cierreVisto": "2027-01-02T15:55Z"
+"cierreVisto": "2027-01-02T16:15Z"
 },
 {
 "fecha": "2027-01-02",
@@ -8187,7 +8187,7 @@
 },
 "cierre": 1.97,
 "cierreP": 0.475,
-"cierreVisto": "2027-01-02T15:55Z"
+"cierreVisto": "2027-01-02T16:15Z"
 },
 {
 "fecha": "2027-01-02",
@@ -8220,16 +8220,15 @@
 "Se esperan 28 minutos como titular.",
 "No juegan Irving y Washington. Sin Irving promedia 1.1 triples en 12 partidos; con él, 0.9.",
 "En duda en su equipo: Flagg, Gafford y Martin.",
-"Su equipo jugó ayer.",
-"El mercado le daba 50% cuando se anotó y ahora 52%."
+"Su equipo jugó ayer."
 ],
 "r": "El riesgo: que sus compañeros en duda no jueguen y le toque más juego."
 },
 "precios": {
-"DraftKings": 1.79
+"DraftKings": 1.81
 },
-"cierre": 1.79,
-"cierreP": 0.523,
-"cierreVisto": "2027-01-02T15:55Z"
+"cierre": 1.81,
+"cierreP": 0.515,
+"cierreVisto": "2027-01-02T16:15Z"
 }
 ]
