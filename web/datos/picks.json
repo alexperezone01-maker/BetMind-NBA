@@ -6809,11 +6809,11 @@
 "mu": null,
 "precios": {
 "DraftKings": 1.298,
-"Caliente": 1.31
+"Caliente": 1.29
 },
-"cierre": 1.31,
+"cierre": 1.29,
 "cierreP": 0.748,
-"cierreVisto": "2027-01-02T01:55Z"
+"cierreVisto": "2027-01-02T02:08Z"
 },
 {
 "fecha": "2027-01-01",
@@ -6845,7 +6845,7 @@
 "abreP": 0.553,
 "cierre": 1.55,
 "cierreP": 0.603,
-"cierreVisto": "2027-01-02T01:55Z",
+"cierreVisto": "2027-01-02T02:08Z",
 "est": true,
 "lineaHoy": 5.5,
 "cuotaHoy": 1.98
@@ -7086,7 +7086,7 @@
 },
 "cierre": 1.31,
 "cierreP": 0.758,
-"cierreVisto": "2027-01-02T01:55Z"
+"cierreVisto": "2027-01-02T02:08Z"
 },
 {
 "fecha": "2027-01-01",
@@ -7290,7 +7290,7 @@
 "juntas": 60.04,
 "cierre": 1.94,
 "cierreP": 0.485,
-"cierreVisto": "2027-01-02T01:55Z",
+"cierreVisto": "2027-01-02T02:08Z",
 "precios": {
 "DraftKings": 1.94
 }
