@@ -7007,8 +7007,8 @@
 "casa": 0.704,
 "ventaja": -0.031,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "perdio",
+"revisada": true,
 "forma": 3,
 "k": 5.6,
 "minE": 23.3,
@@ -7018,7 +7018,10 @@
 },
 "cierre": 1.36,
 "cierreP": 0.717,
-"cierreVisto": "2027-01-02T00:35Z"
+"cierreVisto": "2027-01-02T00:35Z",
+"real": 0,
+"minReal": 20,
+"rev": "juego"
 },
 {
 "fecha": "2027-01-01",
@@ -7039,8 +7042,8 @@
 "casa": 0.596,
 "ventaja": -0.041,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "nula",
+"revisada": true,
 "forma": 3,
 "k": 8,
 "minE": 26.8,
@@ -7052,7 +7055,8 @@
 },
 "cierre": 1.56,
 "cierreP": 0.6,
-"cierreVisto": "2027-01-01T17:55Z"
+"cierreVisto": "2027-01-01T17:55Z",
+"real": null
 },
 {
 "fecha": "2027-01-01",
@@ -7144,8 +7148,8 @@
 "casa": 0.441,
 "ventaja": -0.023,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "perdio",
+"revisada": true,
 "forma": 3,
 "k": 10,
 "minE": 30.3,
@@ -7157,7 +7161,10 @@
 },
 "cierre": 2.03,
 "cierreP": 0.462,
-"cierreVisto": "2027-01-02T00:35Z"
+"cierreVisto": "2027-01-02T00:35Z",
+"real": 4,
+"minReal": 32,
+"rev": "juego"
 },
 {
 "fecha": "2027-01-01",
