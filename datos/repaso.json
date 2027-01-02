@@ -945,5 +945,123 @@
 "a": 3
 }
 ]
+},
+"2027-01-01": {
+"t": "2027-01-02T15:15Z",
+"partidos": 6,
+"cambios": [
+{
+"juego": "SA @ WSH",
+"n": "Trae Young",
+"s": "ast",
+"de": 7,
+"a": 8
+},
+{
+"juego": "SA @ WSH",
+"n": "Bilal Coulibaly",
+"s": "ast",
+"de": 2,
+"a": 3
+},
+{
+"juego": "LAC @ TOR",
+"n": "Yanic Konan Niederhauser",
+"s": "reb",
+"de": 8,
+"a": 7
+},
+{
+"juego": "LAC @ TOR",
+"n": "Kobe Sanders",
+"s": "per",
+"de": 3,
+"a": 2
+},
+{
+"juego": "LAC @ TOR",
+"n": "Collin Murray-Boyles",
+"s": "rob",
+"de": 8,
+"a": 9
+},
+{
+"juego": "LAC @ TOR",
+"n": "Ja'Kobe Walter",
+"s": "rob",
+"de": 1,
+"a": 0
+},
+{
+"juego": "LAC @ TOR",
+"n": "Jamal Shead",
+"s": "reb",
+"de": 1,
+"a": 2
+},
+{
+"juego": "LAC @ TOR",
+"n": "Jamal Shead",
+"s": "rob",
+"de": 3,
+"a": 2
+},
+{
+"juego": "LAC @ TOR",
+"n": "Alijah Martin",
+"s": "ast",
+"de": 2,
+"a": 3
+},
+{
+"juego": "LAC @ TOR",
+"n": "Alijah Martin",
+"s": "rob",
+"de": 1,
+"a": 0
+},
+{
+"juego": "DAL @ HOU",
+"n": "Jabari Smith Jr.",
+"s": "tap",
+"de": 1,
+"a": 0
+},
+{
+"juego": "BOS @ UTAH",
+"n": "Neemias Queta",
+"s": "rob",
+"de": 0,
+"a": 1
+},
+{
+"juego": "BOS @ UTAH",
+"n": "Jordan Walsh",
+"s": "rob",
+"de": 1,
+"a": 0
+},
+{
+"juego": "BOS @ UTAH",
+"n": "Svi Mykhailiuk",
+"s": "ast",
+"de": 3,
+"a": 4
+},
+{
+"juego": "BOS @ UTAH",
+"n": "Mo Bamba",
+"s": "reb",
+"de": 10,
+"a": 9
+},
+{
+"juego": "BOS @ UTAH",
+"n": "Isaiah Collier",
+"s": "reb",
+"de": 0,
+"a": 1
+}
+]
 }
 }
