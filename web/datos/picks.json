@@ -7411,7 +7411,7 @@
 },
 "cierre": 1.3,
 "cierreP": 0.724,
-"cierreVisto": "2027-01-02T04:55Z"
+"cierreVisto": "2027-01-02T05:15Z"
 },
 {
 "fecha": "2027-01-02",
@@ -7443,7 +7443,7 @@
 },
 "cierre": 1.3,
 "cierreP": 0.719,
-"cierreVisto": "2027-01-02T04:55Z"
+"cierreVisto": "2027-01-02T05:15Z"
 },
 {
 "fecha": "2027-01-02",
@@ -7475,7 +7475,7 @@
 },
 "cierre": 1.31,
 "cierreP": 0.725,
-"cierreVisto": "2027-01-02T04:55Z"
+"cierreVisto": "2027-01-02T05:15Z"
 },
 {
 "fecha": "2027-01-02",
@@ -7510,7 +7510,7 @@
 },
 "cierre": 1.9,
 "cierreP": 0.491,
-"cierreVisto": "2027-01-02T04:55Z"
+"cierreVisto": "2027-01-02T05:15Z"
 },
 {
 "fecha": "2027-01-02",
@@ -7545,7 +7545,7 @@
 },
 "cierre": 2.11,
 "cierreP": 0.443,
-"cierreVisto": "2027-01-02T04:55Z"
+"cierreVisto": "2027-01-02T05:15Z"
 },
 {
 "fecha": "2027-01-02",
@@ -7580,7 +7580,7 @@
 },
 "cierre": 1.84,
 "cierreP": 0.507,
-"cierreVisto": "2027-01-02T04:55Z"
+"cierreVisto": "2027-01-02T05:15Z"
 },
 {
 "fecha": "2027-01-02",
@@ -7615,6 +7615,61 @@
 },
 "cierre": 1.73,
 "cierreP": 0.54,
-"cierreVisto": "2027-01-02T04:55Z"
+"cierreVisto": "2027-01-02T05:15Z"
+},
+{
+"fecha": "2027-01-02",
+"clase": "estrella",
+"sello": "2027-01-02T05:15Z",
+"partido": "401910248",
+"juego": "BKN @ GS",
+"inicio": "2027-01-03T01:30Z",
+"txt": "Danny Wolf: 6 o más puntos",
+"quien": "5107173",
+"tipo": "pts",
+"lado": "llega",
+"linea": 6.0,
+"cuota": 1.32,
+"casaDe": "DraftKings",
+"p": 0.757,
+"modelo": 0.764,
+"casa": 0.756,
+"ventaja": -0.0,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 5.6,
+"minE": 25.4,
+"mu": 10.0
+},
+{
+"fecha": "2027-01-02",
+"clase": "apertura",
+"sello": "2027-01-02T05:15Z",
+"partido": "401910248",
+"juego": "BKN @ GS",
+"inicio": "2027-01-03T01:30Z",
+"txt": "Julius Randle: menos de 26.5 puntos + asistencias",
+"quien": "3064514",
+"tipo": "pa",
+"lado": "menos",
+"linea": 26.5,
+"cuota": 1.9,
+"casaDe": "DraftKings",
+"p": 0.507,
+"modelo": 0.595,
+"casa": 0.492,
+"ventaja": -0.036,
+"monto": 0,
+"estado": "pendiente",
+"revisada": false,
+"forma": 3,
+"k": 5,
+"minE": 33.1,
+"mu": 25.2,
+"dif": 0.103,
+"abre": 1.9,
+"abreP": 0.492
 }
 ]
