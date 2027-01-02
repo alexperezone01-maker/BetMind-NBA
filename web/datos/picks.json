@@ -6644,7 +6644,7 @@
 },
 "cierre": 1.74,
 "cierreP": 0.537,
-"cierreVisto": "2027-01-02T00:15Z"
+"cierreVisto": "2027-01-02T00:22Z"
 },
 {
 "fecha": "2027-01-01",
@@ -6675,11 +6675,11 @@
 "abre": 1.87,
 "abreP": 0.499,
 "precios": {
-"DraftKings": 1.98
+"DraftKings": 2.02
 },
-"cierre": 1.98,
-"cierreP": 0.472,
-"cierreVisto": "2027-01-02T00:15Z"
+"cierre": 2.02,
+"cierreP": 0.463,
+"cierreVisto": "2027-01-02T00:22Z"
 },
 {
 "fecha": "2027-01-01",
@@ -6714,7 +6714,7 @@
 },
 "cierre": 1.96,
 "cierreP": 0.476,
-"cierreVisto": "2027-01-02T00:15Z"
+"cierreVisto": "2027-01-02T00:22Z"
 },
 {
 "fecha": "2027-01-01",
@@ -6742,11 +6742,11 @@
 "minE": 28.1,
 "mu": 14.2,
 "precios": {
-"DraftKings": 1.33
+"DraftKings": 1.34
 },
-"cierre": 1.33,
+"cierre": 1.34,
 "cierreP": 0.716,
-"cierreVisto": "2027-01-02T00:15Z"
+"cierreVisto": "2027-01-02T00:22Z"
 },
 {
 "fecha": "2027-01-01",
@@ -6776,12 +6776,12 @@
 "dif": 0.124,
 "abre": 1.68,
 "abreP": 0.557,
-"cierre": 1.587,
-"cierreP": 0.589,
-"cierreVisto": "2027-01-02T00:15Z",
+"cierre": 1.567,
+"cierreP": 0.596,
+"cierreVisto": "2027-01-02T00:22Z",
 "est": true,
 "lineaHoy": 5.5,
-"cuotaHoy": 2.02
+"cuotaHoy": 1.99
 },
 {
 "fecha": "2027-01-01",
@@ -6813,7 +6813,7 @@
 },
 "cierre": 1.31,
 "cierreP": 0.739,
-"cierreVisto": "2027-01-02T00:15Z"
+"cierreVisto": "2027-01-02T00:22Z"
 },
 {
 "fecha": "2027-01-01",
@@ -6845,7 +6845,7 @@
 "abreP": 0.553,
 "cierre": 1.637,
 "cierreP": 0.572,
-"cierreVisto": "2027-01-02T00:15Z",
+"cierreVisto": "2027-01-02T00:22Z",
 "est": true,
 "lineaHoy": 5.5,
 "cuotaHoy": 2.12
@@ -6869,8 +6869,8 @@
 "casa": 0.711,
 "ventaja": -0.035,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "gano",
+"revisada": true,
 "forma": 3,
 "k": 5.6,
 "minE": 23.2,
@@ -6880,7 +6880,9 @@
 },
 "cierre": 1.35,
 "cierreP": 0.738,
-"cierreVisto": "2027-01-01T21:55Z"
+"cierreVisto": "2027-01-01T21:55Z",
+"real": 16,
+"minReal": 29
 },
 {
 "fecha": "2027-01-01",
@@ -6912,7 +6914,7 @@
 },
 "cierre": 1.28,
 "cierreP": 0.732,
-"cierreVisto": "2027-01-02T00:15Z"
+"cierreVisto": "2027-01-02T00:22Z"
 },
 {
 "fecha": "2027-01-01",
@@ -6944,7 +6946,7 @@
 },
 "cierre": 1.33,
 "cierreP": 0.705,
-"cierreVisto": "2027-01-02T00:15Z"
+"cierreVisto": "2027-01-02T00:22Z"
 },
 {
 "fecha": "2027-01-01",
@@ -6983,8 +6985,8 @@
 "Caliente": 1.379
 },
 "cierre": 1.379,
-"cierreP": 0.694,
-"cierreVisto": "2027-01-02T00:15Z"
+"cierreP": 0.699,
+"cierreVisto": "2027-01-02T00:22Z"
 },
 {
 "fecha": "2027-01-01",
@@ -7012,11 +7014,11 @@
 "minE": 23.3,
 "mu": 11.5,
 "precios": {
-"DraftKings": 1.38
+"DraftKings": 1.36
 },
-"cierre": 1.38,
-"cierreP": 0.711,
-"cierreVisto": "2027-01-02T00:15Z"
+"cierre": 1.36,
+"cierreP": 0.717,
+"cierreVisto": "2027-01-02T00:22Z"
 },
 {
 "fecha": "2027-01-01",
@@ -7084,7 +7086,7 @@
 },
 "cierre": 1.33,
 "cierreP": 0.753,
-"cierreVisto": "2027-01-02T00:15Z"
+"cierreVisto": "2027-01-02T00:22Z"
 },
 {
 "fecha": "2027-01-01",
@@ -7105,8 +7107,8 @@
 "casa": 0.484,
 "ventaja": -0.027,
 "monto": 0,
-"estado": "pendiente",
-"revisada": false,
+"estado": "perdio",
+"revisada": true,
 "forma": 3,
 "k": 6,
 "minE": 31.3,
@@ -7118,7 +7120,10 @@
 "cierreVisto": "2027-01-01T21:55Z",
 "est": true,
 "lineaHoy": 34.5,
-"cuotaHoy": 1.89
+"cuotaHoy": 1.89,
+"real": 42,
+"minReal": 32,
+"rev": "juego"
 },
 {
 "fecha": "2027-01-01",
@@ -7152,7 +7157,7 @@
 },
 "cierre": 2.07,
 "cierreP": 0.452,
-"cierreVisto": "2027-01-02T00:15Z"
+"cierreVisto": "2027-01-02T00:22Z"
 },
 {
 "fecha": "2027-01-01",
@@ -7186,7 +7191,7 @@
 },
 "cierre": 2.13,
 "cierreP": 0.439,
-"cierreVisto": "2027-01-02T00:15Z"
+"cierreVisto": "2027-01-02T00:22Z"
 },
 {
 "fecha": "2027-01-01",
@@ -7220,7 +7225,7 @@
 },
 "cierre": 1.91,
 "cierreP": 0.489,
-"cierreVisto": "2027-01-02T00:15Z"
+"cierreVisto": "2027-01-02T00:22Z"
 },
 {
 "fecha": "2027-01-01",
@@ -7250,11 +7255,11 @@
 "pata": 5,
 "juntas": 60.04,
 "precios": {
-"DraftKings": 1.98
+"DraftKings": 2.02
 },
-"cierre": 1.98,
-"cierreP": 0.472,
-"cierreVisto": "2027-01-02T00:15Z"
+"cierre": 2.02,
+"cierreP": 0.463,
+"cierreVisto": "2027-01-02T00:22Z"
 },
 {
 "fecha": "2027-01-01",
@@ -7285,7 +7290,7 @@
 "juntas": 60.04,
 "cierre": 1.9,
 "cierreP": 0.495,
-"cierreVisto": "2027-01-02T00:15Z",
+"cierreVisto": "2027-01-02T00:22Z",
 "precios": {
 "DraftKings": 1.9
 }
@@ -7322,15 +7327,15 @@
 "No juegan Flagg, Gafford y Irving.",
 "Los Rockets permiten 6% menos rebotes que el promedio a los aleros.",
 "La casa espera una diferencia de 13.5 puntos.",
-"El mercado le daba 52% cuando se anotó y ahora 47%."
+"El mercado le daba 52% cuando se anotó y ahora 46%."
 ],
 "r": "El riesgo: que el partido salga cerrado y juegue más minutos de lo esperado."
 },
 "precios": {
-"DraftKings": 1.98
+"DraftKings": 2.02
 },
-"cierre": 1.98,
-"cierreP": 0.472,
-"cierreVisto": "2027-01-02T00:15Z"
+"cierre": 2.02,
+"cierreP": 0.463,
+"cierreVisto": "2027-01-02T00:22Z"
 }
 ]
